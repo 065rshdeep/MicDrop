@@ -11,6 +11,8 @@ Speak, and a clean message appears in the box you were typing in.
   one that doesn't answer is replaced, and the dictation starts a moment later. Without any microphone, it says so.
 - While listening, the wave follows the voice and the time shows below it, from 0:00. ✓, the mic or the wave finishes. The wave
   shows how far a voice stands out from the room, so a soft one moves it as well as a loud one.
+- On the iPhone, iOS can pause what measures the voice, or leave it running while it hears nothing at all. It goes on, or a new
+  one takes its place after a second, so the wave comes back. The recording isn't touched by that.
 - A double tap on the mic doesn't finish: a tap less than `doubleTapMic` after the one that started it is ignored, on ✓, the
   mic and the wave.
 - While writing, the wave calms down and stars run along it. Then the text goes into the box, with a space before it if it
@@ -42,8 +44,8 @@ recording is sent at the end, as for the other styles, and the words go in as th
 - Hindi and Nepali go in in English letters, a word at a time. Which of the two it is can become clear later: the end puts the
   first words right.
 - What comes back at the end is what counts, also where it differs from the words that came before it. It takes their place.
-- It is recorded as always. When the line breaks, the recording is used and takes the place of what was typed. When something
-  else was typed meanwhile, the text is left alone and the whole dictation is in History.
+- It is recorded as always. When the line breaks, or iOS paused the sound for a moment, the recording is used and takes the place
+  of what was typed. When something else was typed meanwhile, the text is left alone and the whole dictation is in History.
 - ✕ takes back what was typed.
 
 ## Levels

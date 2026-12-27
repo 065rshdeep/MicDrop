@@ -854,6 +854,7 @@ final class KeyboardModel {
             if let live {
                 self.live = live
                 recorder.onSound = { live.add($0) }
+                recorder.onGap = { live.missed() }
             }
             do {
                 try await recorder.start(withSound: live != nil)
@@ -899,6 +900,7 @@ final class KeyboardModel {
     private func detachRecorder() {
         recorder.onChunk = nil
         recorder.onSound = nil
+        recorder.onGap = nil
         recorder.onLevel = nil
         recorder.onFailure = nil
     }
