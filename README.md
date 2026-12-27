@@ -290,74 +290,77 @@ override itself. An older macOS asks for Accessibility once, for all apps. Holdi
 <!-- features -->
 | Feature | iPhone | Android | Mac |
 |---|---|---|---|
-| [Dictation](shared/features/dictation.md) | ✓<sup>1</sup> <sup>2</sup> | Partly<sup>3</sup> | ✓<sup>4</sup> <sup>5</sup> <sup>6</sup> <sup>7</sup> <sup>8</sup> <sup>9</sup> |
-| [Other styles](shared/features/restyle.md) | ✓<sup>10</sup> <sup>11</sup> | Partly<sup>12</sup> | Different<sup>13</sup> |
-| [Fix](shared/features/fix.md) | ✓<sup>14</sup> | Partly<sup>15</sup> | ✓<sup>16</sup> <sup>17</sup> <sup>18</sup> |
-| [Typing](shared/features/typing.md) | ✓<sup>19</sup> | Partly<sup>20</sup> | Different<sup>21</sup> |
-| [Swipe typing](shared/features/swipe.md) | ✓ | ✓ | Different<sup>21</sup> |
-| [Suggestions](shared/features/suggestions.md) | ✓ | ✓<sup>22</sup> | Different<sup>21</sup> |
-| [Learned words](shared/features/learned-words.md) | ✓ | ✓ | Different<sup>21</sup> |
-| [Emoji](shared/features/emoji.md) | ✓ | ✓ | Different<sup>21</sup> |
-| [History](shared/features/history.md) | ✓<sup>23</sup> <sup>24</sup> | Partly<sup>25</sup> | ✓<sup>26</sup> <sup>27</sup> <sup>28</sup> |
-| [Clipboard](shared/features/clipboard.md) | ✓<sup>29</sup> <sup>30</sup> <sup>31</sup> <sup>32</sup> | ✓ | ✓<sup>33</sup> <sup>34</sup> <sup>35</sup> <sup>36</sup> <sup>37</sup> |
-| [Setup](shared/features/setup.md) | ✓ | Partly<sup>38</sup> <sup>39</sup> | ✓<sup>40</sup> <sup>41</sup> |
-| [Settings](shared/features/settings.md) | ✓<sup>42</sup> | Partly<sup>43</sup> <sup>44</sup> | ✓<sup>45</sup> <sup>46</sup> <sup>47</sup> <sup>48</sup> <sup>49</sup> <sup>50</sup> |
-| [The OpenAI key](shared/features/key-storage.md) | ✓ | ✓ | ✓<sup>51</sup> |
-| [Only on a Mac](shared/features/mac.md) | Different<sup>52</sup> | Different<sup>53</sup> | ✓ |
+| [Dictation](shared/features/dictation.md) | ✓<sup>1</sup> <sup>2</sup> | Partly<sup>3</sup> <sup>4</sup> | ✓<sup>5</sup> <sup>6</sup> <sup>7</sup> <sup>8</sup> <sup>9</sup> <sup>10</sup> <sup>11</sup> |
+| [Other styles](shared/features/restyle.md) | ✓<sup>12</sup> <sup>13</sup> | Partly<sup>14</sup> | Different<sup>15</sup> |
+| [Fix](shared/features/fix.md) | ✓<sup>16</sup> | Partly<sup>17</sup> | ✓<sup>18</sup> <sup>19</sup> <sup>20</sup> |
+| [Typing](shared/features/typing.md) | ✓<sup>21</sup> | Partly<sup>22</sup> | Different<sup>23</sup> |
+| [Swipe typing](shared/features/swipe.md) | ✓ | ✓ | Different<sup>23</sup> |
+| [Suggestions](shared/features/suggestions.md) | ✓ | ✓<sup>24</sup> | Different<sup>23</sup> |
+| [Learned words](shared/features/learned-words.md) | ✓ | ✓ | Different<sup>23</sup> |
+| [Emoji](shared/features/emoji.md) | ✓ | ✓ | Different<sup>23</sup> |
+| [History](shared/features/history.md) | ✓<sup>25</sup> <sup>26</sup> | Partly<sup>27</sup> | ✓<sup>28</sup> <sup>29</sup> <sup>30</sup> |
+| [Clipboard](shared/features/clipboard.md) | ✓<sup>31</sup> <sup>32</sup> <sup>33</sup> <sup>34</sup> | ✓ | ✓<sup>35</sup> <sup>36</sup> <sup>37</sup> <sup>38</sup> <sup>39</sup> |
+| [Setup](shared/features/setup.md) | ✓ | Partly<sup>40</sup> <sup>41</sup> | ✓<sup>42</sup> <sup>43</sup> |
+| [Settings](shared/features/settings.md) | ✓<sup>44</sup> | Partly<sup>45</sup> <sup>46</sup> <sup>47</sup> | ✓<sup>48</sup> <sup>49</sup> <sup>50</sup> <sup>51</sup> <sup>52</sup> <sup>53</sup> |
+| [The OpenAI key](shared/features/key-storage.md) | ✓ | ✓ | ✓<sup>54</sup> |
+| [Only on a Mac](shared/features/mac.md) | Different<sup>55</sup> | Different<sup>56</sup> | ✓ |
 
 1. **iPhone, Dictation: start and finish.** It listens in the mic button, and the keys stay. Then Mochi drops on them. A test on the iPhone first.
 2. **iPhone, Dictation: levels.** Raw, Balanced and Polish, the same three everywhere.
 3. **Android, Dictation: raw is typed while it is said.** Not yet: A test on the iPhone first.
-4. **Mac, Dictation: start and finish.** A key starts and ends it, and the pointer shows that it listens. There is no voice screen, and a second tap always ends it.
-5. **Mac, Dictation: raw.** Holding the key types the words while they are said.
-6. **Mac, Dictation: levels.** Off, Light, Medium and Strong say how much is cut. There is no custom prompt.
-7. **Mac, Dictation: language.** Always English letters: “in Nepali” at the end is typed as words. A switch translates everything into English.
-8. **Mac, Dictation: never in the wrong place.** The words are copied too, not only kept in History. When an app doesn't say which box has the cursor, only the app is checked.
-9. **Mac, Dictation: interruptions.** What was interrupted waits on the card for a click.
-10. **iPhone, Other styles: offer.** ✕, Raw, Balanced and Polish, in the place of the star.
-11. **iPhone, Other styles: change.** Raw, Balanced and Polish instead of the four styles. One more tap on Polish writes its next version.
-12. **Android, Other styles: balanced and polish.** Not yet: A test on the iPhone first.
-13. **Mac, Other styles.** Say it instead: “Mic drop, make this shorter.”
-14. **iPhone, Fix: fix and undo.** Undo is behind the three dots.
-15. **Android, Fix: polish.** Not yet: A test on the iPhone first.
-16. **Mac, Fix: button.** Say “Mic drop, fix it”. ⌘Z brings the old text back.
-17. **Mac, Fix: fix and undo.** Say “Mic drop, fix it”. ⌘Z brings the old text back.
-18. **Mac, Fix: polish.** Say it instead: “Mic drop, make this sound better.”
-19. **iPhone, Typing: boxes for passwords.** iPhone shows its own keyboard for passwords.
-20. **Android, Typing: undo and redo.** Not yet: A test on the iPhone first.
-21. **Mac, Typing, Swipe typing, Suggestions, Learned words, Emoji.** It isn't a keyboard.
-22. **Android, Suggestions: where they come from.** Android has no spell checker like the iPhone's: the 50,000 words for swiping finish and correct words instead.
-23. **iPhone, History: one dictation.** It opens in the list.
-24. **iPhone, History: backups.** History and learned words are part of the iPhone's own backups.
-25. **Android, History: turned off.** Not yet: A test on the iPhone first.
-26. **Mac, History: list.** It can be searched and turned off, and doesn't show how long each one was.
-27. **Mac, History: turned off.** The switch is with the list on the card.
-28. **Mac, History: try again.** What was interrupted waits for a click.
-29. **iPhone, Clipboard: panel.** Cards as high as their texts, which show what a text is, without headings. The question of the bin is iOS's own menu.
-30. **iPhone, Clipboard: favourites, edit and delete.** iOS's own menu instead of a bubble.
-31. **iPhone, Clipboard: edit in the keyboard.** The card becomes the field, and the field the card.
-32. **iPhone, Clipboard: button in the strip.** Behind three dots, with Undo and Redo.
-33. **Mac, Clipboard: turn it on.** The switch is with the list. macOS says whether it asks first, so then nothing is read.
-34. **Mac, Clipboard: panel.** One list on the card, opened with ⌃⌘V or from the menu bar.
-35. **Mac, Clipboard: favourites, edit and delete.** The star and the pencil show under the pointer, and a right-click offers the rest.
-36. **Mac, Clipboard: edit in the keyboard.** It has no keys of its own. The text is edited on the card.
-37. **Mac, Clipboard: button in the strip.** It isn't a keyboard. The button is on the card.
-38. **Android, Setup: checklist.** Android asks to turn the keyboard on and to choose it, and has no Full Access.
-39. **Android, Setup: the stage.** Not yet: A test on the iPhone first.
-40. **Mac, Setup: checklist.** A Mac asks for the microphone. Before macOS 27.3 also for Accessibility, which the shortcut and the typing need; since then macOS asks about each app.
-41. **Mac, Setup: the stage.** The Mac's app has no first page.
-42. **iPhone, Settings: cleanup.** The three styles are on the first page. The custom prompt is for Polish.
-43. **Android, Settings: raw while you speak switch.** Not yet: A test on the iPhone first.
-44. **Android, Settings: history switch.** Not yet: A test on the iPhone first.
-45. **Mac, Settings: cleanup.** Off, Light, Medium and Strong say how much is cut. There is no custom prompt.
-46. **Mac, Settings: longest recording.** Always ten minutes.
-47. **Mac, Settings: raw while you speak switch.** Holding the shortcut always types while it is said, and a tap never does.
-48. **Mac, Settings: swipe typing switch.** It isn't a keyboard.
-49. **Mac, Settings: history switch.** The switch is with the list on the card.
-50. **Mac, Settings: clipboard switch.** The switch is with the list on the card.
-51. **Mac, The OpenAI key: keep it safe.** It is in the login keychain, which is part of the Mac's own backups.
-52. **iPhone, Only on a Mac.** Only the Mac app has this.
-53. **Android, Only on a Mac.** Only the Mac app has this.
+4. **Android, Dictation: always in english.** Not yet: A test on the iPhone first.
+5. **Mac, Dictation: start and finish.** A key starts and ends it, and the pointer shows that it listens. There is no voice screen, and a second tap always ends it.
+6. **Mac, Dictation: raw.** Holding the key types the words while they are said.
+7. **Mac, Dictation: levels.** Off, Light, Medium and Strong say how much is cut. There is no custom prompt.
+8. **Mac, Dictation: language.** Always English letters: “in Nepali” at the end is typed as words. A switch translates everything into English.
+9. **Mac, Dictation: always in english.** Everything after a tap. “in Nepali” at the end is typed as words.
+10. **Mac, Dictation: never in the wrong place.** The words are copied too, not only kept in History. When an app doesn't say which box has the cursor, only the app is checked.
+11. **Mac, Dictation: interruptions.** What was interrupted waits on the card for a click.
+12. **iPhone, Other styles: offer.** ✕, Raw, Balanced and Polish, in the place of the star.
+13. **iPhone, Other styles: change.** Raw, Balanced and Polish instead of the four styles. One more tap on Polish writes its next version.
+14. **Android, Other styles: balanced and polish.** Not yet: A test on the iPhone first.
+15. **Mac, Other styles.** Say it instead: “Mic drop, make this shorter.”
+16. **iPhone, Fix: fix and undo.** Undo is behind the three dots.
+17. **Android, Fix: polish.** Not yet: A test on the iPhone first.
+18. **Mac, Fix: button.** Say “Mic drop, fix it”. ⌘Z brings the old text back.
+19. **Mac, Fix: fix and undo.** Say “Mic drop, fix it”. ⌘Z brings the old text back.
+20. **Mac, Fix: polish.** Say it instead: “Mic drop, make this sound better.”
+21. **iPhone, Typing: boxes for passwords.** iPhone shows its own keyboard for passwords.
+22. **Android, Typing: undo and redo.** Not yet: A test on the iPhone first.
+23. **Mac, Typing, Swipe typing, Suggestions, Learned words, Emoji.** It isn't a keyboard.
+24. **Android, Suggestions: where they come from.** Android has no spell checker like the iPhone's: the 50,000 words for swiping finish and correct words instead.
+25. **iPhone, History: one dictation.** It opens in the list.
+26. **iPhone, History: backups.** History and learned words are part of the iPhone's own backups.
+27. **Android, History: turned off.** Not yet: A test on the iPhone first.
+28. **Mac, History: list.** It can be searched and turned off, and doesn't show how long each one was.
+29. **Mac, History: turned off.** The switch is with the list on the card.
+30. **Mac, History: try again.** What was interrupted waits for a click.
+31. **iPhone, Clipboard: panel.** Cards as high as their texts, which show what a text is, without headings. The question of the bin is iOS's own menu.
+32. **iPhone, Clipboard: favourites, edit and delete.** iOS's own menu instead of a bubble.
+33. **iPhone, Clipboard: edit in the keyboard.** The card becomes the field, and the field the card.
+34. **iPhone, Clipboard: button in the strip.** Behind three dots, with Undo and Redo.
+35. **Mac, Clipboard: turn it on.** The switch is with the list. macOS says whether it asks first, so then nothing is read.
+36. **Mac, Clipboard: panel.** One list on the card, opened with ⌃⌘V or from the menu bar.
+37. **Mac, Clipboard: favourites, edit and delete.** The star and the pencil show under the pointer, and a right-click offers the rest.
+38. **Mac, Clipboard: edit in the keyboard.** It has no keys of its own. The text is edited on the card.
+39. **Mac, Clipboard: button in the strip.** It isn't a keyboard. The button is on the card.
+40. **Android, Setup: checklist.** Android asks to turn the keyboard on and to choose it, and has no Full Access.
+41. **Android, Setup: the stage.** Not yet: A test on the iPhone first.
+42. **Mac, Setup: checklist.** A Mac asks for the microphone. Before macOS 27.3 also for Accessibility, which the shortcut and the typing need; since then macOS asks about each app.
+43. **Mac, Setup: the stage.** The Mac's app has no first page.
+44. **iPhone, Settings: cleanup.** The three styles are on the first page. The custom prompt is for Polish.
+45. **Android, Settings: raw while you speak switch.** Not yet: A test on the iPhone first.
+46. **Android, Settings: always write in english switch.** Not yet: A test on the iPhone first.
+47. **Android, Settings: history switch.** Not yet: A test on the iPhone first.
+48. **Mac, Settings: cleanup.** Off, Light, Medium and Strong say how much is cut. There is no custom prompt.
+49. **Mac, Settings: longest recording.** Always ten minutes.
+50. **Mac, Settings: raw while you speak switch.** Holding the shortcut always types while it is said, and a tap never does.
+51. **Mac, Settings: swipe typing switch.** It isn't a keyboard.
+52. **Mac, Settings: history switch.** The switch is with the list on the card.
+53. **Mac, Settings: clipboard switch.** The switch is with the list on the card.
+54. **Mac, The OpenAI key: keep it safe.** It is in the login keychain, which is part of the Mac's own backups.
+55. **iPhone, Only on a Mac.** Only the Mac app has this.
+56. **Android, Only on a Mac.** Only the Mac app has this.
 <!-- /features -->
 
 ## Privacy

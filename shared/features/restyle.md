@@ -34,6 +34,7 @@ and doesn't move the cursor.
   only in memory, never in a file.
 - Raw and Undo bring the message back.
 - Nepali and Hindi words keep the spelling the person uses: "k cha" is neither a typo nor shorthand.
+- When a dictation is [always in English](dictation.md#always-in-english), so are Balanced and Polish. Raw brings back what was said.
 - An answer that lost a number, a link or a @name, or that can't be the same message, is refused, and nothing changes. The words
   as they were said may lose one: "at 10:30, no wait, 11:15" is "at 11:15". From then on it is written, and has to stay.
 - While OpenAI is working on it, light runs along the words of that option and the others are dimmed.

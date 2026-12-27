@@ -31,7 +31,7 @@ final class KeyboardModel {
         /// The words as they were said, and as they were written first.
         let raw: String
         let written: String
-        /// "… in Nepali" or "… in Hindi" was said at the end: Balanced and Polish write in those letters too.
+        /// "… in Nepali" or "… in Hindi" was said at the end, or it is always English: so are Balanced and Polish.
         var script: OutputScript?
         /// How they were written first. Nil for typed text: nobody wrote that but the user.
         var first: Way?
@@ -998,7 +998,7 @@ final class KeyboardModel {
                 dictated = fieldTakesWords ? text : nil
                 if let record = history.all().first(where: { $0.id == id }), let raw = record.raw, !raw.isEmpty {
                     let said = LanguageCommand.parse(raw)
-                    offerRestyle(inserted: inserted, raw: said.asSaid, script: said.script,
+                    offerRestyle(inserted: inserted, raw: said.asSaid, script: settings.script(asked: said.script),
                                  as: record.rawMode || record.status == .rawOnly ? .raw : settings.style)
                 }
                 forget(id, settings)
@@ -1298,7 +1298,7 @@ final class KeyboardModel {
                 let answer = try await Self.client.rewrite(original.core, as: rewrite, isSpoken: isSpoken, script: state.script)
                 guard token == restyleToken, isActive(startSession) else { return }
                 var end: String?
-                switch rewrite.verdict(original: original.core, answer: answer, isSpoken: isSpoken) {
+                switch rewrite.verdict(original: original.core, answer: answer, isSpoken: isSpoken, script: state.script) {
                 case .good: break
                 case .noFurther:
                     end = Strings.Message.looksGood

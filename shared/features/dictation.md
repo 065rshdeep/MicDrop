@@ -64,6 +64,18 @@ asks for something else.
 iPhone, Raw does this by rules, the same as on the Mac, and Balanced and Polish in the row afterwards keep to the script as well.
 Nothing is translated unless only English was spoken. The exact rules are in `shared/examples/language.json`.
 
+## Always in English
+
+A [switch in Settings](settings.md#always-write-in-english-switch), off to begin with. On, what is said in any language is written in English.
+
+- It translates what is meant, in the same tone, and no word of the other language is left, except names and words that English
+  has no word for (chai, puja). The rules are in `shared/data/prompts/script-english.txt`.
+- On the iPhone it is for Balanced and Polish, also in the row afterwards, and it comes before a custom prompt. Raw is still the
+  words as they were said, in their own language, and so is holding the mic: on the Mac holding the key translates nothing either.
+- "in Nepali" or "in Hindi" at the very end still asks for that, for this one dictation.
+- Text that was typed by hand stays in its language when the star rewrites it, and Fix never translates.
+- When OpenAI can't be asked, the words go in as they were said. History keeps them below the English text.
+
 ## Cancel
 
 ✕ stops at once, at any point. Nothing is typed, and nothing is kept in History.

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The script a dictation is written in.
+/// The language and letters a dictation is written in.
 public enum OutputScript: String, Sendable, Codable, CaseIterable {
     /// Nepali/Hindi in English letters, as people text ("k cha bro"). The default.
     case romanized
@@ -8,6 +8,8 @@ public enum OutputScript: String, Sendable, Codable, CaseIterable {
     case nepali
     /// Hindi words in Devanagari, English words in English letters.
     case hindi
+    /// Everything in English, whatever language was spoken: the switch in Settings. Never what was said at the end, see `parse`.
+    case english
 }
 
 /// A spoken language command at the very end of a dictation: "… in Nepali", "… Hindi mein", "… in English".
@@ -20,7 +22,7 @@ public enum LanguageCommand {
         /// As it was said, for when no AI writes it: in English letters, unless others were asked for.
         public var asSaid: String {
             switch script {
-            case nil, .romanized: EnglishLetters.spellOut(text)
+            case nil, .romanized, .english: EnglishLetters.spellOut(text)
             case .nepali, .hindi: text
             }
         }

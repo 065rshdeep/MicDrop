@@ -1,3 +1,5 @@
+import Foundation
+
 /// How much the cleanup step is allowed to change what was said.
 public enum CleanupLevel: String, CaseIterable, Sendable, Codable {
     case light, balanced, polished
@@ -30,12 +32,13 @@ public enum CleanupLevel: String, CaseIterable, Sendable, Codable {
 /// The words are in `shared/data/prompts`.
 public enum CleanupPrompt {
     /// Which script Nepali/Hindi is written in: romanized by default, or Devanagari when the speaker ended
-    /// with "in Nepali" / "in Hindi" (see `LanguageCommand`; the command itself is already removed).
+    /// with "in Nepali" / "in Hindi" (see `LanguageCommand`; the command itself is already removed). Or everything in English.
     static func scriptRules(_ script: OutputScript) -> String {
         switch script {
         case .romanized: Prompts.scriptRomanized
         case .nepali: Prompts.scriptNepali
         case .hindi: Prompts.scriptHindi
+        case .english: Prompts.scriptEnglish
         }
     }
 
@@ -53,7 +56,9 @@ public enum CleanupPrompt {
     }
 
     static func prompt(rules: String, script: OutputScript) -> String {
-        Prompts.cleanup + "\n" + scriptRules(script) + "\n" + rules + "\n" + transcriptIsBetweenTags
+        let language = script == .english ? scriptRules(script) : Prompts.cleanupLanguage
+        return Prompts.cleanup.replacingOccurrences(of: "{language}", with: language) + "\n"
+            + (script == .english ? "" : scriptRules(script) + "\n") + rules + "\n" + transcriptIsBetweenTags
     }
 
     /// The user's own prompt, and then the rules that keep a dictation a dictation. About language and script the user's

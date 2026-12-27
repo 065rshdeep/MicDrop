@@ -31,7 +31,7 @@ public object CleanupPrompt {
 
     /** The rules every level shares (format and safety), then the script's and the level's. */
     public fun prompt(level: CleanupLevel, script: OutputScript = OutputScript.ROMANIZED): String =
-        "${Prompts.cleanup}\n${scriptRules(script)}\n${levelRules(level)}\n$TRANSCRIPT_IS_BETWEEN_TAGS"
+        "${Prompts.cleanup.replace("{language}", Prompts.cleanupLanguage)}\n${scriptRules(script)}\n${levelRules(level)}\n$TRANSCRIPT_IS_BETWEEN_TAGS"
 
     /**
      * The user's own prompt, and then the rules that keep a dictation a dictation. About language and script the user's

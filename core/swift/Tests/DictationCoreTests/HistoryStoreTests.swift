@@ -254,6 +254,10 @@ struct SettingsTests {
         #expect(defaults.keepsHistory && loaded.keepsHistory)
         AppSettings(keepsHistory: false).save(to: d)
         #expect(!AppSettings.load(from: d).keepsHistory)
+        #expect(!defaults.alwaysEnglish && !loaded.alwaysEnglish)
+        AppSettings(alwaysEnglish: true).save(to: d)
+        #expect(AppSettings.load(from: d).alwaysEnglish)
+        #expect(AppSettings().taking(from: AppSettings(), to: AppSettings(alwaysEnglish: true)).alwaysEnglish)
     }
 
     /// It costs about four times as much, so nothing is sent while you speak unless it was turned on. Balanced and Polish never do.

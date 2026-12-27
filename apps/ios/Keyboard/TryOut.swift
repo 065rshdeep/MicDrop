@@ -42,6 +42,7 @@ enum TryOut {
     static func answer(to body: String, isAudio: Bool) -> String {
         if isAudio { return spoken }
         if body.contains("Output language: NEPALI") { return body.contains("You tidy up") ? "मलाई भोलि phone गर है।" : "भोलि phone गर" }
+        if body.contains("Output language: ENGLISH"), text(in: body) == "malai bholi phone gara hai" { return body.contains("You tidy up") ? "Call me tomorrow, okay?" : "Give me a call tomorrow, okay?" }
         if body.contains("You proofread a chat message") { return polished(text(in: body), leaving: shorthand) }
         if body.contains("You polish a message") {
             let text = text(in: body), further = next(polish, for: text)

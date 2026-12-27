@@ -178,6 +178,33 @@ final class StyleRowTests: XCTestCase {
         XCTAssertEqual(box.before, "malai bholi phone gara hai")
     }
 
+    /// Always in English: Raw is what was said, and the others are English, also when the dictation was Raw.
+    func testAfterAnEnglishDictationTheOthersAreEnglishToo() async {
+        box.before = "malai bholi phone gara hai"
+        model.offerRestyle(inserted: box.before, raw: box.before, script: .english, as: .raw)
+        await choose(.balanced)
+        XCTAssertEqual(box.before, "Call me tomorrow, okay?")
+        await choose(.polish)
+        XCTAssertEqual(box.before, "Give me a call tomorrow, okay?")
+        await choose(.raw)
+        XCTAssertEqual(box.before, "malai bholi phone gara hai")
+    }
+
+    /// The switch is for what is said. What was typed by hand stays in its language.
+    func testTypedTextIsNotTranslated() async {
+        let defaults = UserDefaults.appGroup ?? .standard, earlier = AppSettings.load(from: defaults)
+        defer { earlier.save(to: defaults) }
+        var settings = earlier
+        settings.alwaysEnglish = true
+        settings.save(to: defaults)
+        box.before = "malai bholi phone gara hai"
+        model.textDidChange()
+        model.openStyles()
+        XCTAssertNil(model.restyle?.script)
+        await choose(.polish)
+        XCTAssertEqual(box.before, "Malai bholi phone gara hai.")
+    }
+
     /// Close the row, and the pill says what was chosen in it: one of the same three.
     func testThePillShowsWhatWasChosenInTheRow() async {
         for way in [KeyboardModel.Way.balanced, .raw, .polish] {

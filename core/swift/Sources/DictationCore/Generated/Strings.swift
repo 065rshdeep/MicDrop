@@ -238,8 +238,12 @@ public enum Strings {
     }
 
     public enum Settings {
-        public static let ownWordsHint = "How Polish should write, in your words."
-        public static let historyHint = "What you say, for 30 days, on this iPhone only. Off, it is deleted once it is typed."
+        public static let englishSwitch = "Always Write in English"
+        public static let liveRawSwitch = "Type Raw While You Speak"
+        public static let speakingHint = "Raw, or holding the mic, keeps your own language. Typing it live costs about four times as much."
+        public static let keepingHint = "History and copies stay on this iPhone, for up to 30 days. Copied passwords too."
+        public static func pasteHint(link: String) -> String { "To stop “Allow Paste” for good, set Paste from Other Apps to Allow in [iPhone Settings](\(link))." }
+        public static let ownWordsHint = "How Polish should write, in your words"
         public static let clearHistory = "Clear History"
         public static let ownWords = "Your Own Instructions"
         public static let longest = "Longest Recording"
@@ -248,19 +252,14 @@ public enum Strings {
         public static let halfMinute = "30 seconds"
         public static func bottom(version: String) -> String { "MicDrop \(version)" }
         public static let title = "Settings"
-        public static let liveRawSwitch = "Type Raw While You Speak"
-        public static let liveRawHint = "Each word goes in as you say it. OpenAI charges about four times as much for this."
         public static let rawSummary = "Your exact words, just as you said them."
         public static let balancedSummary = "Everything you said, tidied up."
         public static let polishSummary = "What you meant, clear and to the point."
-        public static let rawHint = "Hold the mic to type your words exactly as they were heard."
         public static let clear = "Clear"
         public static let swipe = "Swipe typing"
         public static let swipeSwitch = "Swipe to Type"
-        public static let swipeHint = "Slide across the letters of a word, then lift."
         public static let clipboard = "Clipboard"
         public static let clipboardSwitch = "Keep What I Copy"
-        public static func clipboardHint(count: Int) -> String { "The last \(count) texts, for 30 days, on this iPhone only. A password you copy is kept too, until you delete it." }
         public static let clearClipboard = "Clear Clipboard"
         public static let clearLearned = "Clear Learned Words"
         public static let clearLearnedQuestion = "Clear every word MicDrop has learned?"

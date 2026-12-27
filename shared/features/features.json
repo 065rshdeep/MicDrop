@@ -147,6 +147,29 @@
         "different": "Always English letters: “in Nepali” at the end is typed as words. A switch translates everything into English."
       }
     },
+    "dictation.english": {
+      "page": "dictation.md",
+      "title": "Always in English",
+      "ios": {
+        "done": [
+          "LanguageCommandTests: alwaysInEnglish",
+          "CleanupLevelTests: englishTakesThePlaceOfTheSpeakersOwnLanguage",
+          "CleanupLevelTests: whatWasAskedForComesBeforeTheSwitch",
+          "RewriteTests: aTranslationIsTaken",
+          "StyleRowTests: testAfterAnEnglishDictationTheOthersAreEnglishToo",
+          "StyleRowTests: testTypedTextIsNotTranslated"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "done": [
+          "MicDropMacTests: thePromptFollowsThem"
+        ],
+        "different": "Everything after a tap. “in Nepali” at the end is typed as words."
+      }
+    },
     "dictation.cancel": {
       "page": "dictation.md",
       "title": "Cancel",
@@ -1159,6 +1182,24 @@
       },
       "mac": {
         "different": "Holding the shortcut always types while it is said, and a tap never does."
+      }
+    },
+    "settings.english": {
+      "page": "settings.md",
+      "title": "Always write in English switch",
+      "ios": {
+        "done": [
+          "HistoryStoreTests: settingsRoundTripAndDefaults",
+          "picture: settings"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "done": [
+          "MicDropMacTests: theyAreRemembered"
+        ]
       }
     },
     "settings.swipe": {

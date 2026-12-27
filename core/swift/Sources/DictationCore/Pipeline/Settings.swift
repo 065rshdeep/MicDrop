@@ -18,6 +18,7 @@ public struct AppSettings: Sendable, Equatable {
     private static let clipboardKey = "keepsClipboard"
     private static let historyKey = "keepsHistory"
     private static let liveKey = "typesRawLive"
+    private static let englishKey = "alwaysEnglish"
 
     /// How the next dictation is written: chosen on the keyboard or in the app.
     public var style: WritingStyle
@@ -32,9 +33,12 @@ public struct AppSettings: Sendable, Equatable {
     public var keepsHistory: Bool
     /// Raw is typed while it is said. OpenAI asks about four times as much for that as for a recording, so it is off at first.
     public var typesRawLive: Bool
+    /// What is said in any language is written in English. Not Raw: that is the words as they were said.
+    public var alwaysEnglish: Bool
 
     public init(style: WritingStyle = .default, customCleanupPrompt: String = "", maxRecordingSeconds: Int = 120,
-                swipeTyping: Bool = true, keepsClipboard: Bool = false, keepsHistory: Bool = true, typesRawLive: Bool = false) {
+                swipeTyping: Bool = true, keepsClipboard: Bool = false, keepsHistory: Bool = true, typesRawLive: Bool = false,
+                alwaysEnglish: Bool = false) {
         self.style = style
         self.customCleanupPrompt = customCleanupPrompt
         self.maxRecordingSeconds = maxRecordingSeconds
@@ -42,6 +46,7 @@ public struct AppSettings: Sendable, Equatable {
         self.keepsClipboard = keepsClipboard
         self.keepsHistory = keepsHistory
         self.typesRawLive = typesRawLive
+        self.alwaysEnglish = alwaysEnglish
     }
 
     /// Whether the sound goes to OpenAI while it is said. If not, the recording goes there at the end.
@@ -52,13 +57,22 @@ public struct AppSettings: Sendable, Equatable {
         !customCleanupPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// What a dictation is written in: Nepali or Hindi when that was `asked` at its end, or else English when it always is.
+    public func script(asked: OutputScript?) -> OutputScript? {
+        switch asked {
+        case .nepali, .hindi: asked
+        case nil, .romanized, .english: alwaysEnglish ? .english : asked
+        }
+    }
+
     /// The system prompt to send: the style's, or the user's own and `CleanupPrompt.custom`'s rules in place of Polish's.
     public var effectivePrompt: String { effectivePrompt(script: nil) }
 
-    /// The system prompt for a dictation that ended with a language command (`script`), or none (nil).
-    public func effectivePrompt(script: OutputScript?) -> String {
-        hasCustomPrompt && style != .balanced ? CleanupPrompt.custom(customCleanupPrompt, script: script)
-                                             : style.prompt(script: script ?? .romanized)
+    /// The system prompt for a dictation that ended with a language command (`asked`), or none (nil).
+    public func effectivePrompt(script asked: OutputScript?) -> String {
+        let script = self.script(asked: asked)
+        return hasCustomPrompt && style != .balanced ? CleanupPrompt.custom(customCleanupPrompt, script: script)
+                                                    : style.prompt(script: script ?? .romanized)
     }
 
     public static func load(from defaults: UserDefaults) -> AppSettings {
@@ -68,7 +82,8 @@ public struct AppSettings: Sendable, Equatable {
                               swipeTyping: defaults.object(forKey: swipeKey) as? Bool ?? true,
                               keepsClipboard: defaults.bool(forKey: clipboardKey),
                               keepsHistory: defaults.object(forKey: historyKey) as? Bool ?? true,
-                              typesRawLive: defaults.bool(forKey: liveKey))
+                              typesRawLive: defaults.bool(forKey: liveKey),
+                              alwaysEnglish: defaults.bool(forKey: englishKey))
         // Before there were three, a custom prompt wrote every dictation. Now it is Polish's
         all.style = defaults.string(forKey: styleKey).flatMap(WritingStyle.init(stored:))
             ?? (defaults.bool(forKey: oldRawKey) ? .raw : all.hasCustomPrompt ? .polish : .default)
@@ -88,6 +103,7 @@ public struct AppSettings: Sendable, Equatable {
         take(\.keepsClipboard)
         take(\.keepsHistory)
         take(\.typesRawLive)
+        take(\.alwaysEnglish)
         return all
     }
 
@@ -99,6 +115,7 @@ public struct AppSettings: Sendable, Equatable {
         defaults.set(keepsClipboard, forKey: Self.clipboardKey)
         defaults.set(keepsHistory, forKey: Self.historyKey)
         defaults.set(typesRawLive, forKey: Self.liveKey)
+        defaults.set(alwaysEnglish, forKey: Self.englishKey)
     }
 }
 

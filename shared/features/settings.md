@@ -1,6 +1,8 @@
 # Settings
 
-On the iPhone everything is on one page, in groups without titles, and no setting opens another page.
+On the iPhone everything is on one page, in groups without titles, and no setting opens another page. What belongs together is one
+group, with one text below it at most: the key; how a dictation is written (English, Raw while you speak, the longest recording,
+the custom prompt); what the keyboard does and keeps (swiping, History, copies); and what can be cleared.
 
 ## Cleanup
 
@@ -16,7 +18,11 @@ On the iPhone the three styles are on the first page instead, and the custom pro
 ## Raw while you speak switch
 
 Off to begin with, on the iPhone. On, [Raw is typed while it is said](dictation.md#raw-is-typed-while-it-is-said). The text below
-it says that it costs more.
+its group says that it costs more.
+
+## Always write in English switch
+
+Off to begin with. See [Always in English](dictation.md#always-in-english).
 
 ## Swipe typing switch
 
@@ -28,6 +34,7 @@ On to begin with, on the iPhone. See [Turned off](history.md#turned-off).
 
 ## Clipboard switch
 
-Off to begin with. Clearing all but the favourites is next to it. See `clipboard.md`.
+Off to begin with. Clearing all but the favourites is next to it. See `clipboard.md`. While it is on, the iPhone says below it how to
+stop "Allow Paste", with a link to MicDrop's page in the iPhone's own settings.
 
 Every change counts from the next time the keyboard opens, at the latest.

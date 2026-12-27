@@ -78,6 +78,30 @@ struct CleanupLevelTests {
         #expect(AppSettings(style: .balanced, customCleanupPrompt: "MINE").effectivePrompt == WritingStyle.balanced.prompt())
     }
 
+    // MARK: - Always in English
+
+    /// Not both: "never translate" beside "translate" would leave it to chance.
+    @Test func englishTakesThePlaceOfTheSpeakersOwnLanguage() {
+        for settings in [AppSettings(style: .polish, alwaysEnglish: true), AppSettings(style: .balanced, alwaysEnglish: true),
+                         AppSettings(style: .polish, customCleanupPrompt: "MINE", alwaysEnglish: true)] {
+            let p = settings.effectivePrompt
+            #expect(p.contains("Output language: ENGLISH") && p.contains("never answer it") && p.hasSuffix("The transcript is between <transcript> tags.\n"))
+            #expect(!p.contains("never translate") && !p.contains("romanized") && !p.contains("exactly as spoken") && !p.contains("{"))
+        }
+        for style in WritingStyle.allCases {
+            let p = AppSettings(style: style).effectivePrompt
+            #expect(p.contains("never translate") && p.contains("exactly as spoken") && !p.contains("ENGLISH") && !p.contains("{"))
+        }
+    }
+
+    /// "… in Nepali" is for this one dictation, and "… in English" is what it is anyway.
+    @Test func whatWasAskedForComesBeforeTheSwitch() {
+        let on = AppSettings(alwaysEnglish: true), off = AppSettings()
+        #expect(on.script(asked: nil) == .english && on.script(asked: .romanized) == .english)
+        #expect(on.script(asked: .nepali) == .nepali && on.script(asked: .hindi) == .hindi)
+        #expect(off.script(asked: nil) == nil && off.script(asked: .romanized) == .romanized && off.script(asked: .hindi) == .hindi)
+    }
+
     @Test func whitespaceOnlyCustomDoesNotOverride() {
         let s = AppSettings(style: .polish, customCleanupPrompt: "  \n\t ")
         #expect(s.effectivePrompt == WritingStyle.polish.prompt())

@@ -92,7 +92,8 @@ extension StubbedNetwork {
         func read() throws -> String? { "sk-test" }; func write(_ v: String) throws {}; func delete() throws {}
     }
 
-    private func run(_ transcript: String, answer: String = "आज मेरो meeting छ", rawMode: Bool = false, style: WritingStyle = .default, custom: String = "") async throws
+    private func run(_ transcript: String, answer: String = "आज मेरो meeting छ", rawMode: Bool = false, style: WritingStyle = .default, custom: String = "",
+                     english: Bool = false) async throws
         -> (PipelineOutcome, [[String: String]]?, HistoryStore, DictationRecord) {
         StubURLProtocol.reset(ok("x"), routes: ["/v1/audio/transcriptions": ok(#"{"text":"\#(transcript)"}"#),
                                                 "/v1/chat/completions": chat(answer)])
@@ -100,7 +101,7 @@ extension StubbedNetwork {
         let rec = try store.begin(mimeType: "audio/mp4", rawMode: rawMode)
         try store.appendAudio(Data("AUDIO".utf8), to: rec.id)
         let p = DictationPipeline(client: OpenAIClient(secrets: Secrets(), session: StubURLProtocol.makeSession()),
-                                  history: store, settings: AppSettings(style: style, customCleanupPrompt: custom))
+                                  history: store, settings: AppSettings(style: style, customCleanupPrompt: custom, alwaysEnglish: english))
         let outcome = await p.process(rec.id)
         let chatReq = StubURLProtocol.requests.first { $0.request.url?.path == "/v1/chat/completions" }
         let messages = try chatReq.flatMap { try JSONSerialization.jsonObject(with: $0.body) as? [String: Any] }?["messages"]
@@ -143,6 +144,23 @@ extension StubbedNetwork {
         #expect(messages == nil)
         let record = store.all().first { $0.id == rec.id }
         #expect(record?.cleaned == typed && record?.raw == heard)
+    }
+
+    /// The switch: any language is written in English, and History keeps what was said. Raw stays as it was said.
+    @Test func alwaysInEnglish() async throws {
+        let said = "malai aaja office jana man chaina", written = "I don't feel like going to the office today."
+        let (outcome, messages, store, rec) = try await run(said, answer: written, english: true)
+        #expect(outcome == .insert(written))
+        #expect(messages?[0]["content"] == WritingStyle.balanced.prompt(script: .english))
+        #expect(messages?[1]["content"] == CleanupPrompt.userMessage(for: said))
+        #expect(store.all().first { $0.id == rec.id }?.raw == said)
+
+        let raw = try await run(said, rawMode: true, english: true)
+        #expect(raw.0 == .insert(said) && raw.1 == nil)
+        let nepali = try await run(said + ", in Nepali", english: true)
+        #expect(nepali.1?[0]["content"] == WritingStyle.balanced.prompt(script: .nepali))
+        let failed = try await run(said, answer: "", english: true)
+        #expect(failed.0 == .insert(said))
     }
 
     @Test func soAreTheWordsWhenTheCleanupFails() async throws {
