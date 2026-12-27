@@ -67,7 +67,7 @@ import Testing
         #expect(nepali.contains("NEPALI in Devanagari"))
         #expect(!nepali.contains("never in Devanagari"))
         #expect(nepali.contains("Editing level: BALANCED"))
-        #expect(CleanupPrompt.prompt(for: .light, script: .hindi).contains("HINDI in Devanagari"))
+        #expect(CleanupPrompt.prompt(for: .polish, script: .hindi).contains("HINDI in Devanagari"))
     }
 
     /// The user's own words come first, and what keeps a dictation a dictation stays.
@@ -79,7 +79,7 @@ import Testing
             #expect(prompt.contains("Output ONLY the final message text"))
             #expect(prompt.hasSuffix("The transcript is between <transcript> tags.\n"))
         }
-        #expect(plain.contains("never translate") && plain.contains("never in Devanagari"))
+        #expect(plain.contains("Never translate") && plain.contains("never in Devanagari"))
         #expect(nepali.contains("NEPALI in Devanagari") && !nepali.contains("never in Devanagari"))
     }
 }
