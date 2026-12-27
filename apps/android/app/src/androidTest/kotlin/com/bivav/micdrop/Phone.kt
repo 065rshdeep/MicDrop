@@ -27,7 +27,9 @@ import androidx.core.view.children
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bivav.micdrop.TryActivity.Box
 import com.bivav.micdrop.core.HistoryStore
+import com.bivav.micdrop.core.generated.Strings
 import com.bivav.micdrop.keyboard.KeyboardView
+import com.bivav.micdrop.keyboard.MenuView
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
@@ -297,7 +299,25 @@ class Phone : ExternalResource() {
     fun isEnabled(name: String) = node(name)?.isEnabled == true
 
     /** Not a title with the same name: that of the clipboard can still be there when its list is about to close. */
-    fun tap(name: String, hold: Long = 40) = tap(find(name, name, canBeTapped = true), hold)
+    fun tap(name: String, hold: Long = 40) {
+        find(name, name, canBeTapped = true)
+        // The menu grows out of the three dots. Until then, another button gets to where this one was.
+        eventually({ "the menu keeps growing" }) { isMenuStill }
+        tap(find(name, name, canBeTapped = true), hold)
+    }
+
+    private val isMenuStill: Boolean
+        get() {
+            var isStill = true
+            inKeyboard(MenuView::class.java) { isStill = it.getChildAt(0).scaleX == 1f }
+            return isStill
+        }
+
+    /** Behind the three dots. */
+    fun openClipboard() {
+        tap(Strings.Strip.more)
+        tap(Strings.Clipboard.title)
+    }
 
     fun tap(at: PointF, hold: Long = 40) {
         val down = SystemClock.uptimeMillis()

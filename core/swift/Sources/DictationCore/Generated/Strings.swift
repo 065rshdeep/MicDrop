@@ -8,17 +8,10 @@ public enum Strings {
 
     public enum Level {
         public static let raw = "Raw"
-        public static let light = "Light"
         public static let balanced = "Balanced"
-        public static let polished = "Polished"
         public static func pill(level: String) -> String { "✦ \(level)" }
-        public static let lightSummary = "Your words, cleaned. Removes um/uh and stutters, fixes grammar, keeps every thought."
-        public static let balancedSummary = "Reads naturally. Also applies your self-corrections and tidies run-on sentences."
-        public static let polishedSummary = "A tidy, concise message. Settles rambling into what you meant."
         public static func spoken(level: String) -> String { "Style: \(level)" }
         public static let switchHint = "Double tap for the next style"
-        public static let currentHint = "Current style"
-        public static let restyleHint = "Rewrites the last dictation in this style"
     }
 
     public enum Language {
@@ -256,9 +249,9 @@ public enum Strings {
     public enum Settings {
         public static let writesIn = "Always Write In"
         public static let spokenLanguage = "Spoken Language"
-        public static let liveRawSwitch = "Type Raw While You Speak"
         public static let speakingHint = "Typing Raw live needs Spoken Language, and costs about four times as much."
-        public static let keepingHint = "History stays on this iPhone, for up to 30 days."
+        public static let keepingHint = "History stays on this iPhone and in its backups, for up to 30 days."
+        public static func rawSummaryIn(language: String) -> String { "Every word you said, in \(language)." }
         public static let ownWordsHint = "How Polish should write, in your words"
         public static let clearHistory = "Clear History"
         public static let ownWords = "Your Own Instructions"
@@ -268,8 +261,8 @@ public enum Strings {
         public static let halfMinute = "30 seconds"
         public static func bottom(version: String) -> String { "MicDrop \(version)" }
         public static let title = "Settings"
+        public static let liveRawSwitch = "Type Raw While You Speak"
         public static let rawSummary = "Your exact words, just as you said them."
-        public static func rawSummaryIn(language: String) -> String { "Every word you said, in \(language)." }
         public static let balancedSummary = "Everything you said, tidied up."
         public static let polishSummary = "What you meant, clear and to the point."
         public static let clear = "Clear"

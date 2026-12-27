@@ -7,10 +7,8 @@ the custom prompt); what the keyboard does and keeps (swiping, History); and wha
 
 ## Cleanup
 
-A slider for the level, with what it does below. A custom prompt replaces the levels, which are then dimmed. Below it, that holding the mic types the
-words as they were heard.
-
-On the iPhone the three styles are on the first page instead, and the custom prompt is for Polish.
+The three styles are on the first page of the app and on the keyboard, not here. The user's own instructions say how Polish writes. Empty,
+Polish writes as it always does. Below the longest recording it says that holding the mic types the words as they were heard.
 
 ## Longest recording
 
@@ -18,12 +16,12 @@ On the iPhone the three styles are on the first page instead, and the custom pro
 
 ## Raw while you speak switch
 
-Off to begin with, on the iPhone. On, [Raw is typed while it is said](dictation.md#raw-is-typed-while-it-is-said). The text below
-its group says that it costs more.
+Off to begin with. On, [Raw is typed while it is said](dictation.md#raw-is-typed-while-it-is-said). The text below
+it says that it costs more.
 
 ## Always write in
 
-The language that is spoken to begin with, or one of seven, in a menu like the longest recording. It counts
+On the iPhone: the language that is spoken to begin with, or one of seven, in a menu like the longest recording. It counts
 for all three styles and for holding the mic. See [Always in one language](dictation.md#always-in-one-language).
 
 ## Swipe typing switch
@@ -32,7 +30,7 @@ On to begin with.
 
 ## History switch
 
-On to begin with, on the iPhone. See [Turned off](history.md#turned-off).
+On to begin with. See [Turned off](history.md#turned-off).
 
 ## Clipboard switch
 

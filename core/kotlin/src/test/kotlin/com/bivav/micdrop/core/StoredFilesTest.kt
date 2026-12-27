@@ -10,12 +10,26 @@ class StoredFilesTest {
 
     @Test fun settings() {
         val store = SettingsStore(folder)
-        assertEquals(AppSettings(CleanupLevel.BALANCED, "", 120, swipeTyping = true), store.load())
-        store.update { it.copy(cleanupLevel = CleanupLevel.LIGHT) }
+        assertEquals(AppSettings(WritingStyle.BALANCED, "", 120, swipeTyping = true, keepsHistory = true, typesRawLive = false), store.load())
+        store.update { it.copy(style = WritingStyle.RAW) }
         SettingsStore(folder).update { it.copy(maxRecordingSeconds = 60) }
-        assertEquals(AppSettings(CleanupLevel.LIGHT, maxRecordingSeconds = 60), store.load())
+        assertEquals(AppSettings(WritingStyle.RAW, maxRecordingSeconds = 60), store.load())
         File(folder, "settings.json").writeText("garbage")
         assertEquals(AppSettings(), store.load())
+    }
+
+    /** Files from before the three styles. */
+    @Test fun whatWasChosenBeforeTheThreeIsTakenOver() {
+        for ((old, style) in listOf(
+            "" to WritingStyle.BALANCED, """"cleanupLevel":"LIGHT"""" to WritingStyle.BALANCED, """"cleanupLevel":"POLISHED"""" to WritingStyle.POLISH,
+            """"customPrompt":"MINE"""" to WritingStyle.POLISH, """"customPrompt":" ","cleanupLevel":"LIGHT"""" to WritingStyle.BALANCED,
+        )) {
+            File(folder, "settings.json").writeText("{$old}")
+            assertEquals(style, SettingsStore(folder).load().style, old)
+        }
+        // Balanced beside a prompt of one's own is a choice too, and stays.
+        SettingsStore(folder).update { it.copy(style = WritingStyle.BALANCED, customPrompt = "MINE") }
+        assertEquals(WritingStyle.BALANCED, SettingsStore(folder).load().style)
     }
 
     @Test fun theClipboardIsOffUntilItIsTurnedOn() {
@@ -34,6 +48,16 @@ class StoredFilesTest {
         assertEquals(0, store.load().count)
         // Words cleared in the app stay cleared when the keyboard learns the next ones.
         assertEquals(1, store.learn("hello ", isComplete = true).count)
+    }
+
+    @Test fun damagedLearnedWordsAreSetAsideUntilTheyAreCleared() {
+        val store = LearnedWordsStore(folder)
+        File(folder, "learned-words.json").writeText("{\"words\": kasto")
+        File(folder, "settings.json").writeText("another's")
+        assertEquals(1, store.learn("thik ", isComplete = true).uses("thik"))
+        assertEquals("{\"words\": kasto", folder.listFiles()!!.single { it.name.startsWith("learned-words.damaged-") }.readText())
+        store.clear()
+        assertEquals(listOf("settings.json"), folder.list()!!.toList())
     }
 
     @Test fun emoji() {

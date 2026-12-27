@@ -9,7 +9,8 @@ Speak, and a clean message appears in the box you were typing in.
   long as the microphone needs. It never looks as if it listens before it does.
 - It never waits forever either. On the iPhone, iOS can freeze or end the hidden page that records while the keyboard sleeps:
   one that doesn't answer is replaced, and the dictation starts a moment later. Without any microphone, it says so.
-- While listening, the wave follows the voice and the time shows below it, from 0:00. ✓, the mic or the wave finishes.
+- While listening, the wave follows the voice and the time shows below it, from 0:00. ✓, the mic or the wave finishes. The wave
+  shows how far a voice stands out from the room, so a soft one moves it as well as a loud one.
 - A double tap on the mic doesn't finish: a tap less than `doubleTapMic` after the one that started it is ignored, on ✓, the
   mic and the wave.
 - While writing, the wave calms down and stars run along it. Then the text goes into the box, with a space before it if it
@@ -25,14 +26,15 @@ Speak, and a clean message appears in the box you were typing in.
 
 ## Raw
 
-Holding the mic for `holdForRaw` types what was said as it was heard, without the cleanup. The level pill shows "Raw".
+Holding the mic for `holdForRaw` types what was said as it was heard, without the cleanup. The pill shows "Raw".
 
 ## Raw is typed while it is said
 
-On the iPhone, word by word, when [it is turned on](settings.md#raw-while-you-speak-switch). It is off to begin with, because
+Word by word, when [it is turned on](settings.md#raw-while-you-speak-switch). It is off to begin with, because
 OpenAI asks about four times as much for it. Off, no line to OpenAI is opened while it is said, also when the mic is held: the
 recording is sent at the end, as for the other styles, and the words go in as they were heard. When it is on:
 
+- On Android the recording is a WAV file then, eight times as big, because the sound is needed while it is said.
 - Choose Raw in the row after a dictation, on the pill or in the app, and it stays on until something else is chosen. Holding
   the mic does it once.
 - The sound goes to OpenAI while it is said, as with the Mac's [live typing](mac.md#live-typing), instead of after it.
@@ -46,22 +48,23 @@ recording is sent at the end, as for the other styles, and the words go in as th
 
 ## Levels
 
-Light, Balanced and Polished decide how much is tidied up. The ✦ pill goes to the next one, also while recording. A custom
-prompt in Settings replaces them. The prompts are in `shared/data/prompts/`.
+Raw, Balanced and Polish, the same three as in the row [after a dictation](restyle.md#balanced-and-polish). The ✦ pill goes to the next
+one, also while recording, but one that is said can't become Raw any more. A message in the strip changes nothing about that. The prompts are in `shared/data/prompts/`.
 
-The iPhone has Raw, Balanced and Polish instead, the same three as in the row [after a dictation](restyle.md#balanced-and-polish).
-Balanced is on to begin with, and keeps everything that was said. Polish writes as Polished does: what was meant, in fewer words.
-A custom prompt takes the place of Polish. Who had Raw on keeps it, and who had Shorten on has Balanced. The three are also on the
-app's first page, with an example of what each one makes of the same words.
+Balanced is on to begin with, and keeps everything that was said. Polish writes what was meant, in fewer words. A custom prompt takes
+the place of Polish. Who had Raw on keeps it, and who had Light or Shorten on has Balanced. The three are also on the app's first page,
+with an example of what each one makes of the same words.
 
-Some rules hold with a custom prompt too: a question or an instruction that was said is never answered or carried out, and
-only the message comes back. Nothing is translated and Nepali and Hindi stay in English letters, unless the custom prompt
+No level writes an em dash (—): a comma, a full stop or a new sentence does it. Balanced and Polish in the row add none either.
+
+Some rules hold with a custom prompt too: no em dash is written, a question or an instruction that was said is never answered or
+carried out, and only the message comes back. Nothing is translated and Nepali and Hindi stay in English letters, unless the custom prompt
 asks for something else.
 
 ## Language
 
-"in Nepali" or "in Hindi" at the very end asks for that script, and is not typed. Otherwise both stay in English letters. On the
-iPhone, Raw does this by rules, the same as on the Mac, and Balanced and Polish in the row afterwards keep to the script as well.
+"in Nepali" or "in Hindi" at the very end asks for that script, and is not typed. Otherwise both stay in English letters.
+Raw does this by rules, the same everywhere, and Balanced and Polish in the row afterwards keep to the script as well.
 Nothing is translated unless only English was spoken. The exact rules are in `shared/examples/language.json`.
 
 ## Always in one language
@@ -91,7 +94,8 @@ The next dictation can start right away, also when the microphone of the one bef
 ## Never in the wrong place
 
 A dictation only goes into the box it started in. When the user has moved to another box, or closed the keyboard, it goes
-to History instead, with a message that says so. A tap in the same box changes nothing. When the app starts its box
+to History instead, with a message that says so. When the keyboard was closed, the message waits until it is open again, and says
+what came of it, also when it failed. A tap in the same box changes nothing. When the app starts its box
 afresh meanwhile, it could be another one on the same web page, so that counts as another box. When the keyboard closes
 while recording, what was said until then is kept and finished later.
 

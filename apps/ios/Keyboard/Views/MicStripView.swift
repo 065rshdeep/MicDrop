@@ -2,7 +2,7 @@ import DictationCore
 import SwiftUI
 
 /// The bar above the keys: the style (or word suggestions while typing) on the left, which opens into the row for what was
-/// said or typed and takes the place of Fix and the star; the three dots and the mic, always last, on the right. The keys and the style stay there while it
+/// said or typed and takes the place of the star; the three dots and the mic, always last, on the right. The keys and the style stay there while it
 /// listens: only the mic grows, to have room for the wave, with ✕ beside it. Over the clipboard panel: the way back, its
 /// name, the bin and the mic.
 ///
@@ -11,8 +11,6 @@ import SwiftUI
 /// its shape, and what is on it moves along.
 struct MicStripView: View {
     let model: KeyboardModel
-    /// Of the wave. `MochiStage` moves it on.
-    let motion: WaveMotion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var width: CGFloat = 393 // not in shared/design: until the real width is known
 
@@ -20,7 +18,7 @@ struct MicStripView: View {
         HStack(spacing: Self.gap) {
             left
             right
-            MicButton(model: model, motion: motion)
+            MicButton(model: model)
         }
         .overlay {
             GeometryReader { bar in
@@ -101,7 +99,6 @@ struct MicStripView: View {
             bin.transition(.glass(from: .trailing, isStill: reduceMotion))
         } else {
             if starPlace == .bar {
-                fix.transition(.glass(from: .trailing, isStill: reduceMotion))
                 Color.clear.frame(width: Design.Size.touchTarget, height: Design.Size.touchTarget)
             }
             if showsDots { dots.transition(.glass(from: .trailing, isStill: reduceMotion)) }
@@ -144,19 +141,6 @@ struct MicStripView: View {
         .accessibilityLabel(Strings.Clipboard.clear)
     }
 
-    // MARK: - Fix
-
-    /// Left of the star, and with it: over the row there is no room for either. Light runs along the word while it corrects.
-    private var fix: some View {
-        GlassButton(label: model.isFixing ? Strings.Strip.fixing : Strings.Strip.fixSpoken, hint: Strings.Strip.fixHint,
-                    isOn: model.canProofread && model.mic == .idle) { model.fixTypos() } icon: {
-            Text(Strings.Strip.fix)
-                .font(.system(size: Design.Size.stripButtonText, weight: .semibold))
-                .fixedSize()
-                .runningLight(isOn: model.isFixing)
-        }
-    }
-
     // MARK: - The three dots
 
     /// Also while something went wrong, so that nothing else moves. Beside the row and the mic there is no room for them on a
@@ -168,12 +152,14 @@ struct MicStripView: View {
         return StyleSwitch.width(of: model.restyle) + 2 * Self.air + 2 * (Design.Size.touchTarget + Self.gap) <= inside
     }
 
-    /// `BarMenu` is in their place while it is open.
+    /// `BarMenu` is in their place while it is open. Light runs along them while Fix, which is in there, corrects.
     private var dots: some View {
-        GlassButton(label: Strings.Strip.more, isOn: model.offersMenu && !model.isWriting) { model.openMenu() } icon: {
+        GlassButton(label: model.isFixing ? Strings.Strip.fixing : Strings.Strip.more,
+                    isOn: model.offersMenu && (model.isFixing || !model.isWriting)) { model.openMenu() } icon: {
             HStack(spacing: BarMenu.dotGap - BarMenu.dot) {
                 ForEach(0..<3) { _ in Circle().frame(width: BarMenu.dot, height: BarMenu.dot) }
             }
+            .runningLight(isOn: model.isFixing)
         }
         .opacity(model.showsMenu ? 0 : 1)
         .animation(nil, value: model.showsMenu)
@@ -208,6 +194,8 @@ struct MicStripView: View {
 
     private func star(in width: CGFloat) -> some View {
         RowStar(model: model, place: starPlace)
+            .opacity(model.isMenuOpen ? 0 : 1) // it would shine through the menu, right behind "Fix"
+            .animation(.easeOut(duration: 0.15), value: model.isMenuOpen)
             .position(x: starPlace == .away ? width - 1.5 * Design.Size.touchTarget + 20 : starHome(in: width), // into the mic
                       y: Design.Size.touchTarget / 2)
     }
@@ -231,11 +219,12 @@ private struct MessageText: View {
 /// Tap → `tapMic`; held (`Design.Time.holdForRaw`) → `longPressMic`, which fires while still held; the release then does nothing.
 /// While it listens it is wide, with the wave beside a pink mic, and a tap finishes. Then Mochi drops from here
 /// (`MochiStage`), three dots move while it writes, and the mic comes back.
-private struct MicButton: View {
+struct MicButton: View {
     /// While a dictation runs.
-    private static let wide: CGFloat = 112 // not in shared/design: only the iPhone has it
+    static let wide: CGFloat = 112 // not in shared/design: only the iPhone has it
+    /// From its left end to the wave.
+    static let waveAt: CGFloat = 10 // not in shared/design: only the iPhone has it
     let model: KeyboardModel
-    let motion: WaveMotion
     /// Resets on its own when the touch ends or is cancelled, so a cancelled hold can't fire later.
     @GestureState private var isPressing = false
     @State private var pressTask: Task<Void, Never>?
@@ -245,7 +234,7 @@ private struct MicButton: View {
     var body: some View {
         Color.clear
             .frame(width: model.canCancel ? Self.wide : Design.Size.stripMic, height: Design.Size.stripMic)
-            .overlay(alignment: .leading) { beside.frame(width: 66, height: 28).padding(.leading, 10) } // not in shared/design: the size of the Mac's wave
+            .overlay(alignment: .leading) { beside.frame(width: SilkWaveView.size.width, height: SilkWaveView.size.height).padding(.leading, Self.waveAt) }
             .overlay(alignment: .trailing) { sign.frame(width: Design.Size.stripMic, height: Design.Size.stripMic) }
             .barGlass(.capsule)
             .padding(.horizontal, MicStripView.air)
@@ -280,14 +269,10 @@ private struct MicButton: View {
             .animation(model.showsMochi ? .easeOut(duration: 0.08) : .spring(duration: 0.32, bounce: 0.4), value: model.showsMochi)
     }
 
-    /// Nothing while the microphone starts: nothing says that it listens before it does.
+    /// While it listens, `SilkWaveView` lies here, over the bar.
     private var beside: some View {
         ZStack {
-            if model.isListening {
-                SilkWave(motion: motion, isStill: reduceMotion)
-                    .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.25).delay(0.1)),
-                                            removal: .opacity.animation(.easeOut(duration: 0.3).delay(reduceMotion ? 0 : 0.1))))
-            } else if model.mic == .processing {
+            if model.mic == .processing {
                 WritingDots(isStill: reduceMotion)
                     .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.45)),
                                             removal: .opacity.animation(.easeOut(duration: 0.1))))

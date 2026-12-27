@@ -1,6 +1,7 @@
 @testable import DictationCore
 import Foundation
 import Network
+import Synchronization
 import Testing
 
 struct LiveLineTests {
@@ -69,16 +70,12 @@ struct LiveLineTests {
         let server = try PretendOpenAI(streamed: streamed, early: early, final: final)
         defer { server.stop() }
         let line = OpenAILiveLine(secrets: MadeUpKey(), server: try await server.start(), patience: 3)
-        let heard = Heard()
-        await MainActor.run { line.onText = { _ in heard.isSome = true } }
+        let heard = Mutex(false)
+        await MainActor.run { line.onText = { _ in heard.withLock { $0 = true } } }
         line.open()
         line.add(Data(count: LiveSession.piece))
-        // It arrives in the order it was sent, so what came before the words is there too
-        for _ in 0..<200 {
-            let isHeard = await heard.isSome
-            if server.hasStreamed, streamed.isEmpty || isHeard { break }
-            try await Task.sleep(for: .milliseconds(10))
-        }
+        // Sent isn't heard yet
+        for _ in 0..<200 where !(server.hasStreamed && (streamed.isEmpty || heard.withLock { $0 })) { try await Task.sleep(for: .milliseconds(10)) }
         return await line.finish()
     }
 

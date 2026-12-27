@@ -125,6 +125,8 @@ final class MadeUpAnswers: URLProtocol {
     nonisolated(unsafe) static var asked = 0
     /// The last question to the model, with its rules.
     nonisolated(unsafe) static var question = ""
+    /// There is no connection.
+    nonisolated(unsafe) static var isOffline = false
     /// Instead of what `TryOut` would answer.
     nonisolated(unsafe) static var answer: String?
 
@@ -135,6 +137,7 @@ final class MadeUpAnswers: URLProtocol {
     override func startLoading() {
         Self.asked += 1
         Thread.sleep(forTimeInterval: Self.wait)
+        if Self.isOffline { client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)); return }
         let isAudio = request.url?.path.hasSuffix("transcriptions") == true
         struct Chat: Decodable { struct Message: Decodable { let content: String }; let messages: [Message] }
         let body = isAudio ? "" : (try? JSONDecoder().decode(Chat.self, from: sent()))?.messages.map(\.content).joined(separator: "\n") ?? ""

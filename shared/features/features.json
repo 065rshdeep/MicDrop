@@ -13,18 +13,26 @@
         "done": [
           "DictationPipelineTests: happyPathInsertsCleanedAndDeletesAudio",
           "MicTapTests: secondTapOfADoubleTapDoesNotFinish",
+          "WaveTests: testItMovesForASoftVoiceAsForALoudOne",
+          "WaveTests: testItRestsWhileNobodySpeaks",
+          "WaveTests: testItRestsInANoisyRoomThatBeganWithNothing",
+          "WaveDrawingTests: testItFollowsTheVoice",
+          "WaveDrawingTests: testItGoesWhenTheDictationEnds",
+          "RecorderTests: testItGoesOnMeasuringAfterIOSPausedThat",
           "ThudTests: testItKnocksWhenMochiLandsAndBounces",
           "ThudTests: testItSoundsOnceForEachDrop",
           "picture: voice-listening",
           "picture: voice-starting"
         ],
-        "different": "It listens in the mic button, and the keys stay. Then Mochi drops on them. A test on the iPhone first."
+        "different": "It listens in the mic button, and the keys stay. Then Mochi drops on them. Android has a screen of its own for the voice."
       },
       "android": {
         "done": [
           "DictationTest: tap, talk, tap",
           "DictationTest: a double tap on the mic doesn't finish",
           "DictationTest: with a slow microphone, it doesn't look as if it listens and can't be finished",
+          "DictationTest: the wave follows a soft voice and rests while nobody speaks",
+          "VoiceMeterTest: itMovesForASoftVoiceAsForALoudOne",
           "KeyboardTest: dictatesWithTheMicrophone",
           "KeyboardTest: aDoubleTapOnTheMicKeepsListening",
           "picture: voice-listening",
@@ -60,7 +68,23 @@
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "LiveRawTest: words go in while they are said",
+          "LiveRawTest: no line is opened unless it is turned on and Raw",
+          "LiveRawTest: Hindi and Nepali go in in English letters, word by word",
+          "LiveRawTest: the end puts the first words right in Nepali",
+          "LiveRawTest: the final words take the place of the first ones",
+          "LiveRawTest: the recording replaces the words of a broken line",
+          "LiveRawTest: never into another box, nor over what is selected",
+          "LiveRawTest: what was typed between is left alone",
+          "LiveRawTest: cancelling takes back what was typed",
+          "LiveLineTest: theFinalWordsCount",
+          "LiveLineTest: anEmptyEndIsNotBelieved",
+          "LiveLineTest: aBrokenLineIsNoticed",
+          "DictationPipelineTest: whatWasHeardWhileItWasSaidIsNotAskedForAgain",
+          "KeyboardTest: rawComesFromTheRecordingWhenTheLineBreaks",
+          "KeyboardTest: handsOutTheSoundWhileItRecords"
+        ]
       },
       "mac": {
         "done": [
@@ -102,16 +126,21 @@
           "CleanupLevelTests: thePillGoesThroughAllThree",
           "CleanupLevelTests: whatWasChosenBeforeTheThreeIsTakenOver",
           "DictationPipelineTests: sendsLevelPromptAsSystemMessage",
+          "CleanupLevelTests: nothingAddsAnEmDash",
           "LanguageCommandTests: customPromptKeepsTheRules",
-          "picture: home"
-        ],
-        "different": "Raw, Balanced and Polish, the same three everywhere."
+          "picture: home",
+          "TypingTests: testThePillGoesRoundAllThreeWhileAMessageShows"
+        ]
       },
       "android": {
         "done": [
-          "DictationTest: the level can change until the end",
+          "StylesTest: the row shows how it was written",
+          "StylesTest: the pill goes round the three, and never to raw while it listens",
+          "StylesTest: with Raw chosen, the mic types what was said",
           "DictationPipelineTest: theSettingsAndTheCommandChooseThePrompt",
-          "SharedExamplesTest: language"
+          "StoredFilesTest: whatWasChosenBeforeTheThreeIsTakenOver",
+          "SharedExamplesTest: language",
+          "picture: home"
         ]
       },
       "mac": {
@@ -200,7 +229,12 @@
       "page": "dictation.md",
       "title": "Never in the wrong place",
       "ios": {
-        "byHand": "Dictate, and switch to another chat while it writes."
+        "byHand": "Dictate, and switch to another chat while it writes.",
+        "done": [
+          "ClosedMeanwhileTests: testItSaysThatItIsInHistory",
+          "ClosedMeanwhileTests: testItSaysWhatWentWrong",
+          "ClosedMeanwhileTests: testTheNextKeyboardSaysIt"
+        ]
       },
       "android": {
         "done": [
@@ -210,7 +244,9 @@
           "DictationTest: never typed into another box of the same web page",
           "DictationTest: a tap in the same box changes nothing",
           "KeyboardTest: typesAfterATapInTheSameBox",
-          "KeyboardTest: keepsADictationWhenTheBoxOnAPageChanges"
+          "KeyboardTest: keepsADictationWhenTheBoxOnAPageChanges",
+          "DictationTest: closed while it writes, the keyboard says what came of it when it opens again",
+          "DictationTest: closed and opened again while it writes, it says so when it is done"
         ]
       },
       "mac": {
@@ -281,12 +317,14 @@
           "StyleRowTests: testTypingOrAnotherTextClosesTheRow",
           "picture: voice-done",
           "picture: restyle"
-        ],
-        "different": "✕, Raw, Balanced and Polish, in the place of the star."
+        ]
       },
       "android": {
         "done": [
-          "DictationTest: styles go away once the text changes or time passes",
+          "StylesTest: the row shows how it was written",
+          "StylesTest: the row goes away once the text changes",
+          "StylesTest: it goes by time only while nothing was written for it",
+          "StylesTest: the star opens the row and changes nothing",
           "picture: voice-done",
           "picture: restyle"
         ]
@@ -302,13 +340,14 @@
         "done": [
           "StyleRowTests: testRawBringsBackWhatWasSaid",
           "TypingRulesTests: restyleReplacementRecomputesSpacingWhenContextIsComplete"
-        ],
-        "different": "Raw, Balanced and Polish instead of the four styles. One more tap on Polish writes its next version."
+        ]
       },
       "android": {
         "done": [
-          "DictationTest: another style replaces the text, and going back asks nothing",
-          "DictationTest: text changed while another style is written stays as the user left it"
+          "StylesTest: right after a dictation, going to raw and back asks nothing",
+          "StylesTest: coming back to an option shows its last version without asking",
+          "StylesTest: text changed while it is rewritten stays as the user left it",
+          "StylesTest: never written into another box"
         ]
       },
       "mac": {
@@ -340,7 +379,19 @@
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "StylesTest: an option writes its first version, and Polish the next with one more tap",
+          "StylesTest: Polish goes on from how the dictation was written",
+          "StylesTest: Balanced has everything that was said, and no next step",
+          "StylesTest: a double tap goes one step",
+          "StylesTest: when there is no next step it says so, and nothing changes",
+          "StylesTest: a time that was taken back can go",
+          "StylesTest: the letters that were asked for stay",
+          "StylesTest: the cross closes the row and leaves the text, also while something is written",
+          "StylesTest: what is chosen is how the next dictation is written",
+          "UndoTest: undo takes the row along",
+          "picture: restyle"
+        ]
       },
       "mac": {
         "different": "Say it instead: “Mic drop, make this shorter.”"
@@ -351,6 +402,9 @@
       "title": "Button",
       "ios": {
         "done": [
+          "FixTests: testItIsBehindTheThreeDotsAndNotInTheBar",
+          "FixTests: testItIsDimmedInTheMenuWhenThereIsNothingToFix",
+          "FixTests: testTheDotsSayThatItIsFixing",
           "picture: fix-offered",
           "picture: suggestions"
         ]
@@ -372,19 +426,24 @@
         "done": [
           "ProofreadTests: readsTheWholeMessageFromAnyCursorPosition",
           "ProofreadTests: plausibilityRejectsRewritesAndReplies",
+          "ProofreadTests: promptAsksForEveryWordButLeavesNepaliAlone",
           "FixTests: testItCorrectsMistakesAndNothingElse",
           "FixTests: testUndoBehindTheThreeDotsBringsTheTextBack",
           "FixTests: testAnAnswerThatIsNoCorrectionIsRefused",
           "FixTests: testTextThatChangedMeanwhileIsLeftAlone",
-          "picture: fix-undo"
-        ],
-        "different": "Undo is behind the three dots."
+          "picture: fix-undo",
+          "FixTests: testPickingASuggestionStopsIt",
+          "FixTests: testChangingTheSwipedWordStopsIt"
+        ]
       },
       "android": {
         "done": [
-          "DictationTest: fix and undo",
+          "UndoTest: fix is one step",
+          "UndoTest: Fix is dimmed for nothing and while the row is open",
+          "UndoTest: while it fixes, nothing else writes",
           "DictationTest: what changed meanwhile is left alone",
           "DictationTest: an answer that isn't a correction is refused",
+          "DictationTest: pictures in the text are never deleted",
           "KeyboardTest: fixesTheMessageAndTakesItBack",
           "picture: fix-undo"
         ]
@@ -404,7 +463,11 @@
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "StylesTest: typed text is polished step by step, and Raw brings it back",
+          "StylesTest: the star's own double tap chooses nothing",
+          "KeyboardTest: theStarPolishesWhatWasTyped"
+        ]
       },
       "mac": {
         "different": "Say it instead: “Mic drop, make this sound better.”"
@@ -477,7 +540,11 @@
       "page": "typing.md",
       "title": "Delete",
       "ios": {
-        "byHand": "Hold ⌫ in a long text with emoji."
+        "byHand": "Hold ⌫ in a long text with emoji.",
+        "done": [
+          "TypingTests: testHoldingDeleteGoesOnOverEmptyLines",
+          "TypingTests: testHoldingDeleteStopsAtTheStart"
+        ]
       },
       "android": {
         "done": [
@@ -504,7 +571,16 @@
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "UndoTest: typed words go and come back",
+          "UndoTest: deleted words come back",
+          "UndoTest: what was typed or deleted over a selection comes back",
+          "UndoTest: a dictation is one step, and takes the row along",
+          "UndoTest: other text is never touched",
+          "UndoTest: nothing is left of a sent message",
+          "UndoTest: nothing is kept from a password or a closed keyboard",
+          "picture: fix-undo"
+        ]
       },
       "mac": {
         "different": "It isn't a keyboard."
@@ -676,14 +752,16 @@
         "done": [
           "SuggestionTests: leavesAnUnfinishedWordOut",
           "SuggestionTests: staysSmallAndKeepsWhatIsUsed",
-          "SwipeTests: theUsersSpellingBeatsDictations"
+          "SwipeTests: theUsersSpellingBeatsDictations",
+          "SuggestionTests: aDamagedFileIsSetAsideUntilTheyAreCleared"
         ]
       },
       "android": {
         "done": [
           "SharedExamplesTest: words",
           "TypingTest: half a word isn't learned when moving to another box",
-          "DictationTest: dictated words are learned once settled"
+          "StylesTest: dictated words are learned once settled",
+          "StoredFilesTest: damagedLearnedWordsAreSetAsideUntilTheyAreCleared"
         ]
       },
       "mac": {
@@ -782,7 +860,8 @@
           "HistoryStoreTest: onlyTheNewest200AreKept",
           "AppTest: showsAndDeletesHistory",
           "picture: history",
-          "picture: history-empty"
+          "picture: history-empty",
+          "AppTest: findsWhatWasSaid"
         ]
       },
       "mac": {
@@ -800,7 +879,7 @@
         "done": [
           "picture: history-open"
         ],
-        "different": "It opens in the list."
+        "different": "It opens in the list, not on a page of its own."
       },
       "android": {
         "done": [
@@ -819,11 +898,19 @@
           "HistoryOffTests: testNothingOfADictationIsKept",
           "HistoryStoreTests: settingsRoundTripAndDefaults",
           "picture: history-off",
-          "picture: history-off-empty"
+          "picture: history-off-empty",
+          "ClosedMeanwhileTests: testWithHistoryOffNothingIsKeptWhenNothingWasHeard"
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "DictationTest: with History off, nothing of a dictation is kept",
+          "DictationTest: with History off, what couldn't be typed waits there",
+          "AppTest: turnsHistoryOffAndOn",
+          "picture: history-off",
+          "picture: history-off-empty",
+          "DictationTest: with History off, nothing is kept when nothing was heard and the keyboard was closed"
+        ]
       },
       "mac": {
         "byHand": "Turn History off on the card, and say something.",
@@ -877,7 +964,9 @@
           "ClipboardStoreTests: oldOnesAreGoneFromTheDiskToo",
           "CopyReaderTests: eachCopyIsReadOnce",
           "CopyReaderTests: theSameCountAfterARestartIsAnotherCopy",
-          "ClipboardTests: testKeepsTheLastCopyWhenItOpensAndEveryOneMeanwhile"
+          "ClipboardTests: testKeepsTheLastCopyWhenItOpensAndEveryOneMeanwhile",
+          "ClipboardStoreTests: aDamagedFileIsSetAsideNotWrittenOver",
+          "ClipboardStoreTests: whatWasSetAsideGoesWithTheClearingOrAfterThirtyDays"
         ]
       },
       "android": {
@@ -886,7 +975,9 @@
           "ClipboardStoreTest: eachCopyIsTakenOnce",
           "ClipboardStoreTest: aFileThatCannotBeReadIsLeftAlone",
           "ClipsTest: every copy is kept, exactly as it is",
-          "KeyboardTest: keepsWhatAnotherAppCopiesWhileTheKeyboardIsClosed"
+          "KeyboardTest: keepsWhatAnotherAppCopiesWhileTheKeyboardIsClosed",
+          "ClipboardStoreTest: aDamagedFileIsSetAsideNotWrittenOver",
+          "ClipboardStoreTest: whatWasSetAsideGoesWithTheClearingOrAfterThirtyDays"
         ]
       },
       "mac": {
@@ -1097,15 +1188,17 @@
           "picture: keys-light",
           "picture: emoji-panel",
           "picture: fix-undo"
-        ],
-        "different": "Behind three dots, with Undo and Redo."
+        ]
       },
       "android": {
         "done": [
-          "ClipsTest: the button hides when its room is needed",
+          "UndoTest: they stay while suggestions or the row are there",
+          "UndoTest: the clipboard opens from the menu, and a dictation closes it",
+          "KeyboardTest: aTouchBesideTheMenuOnlyClosesIt",
           "KeyboardTest: worksOnItsSide",
           "picture: keys-light",
-          "picture: emoji-panel"
+          "picture: emoji-panel",
+          "picture: fix-undo"
         ]
       },
       "mac": {
@@ -1146,7 +1239,12 @@
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "AppTest: choosesHowItWritesOnTheFirstPage",
+          "picture: home",
+          "picture: home-dark"
+        ],
+        "different": "The sentence and the three styles are on cards. Mochi, and what moves with the phone, are only on the iPhone."
       },
       "mac": {
         "different": "The Mac's app has no first page."
@@ -1177,13 +1275,14 @@
           "CleanupLevelTests: customPromptIsForPolish",
           "picture: settings",
           "picture: home"
-        ],
-        "different": "The three styles are on the first page. The custom prompt is for Polish."
+        ]
       },
       "android": {
         "done": [
           "AppTest: changesSettings",
-          "picture: settings"
+          "AppTest: choosesHowItWritesOnTheFirstPage",
+          "picture: settings",
+          "picture: home"
         ]
       },
       "mac": {
@@ -1225,7 +1324,10 @@
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "AppTest: changesSettings",
+          "picture: settings"
+        ]
       },
       "mac": {
         "different": "Holding the shortcut always types while it is said, and a tap never does."
@@ -1279,7 +1381,10 @@
         ]
       },
       "android": {
-        "missing": "A test on the iPhone first."
+        "done": [
+          "AppTest: changesSettings",
+          "picture: settings"
+        ]
       },
       "mac": {
         "different": "The switch is with the list on the card."
@@ -1332,7 +1437,10 @@
       "ios": {
         "done": [
           "OpenAIClientTests: aKeyWithoutCreditIsNoticedWhenItIsSaved",
-          "picture: key-entry"
+          "picture: key-entry",
+          "HomeTests: testARefusedKeyIsStillTheNextStep",
+          "HomeTests: testARefusedKeyIsStillRefusedAfterARestart",
+          "HomeTests: testWithoutAKeyNothingIsRefused"
         ]
       },
       "android": {

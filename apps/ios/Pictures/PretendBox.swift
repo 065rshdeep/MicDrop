@@ -18,6 +18,8 @@ import UIKit
     var after = ""
     /// As many apps do: of the text around the cursor only its line is shown, with the return that it begins with.
     var showsOneLine = false
+    /// Some show nothing at all after a return.
+    var showsNothingAfterReturn = false
     /// Others show only so many letters.
     var showsAtMost = Int.max
     /// As Safari does with a long text: it goes on saying that the box is empty, until the cursor moves.
@@ -25,6 +27,7 @@ import UIKit
     private var isStuck = false
     var documentContextBeforeInput: String? {
         if isStuck { return nil }
+        if showsNothingAfterReturn, before.last == "\n" { return "" }
         let line = showsOneLine ? before.lastIndex(of: "\n").map { before[$0...] } : nil
         return String((line ?? before[...]).suffix(showsAtMost))
     }
@@ -32,7 +35,7 @@ import UIKit
         let line = showsOneLine ? after.prefix { $0 != "\n" } : after[...]
         return line.isEmpty ? nil : String(line.prefix(showsAtMost))
     }
-    var selectedText: String? { nil }
+    var selectedText: String?
     var documentInputMode: UITextInputMode? { nil }
     var documentIdentifier = UUID()
     var hasText: Bool { !isStuck && !(before + after).isEmpty }
@@ -42,7 +45,9 @@ import UIKit
     var autocapitalizationType = UITextAutocapitalizationType.sentences
 
     func insertText(_ text: String) { before += text }
+    private(set) var deletes = 0
     func deleteBackward() {
+        deletes += 1
         let gone = TypingRules.deleted(by: 1, from: before) // letters like ಮಾ in two steps
         before = String(before.unicodeScalars.dropLast(gone.unicodeScalars.count))
         if before.isEmpty, sticksWhenEmptied { isStuck = true }

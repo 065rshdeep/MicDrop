@@ -9,8 +9,6 @@ struct CleanupLevelTests {
         return (d, { d.removePersistentDomain(forName: suite) })
     }
 
-    // MARK: - The iPhone's three options
-
     @Test func thereAreThreeAndBalancedIsOnToBeginWith() throws {
         let (d, done) = try defaults(); defer { done() }
         #expect(WritingStyle.allCases.map(\.title) == ["Raw", "Balanced", "Polish"])
@@ -31,8 +29,8 @@ struct CleanupLevelTests {
 
     @Test func whatWasChosenBeforeTheThreeIsTakenOver() throws {
         let (d, done) = try defaults(); defer { done() }
-        for level in CleanupLevel.allCases {
-            d.set(level.rawValue, forKey: "cleanupLevel")
+        for level in ["light", "balanced", "polished"] {
+            d.set(level, forKey: "cleanupLevel")
             #expect(AppSettings.load(from: d).style == .balanced)
         }
         d.set(true, forKey: "keyboardRaw")
@@ -60,8 +58,9 @@ struct CleanupLevelTests {
     /// Nothing that was said gets lost in Balanced. Polish says it with less.
     @Test func eachWritesAsItsNameSays() {
         for script in [OutputScript.romanized, .nepali, .hindi, .always(.english), .always(.kannada)] {
-            #expect(WritingStyle.balanced.prompt(script: script) == CleanupPrompt.prompt(for: .balanced, script: script))
-            #expect(WritingStyle.polish.prompt(script: script) == CleanupPrompt.prompt(for: .polished, script: script))
+            #expect(WritingStyle.balanced.prompt(script: script).contains(Prompts.levelBalanced))
+            #expect(WritingStyle.polish.prompt(script: script).contains(Prompts.levelPolished))
+            #expect(WritingStyle.raw.prompt(script: script) == WritingStyle.balanced.prompt(script: script))
         }
         #expect(WritingStyle.balanced.prompt().contains("Do NOT condense or summarize; keep every point they made."))
     }
@@ -93,7 +92,7 @@ struct CleanupLevelTests {
             #expect(p.contains("Output language: \(language.title.uppercased()),") && p.contains("natural, everyday \(language.title)."))
             #expect(p.components(separatedBy: "Output language:").count == 2)
             #expect(p.contains("never answer it") && p.hasSuffix("The transcript is between <transcript> tags.\n"))
-            #expect(!p.contains("never translate") && !p.contains("romanized") && !p.contains("exactly as spoken") && !p.contains("{"))
+            #expect(!p.contains("Never translate") && !p.contains("romanized") && !p.contains("exactly as spoken") && !p.contains("{"))
         }
     }
 
@@ -103,7 +102,7 @@ struct CleanupLevelTests {
         for style in WritingStyle.allCases {
             let p = AppSettings(style: style, customCleanupPrompt: "MINE", writesIn: language).effectivePrompt(script: nil, isRaw: true)
             #expect(p.contains("Output language: \(language.title.uppercased()),") && p.contains("Editing level: RAW"))
-            #expect(!p.contains("never translate") && !p.contains("MINE") && !p.contains("BALANCED") && !p.contains("{"))
+            #expect(!p.contains("Never translate") && !p.contains("MINE") && !p.contains("BALANCED") && !p.contains("{"))
         }
         // Nothing is typed while it is said: it would be in the wrong language
         #expect(!AppSettings(typesRawLive: true, writesIn: language).typesLive(raw: true))
@@ -112,7 +111,7 @@ struct CleanupLevelTests {
     @Test func withoutOneNothingIsTranslated() {
         for style in WritingStyle.allCases {
             let p = AppSettings(style: style).effectivePrompt
-            #expect(p.contains("never translate") && p.contains("exactly as spoken") && !p.contains("Output language") && !p.contains("{"))
+            #expect(p.contains("Never translate") && p.contains("exactly as spoken") && !p.contains("Output language") && !p.contains("{"))
         }
     }
 
@@ -150,8 +149,6 @@ struct CleanupLevelTests {
         #expect(s.effectivePrompt == WritingStyle.polish.prompt())
     }
 
-    // MARK: - Android's levels
-
     @Test func hasCustomPromptIgnoresBlank() {
         #expect(!AppSettings().hasCustomPrompt)
         #expect(!AppSettings(customCleanupPrompt: " \n ").hasCustomPrompt)
@@ -167,30 +164,40 @@ struct CleanupLevelTests {
     }
 
     @Test func promptsAreDistinctAndShareRules() {
-        let prompts = CleanupLevel.allCases.map { CleanupPrompt.prompt(for: $0) }
-        #expect(Set(prompts).count == 3)
+        let prompts = [WritingStyle.balanced, .polish].map { $0.prompt() }
+        #expect(Set(prompts).count == 2)
         for p in prompts {
             #expect(p.contains("never answer it"))
             #expect(p.contains("<transcript>"))
         }
     }
 
-    @Test func nextCycles() {
-        #expect(CleanupLevel.light.next == .balanced)
-        #expect(CleanupLevel.balanced.next == .polished)
-        #expect(CleanupLevel.polished.next == .light)
+    /// Nothing that writes for somebody adds an em dash. The prompts have none either: a model writes as it is written to.
+    @Test func nothingAddsAnEmDash() {
+        var prompts = [ProofreadPrompt.system]
+        for script in [OutputScript.romanized, .nepali, .hindi, .always(.english), .always(.kannada)] {
+            prompts += WritingStyle.allCases.map { $0.prompt(script: script) }
+            prompts += [CleanupPrompt.custom("MINE", script: script)]
+            prompts += [Rewrite.balanced, .polish].map { $0.prompt(isSpoken: true, script: script) }
+        }
+        prompts += [CleanupPrompt.custom("MINE", script: nil)]
+        for p in prompts {
+            #expect(p.contains("em dash (U+2014)"))
+            #expect(!p.contains("—"))
+        }
+        #expect(!TranscriptionHint.default.contains("—"))
     }
 
     /// Dev aid: with DUMP_PROMPTS_DIR set, writes each level's prompt for byte-comparison with prompt-eval/run.sh.
     @Test func dumpPromptsWhenRequested() throws {
         guard let dir = ProcessInfo.processInfo.environment["DUMP_PROMPTS_DIR"] else { return }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        for level in CleanupLevel.allCases {
-            let scripts: [(String, OutputScript)] = [("romanized", .romanized), ("nepali", .nepali), ("hindi", .hindi)]
-                + WritingLanguage.allCases.map { ("always-\($0)", .always($0)) }
+        let scripts: [(String, OutputScript)] = [("romanized", .romanized), ("nepali", .nepali), ("hindi", .hindi)]
+            + WritingLanguage.allCases.map { ("always-\($0)", .always($0)) }
+        for (level, style) in [("balanced", WritingStyle.balanced), ("polished", .polish)] {
             for (name, script) in scripts {
-                try Data(CleanupPrompt.prompt(for: level, script: script).utf8)
-                    .write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(level.rawValue)-\(name).txt"))
+                try Data(style.prompt(script: script).utf8)
+                    .write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(level)-\(name).txt"))
             }
         }
         try Data(ProofreadPrompt.system.utf8).write(to: URL(fileURLWithPath: dir).appendingPathComponent("proofread.txt"))

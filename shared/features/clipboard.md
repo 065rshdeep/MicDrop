@@ -8,13 +8,15 @@ Text that was copied, to use again. Off until it is turned on.
 - The newest is first. Copying the same text again moves it up, and it isn't there twice.
 - The last 100, for 30 days. Favourites don't count, and stay until they are deleted.
 - One that was deleted doesn't come back while it is still on the clipboard: each copy is looked at once.
+- A file that is damaged is set aside, never written over: the favourites may still be in it. It goes with the next clearing, or
+  after 30 days.
 - `ClipboardStore` does this for every app, by `shared/examples/clipboard.json`.
 - Android and the Mac notice every copy while MicDrop runs. An iPhone keyboard can't: it looks each time it opens, and while it
   is open, so only the last copy made before that is kept.
 
 ## Turn it on
 
-- The clipboard button is always there. While it is off, the panel says what it does, with a button that turns it on. The
+- Clipboard is always there, behind the three dots of the strip. While it is off, the panel says what it does, with a button that turns it on. The
   switch is in Settings too, and on the iPhone in the [Clipboard tab](#clipboard-tab) instead.
 - Turning it on keeps what is on the clipboard now. Turning it off stops keeping copies. What is there stays, and can be used
   and cleared.
@@ -89,11 +91,9 @@ Text that was copied, to use again. Off until it is turned on.
 
 ## Button in the strip
 
-- The level pill on the left. On the right the clipboard, Fix and the mic: circles of `stripMic`, `stripButtonGap` apart, the mic
+- The style pill on the left. On the right the star, three dots and the mic: circles of `stripMic`, `stripButtonGap` apart, the mic
   last. There is no hint text between them. Settings says what holding the mic does.
-- Suggestions, messages, styles, Undo and a dictation need the room, so the clipboard button hides for them. The bar of the emoji
-  panel has one too, so it can always be reached.
-- On the iPhone three dots are in its place, with Clipboard, Undo and Redo. They stay while suggestions or the row of styles are
-  there; only a message, a dictation and the clipboard itself need their room. Not in password boxes.
-- A tap on them makes the button grow down into a small container over the keys, and each dot becomes one of the three. Undo and Redo leave
-  it open. A touch anywhere else only closes it: no key is typed and no button pressed.
+- Behind the three dots are Fix, Clipboard, Undo and Redo. They stay while suggestions or the row of styles are there; only a message,
+  a dictation and the clipboard itself need their room. Not in password boxes. The bar of the emoji panel has a clipboard button too.
+- A tap on them opens a small container over the keys, which grows out of them. Undo and Redo leave it open. A touch anywhere else only
+  closes it: no key is typed and no button pressed. On the iPhone each dot becomes one of the last three, with Fix above them.
