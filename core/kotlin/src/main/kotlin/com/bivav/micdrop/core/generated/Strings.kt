@@ -26,6 +26,16 @@ public object Strings {
         public const val restyleHint: String = "Rewrites the last dictation in this style"
     }
 
+    public object Language {
+        public const val english: String = "English"
+        public const val hinglish: String = "Hinglish"
+        public const val hindi: String = "Hindi"
+        public const val nepali: String = "Nepali"
+        public const val punjabi: String = "Punjabi"
+        public const val kannada: String = "Kannada"
+        public const val japanese: String = "Japanese"
+    }
+
     public object Strip {
         public const val processing: String = "Processing…"
         public const val fix: String = "Fix"

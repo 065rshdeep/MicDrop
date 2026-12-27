@@ -32,13 +32,27 @@ public enum CleanupLevel: String, CaseIterable, Sendable, Codable {
 /// The words are in `shared/data/prompts`.
 public enum CleanupPrompt {
     /// Which script Nepali/Hindi is written in: romanized by default, or Devanagari when the speaker ended
-    /// with "in Nepali" / "in Hindi" (see `LanguageCommand`; the command itself is already removed). Or everything in English.
+    /// with "in Nepali" / "in Hindi" (see `LanguageCommand`; the command itself is already removed). Or everything in one language.
     static func scriptRules(_ script: OutputScript) -> String {
         switch script {
         case .romanized: Prompts.scriptRomanized
         case .nepali: Prompts.scriptNepali
         case .hindi: Prompts.scriptHindi
-        case .english: Prompts.scriptEnglish
+        case .always(let language):
+            Prompts.always.replacingOccurrences(of: "{LANGUAGE}", with: language.title.uppercased())
+                .replacingOccurrences(of: "{language}", with: language.title) + "\n" + ownRules(language)
+        }
+    }
+
+    private static func ownRules(_ language: WritingLanguage) -> String {
+        switch language {
+        case .english: Prompts.alwaysEnglish
+        case .hinglish: Prompts.alwaysHinglish
+        case .hindi: Prompts.alwaysHindi
+        case .nepali: Prompts.alwaysNepali
+        case .punjabi: Prompts.alwaysPunjabi
+        case .kannada: Prompts.alwaysKannada
+        case .japanese: Prompts.alwaysJapanese
         }
     }
 
@@ -55,10 +69,13 @@ public enum CleanupPrompt {
         prompt(rules: levelRules(level), script: script)
     }
 
+    /// The words as they were said, but in the language everything is always written in.
+    public static func raw(script: OutputScript) -> String { prompt(rules: Prompts.levelRaw, script: script) }
+
     static func prompt(rules: String, script: OutputScript) -> String {
-        let language = script == .english ? scriptRules(script) : Prompts.cleanupLanguage
-        return Prompts.cleanup.replacingOccurrences(of: "{language}", with: language) + "\n"
-            + (script == .english ? "" : scriptRules(script) + "\n") + rules + "\n" + transcriptIsBetweenTags
+        // "Never translate" is not among them when everything is
+        let (language, letters) = if case .always = script { (scriptRules(script), "") } else { (Prompts.cleanupLanguage, scriptRules(script) + "\n") }
+        return Prompts.cleanup.replacingOccurrences(of: "{language}", with: language) + "\n" + letters + rules + "\n" + transcriptIsBetweenTags
     }
 
     /// The user's own prompt, and then the rules that keep a dictation a dictation. About language and script the user's

@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var tilt = Tilt()
     @State private var isThere = false
     @State private var style = AppSettings.current.style
+    @State private var language = AppSettings.current.writesIn
     @State private var words = ""
     @State private var asksForKey = false
     @State private var place = ScrollPosition(edge: .top)
@@ -59,7 +60,7 @@ struct HomeView: View {
         .animation(.app, value: step)
         .animation(.app, value: isTrying)
         .asksForKey($asksForKey, model)
-        .onAppear { (style, isThere) = (AppSettings.current.style, true) }
+        .onAppear { (style, language, isThere) = (AppSettings.current.style, AppSettings.current.writesIn, true) }
         .onDisappear { isThere = false }
         .onChange(of: scenePhase) { _, phase in if phase == .active { style = AppSettings.current.style } }
         .onChange(of: style) {
@@ -111,7 +112,7 @@ struct HomeView: View {
 
     private var summary: String {
         switch style {
-        case .raw: Strings.Settings.rawSummary
+        case .raw: language.map { Strings.Settings.rawSummaryIn(language: $0.title) } ?? Strings.Settings.rawSummary
         case .balanced: Strings.Settings.balancedSummary
         case .polish: Strings.Settings.polishSummary
         }

@@ -59,7 +59,7 @@ struct CleanupLevelTests {
 
     /// Nothing that was said gets lost in Balanced. Polish says it with less.
     @Test func eachWritesAsItsNameSays() {
-        for script in OutputScript.allCases {
+        for script in [OutputScript.romanized, .nepali, .hindi, .always(.english), .always(.kannada)] {
             #expect(WritingStyle.balanced.prompt(script: script) == CleanupPrompt.prompt(for: .balanced, script: script))
             #expect(WritingStyle.polish.prompt(script: script) == CleanupPrompt.prompt(for: .polished, script: script))
         }
@@ -78,27 +78,70 @@ struct CleanupLevelTests {
         #expect(AppSettings(style: .balanced, customCleanupPrompt: "MINE").effectivePrompt == WritingStyle.balanced.prompt())
     }
 
-    // MARK: - Always in English
+    // MARK: - Always in one language
+
+    @Test func theseCanBeChosen() {
+        #expect(WritingLanguage.allCases.map(\.title) == ["English", "Hinglish", "Hindi", "Nepali", "Punjabi", "Kannada", "Japanese"])
+    }
 
     /// Not both: "never translate" beside "translate" would leave it to chance.
-    @Test func englishTakesThePlaceOfTheSpeakersOwnLanguage() {
-        for settings in [AppSettings(style: .polish, alwaysEnglish: true), AppSettings(style: .balanced, alwaysEnglish: true),
-                         AppSettings(style: .polish, customCleanupPrompt: "MINE", alwaysEnglish: true)] {
+    @Test(arguments: WritingLanguage.allCases)
+    func itTakesThePlaceOfTheSpeakersOwnLanguage(language: WritingLanguage) {
+        for settings in [AppSettings(style: .polish, writesIn: language), AppSettings(style: .balanced, writesIn: language),
+                         AppSettings(style: .polish, customCleanupPrompt: "MINE", writesIn: language)] {
             let p = settings.effectivePrompt
-            #expect(p.contains("Output language: ENGLISH") && p.contains("never answer it") && p.hasSuffix("The transcript is between <transcript> tags.\n"))
+            #expect(p.contains("Output language: \(language.title.uppercased()),") && p.contains("natural, everyday \(language.title)."))
+            #expect(p.components(separatedBy: "Output language:").count == 2)
+            #expect(p.contains("never answer it") && p.hasSuffix("The transcript is between <transcript> tags.\n"))
             #expect(!p.contains("never translate") && !p.contains("romanized") && !p.contains("exactly as spoken") && !p.contains("{"))
-        }
-        for style in WritingStyle.allCases {
-            let p = AppSettings(style: style).effectivePrompt
-            #expect(p.contains("never translate") && p.contains("exactly as spoken") && !p.contains("ENGLISH") && !p.contains("{"))
         }
     }
 
-    /// "… in Nepali" is for this one dictation, and "… in English" is what it is anyway.
-    @Test func whatWasAskedForComesBeforeTheSwitch() {
-        let on = AppSettings(alwaysEnglish: true), off = AppSettings()
-        #expect(on.script(asked: nil) == .english && on.script(asked: .romanized) == .english)
-        #expect(on.script(asked: .nepali) == .nepali && on.script(asked: .hindi) == .hindi)
+    /// "Always" is also when Raw is chosen or the mic is held: the words as they were said, in that language.
+    @Test(arguments: WritingLanguage.allCases)
+    func rawIsInItToo(language: WritingLanguage) {
+        for style in WritingStyle.allCases {
+            let p = AppSettings(style: style, customCleanupPrompt: "MINE", writesIn: language).effectivePrompt(script: nil, isRaw: true)
+            #expect(p.contains("Output language: \(language.title.uppercased()),") && p.contains("Editing level: RAW"))
+            #expect(!p.contains("never translate") && !p.contains("MINE") && !p.contains("BALANCED") && !p.contains("{"))
+        }
+        // Nothing is typed while it is said: it would be in the wrong language
+        #expect(!AppSettings(typesRawLive: true, writesIn: language).typesLive(raw: true))
+    }
+
+    @Test func withoutOneNothingIsTranslated() {
+        for style in WritingStyle.allCases {
+            let p = AppSettings(style: style).effectivePrompt
+            #expect(p.contains("never translate") && p.contains("exactly as spoken") && !p.contains("Output language") && !p.contains("{"))
+        }
+    }
+
+    private static let letters: [(WritingLanguage, ClosedRange<UInt32>)] = [
+        (.english, 0x20...0x7E), (.hinglish, 0x20...0x7E), (.hindi, 0x0900...0x097F), (.nepali, 0x0900...0x097F),
+        (.punjabi, 0x0A00...0x0A7F), (.kannada, 0x0C80...0x0CFF), (.japanese, 0x3000...0x9FFF),
+    ]
+
+    /// The examples are what the model copies: one in the wrong letters would teach it those.
+    @Test(arguments: letters)
+    func theExamplesAreInItsOwnLetters(language: WritingLanguage, own: ClosedRange<UInt32>) {
+        let written = CleanupPrompt.scriptRules(.always(language)).components(separatedBy: "→ \"").dropFirst().map { $0.prefix { $0 != "\"" } }
+        #expect(written.count >= 3)
+        for text in written {
+            let letters = text.unicodeScalars.filter { $0.value > 0x7E && !(0x2010...0x2026).contains($0.value) && $0 != "।" }
+            #expect(letters.allSatisfy { own.contains($0.value) }, "\(text)")
+            #expect(letters.isEmpty == (own.lowerBound == 0x20), "\(text)")
+        }
+    }
+
+    /// "… in Nepali" is for this one dictation. "… in English" is English when another language is always written, and
+    /// only the letters when none is.
+    @Test func whatWasAskedForComesBeforeTheChoice() {
+        for language in WritingLanguage.allCases {
+            let on = AppSettings(writesIn: language)
+            #expect(on.script(asked: nil) == .always(language) && on.script(asked: .romanized) == .always(.english))
+            #expect(on.script(asked: .nepali) == .nepali && on.script(asked: .hindi) == .hindi)
+        }
+        let off = AppSettings()
         #expect(off.script(asked: nil) == nil && off.script(asked: .romanized) == .romanized && off.script(asked: .hindi) == .hindi)
     }
 
@@ -143,9 +186,11 @@ struct CleanupLevelTests {
         guard let dir = ProcessInfo.processInfo.environment["DUMP_PROMPTS_DIR"] else { return }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         for level in CleanupLevel.allCases {
-            for script in OutputScript.allCases {
+            let scripts: [(String, OutputScript)] = [("romanized", .romanized), ("nepali", .nepali), ("hindi", .hindi)]
+                + WritingLanguage.allCases.map { ("always-\($0)", .always($0)) }
+            for (name, script) in scripts {
                 try Data(CleanupPrompt.prompt(for: level, script: script).utf8)
-                    .write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(level.rawValue)-\(script.rawValue).txt"))
+                    .write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(level.rawValue)-\(name).txt"))
             }
         }
         try Data(ProofreadPrompt.system.utf8).write(to: URL(fileURLWithPath: dir).appendingPathComponent("proofread.txt"))

@@ -31,7 +31,7 @@ final class KeyboardModel {
         /// The words as they were said, and as they were written first.
         let raw: String
         let written: String
-        /// "… in Nepali" or "… in Hindi" was said at the end, or it is always English: so are Balanced and Polish.
+        /// "… in Nepali" or "… in Hindi" was said at the end, or it is always one language: so is what the row writes.
         var script: OutputScript?
         /// How they were written first. Nil for typed text: nobody wrote that but the user.
         var first: Way?
@@ -1001,9 +1001,11 @@ final class KeyboardModel {
                     offerRestyle(inserted: inserted, raw: said.asSaid, script: settings.script(asked: said.script),
                                  as: record.rawMode || record.status == .rawOnly ? .raw : settings.style)
                 }
+                let isUntranslated = settings.writesIn != nil && history.all().first { $0.id == id }?.status == .rawOnly
                 forget(id, settings)
                 mic = .idle
                 if cutShort { showChip(Strings.Message.microphoneStoppedEarly, for: 4) }
+                else if isUntranslated { showChip(Strings.Message.cannotTranslate, for: 3) }
                 updateAutoCapitalization()
             case .nothing:
                 if let record = history.all().first(where: { $0.id == id }), record.status != .empty {
@@ -1209,8 +1211,8 @@ final class KeyboardModel {
         choose(way)
     }
 
-    /// Raw is the words as they were said or typed. Balanced and Polish write their first version, or show the last one they
-    /// wrote. Chosen once more, Polish writes the next one, and the others stay as they are. What is chosen is also how the next dictation is written.
+    /// Raw is the words as they were said or typed, in the language everything is always written in. Balanced and Polish write their
+    /// first version, or show the last one they wrote. Chosen once more, Polish writes the next one, and the others stay as they are. What is chosen is also how the next dictation is written.
     func choose(_ way: Way) {
         guard let state = restyle, !state.isWorking, mic == .idle, !isReadingMessage else { return }
         if state.way == way {
@@ -1219,20 +1221,22 @@ final class KeyboardModel {
             return rewrite(way)
         }
         keyFeedback()
-        let known = way == .raw ? state.message?.raw : state.versions[way]?.last ?? (way == state.first ? state.message?.start : nil)
+        // Always in one language: Raw has to be written as well, unless the dictation was
+        let writesRaw = way == .raw && state.first != .raw && state.script?.isAlways == true
+        let known = state.versions[way]?.last ?? (way == state.first ? state.message?.start : way == .raw && !writesRaw ? state.message?.raw : nil)
         let old: String, new: String, place: FieldPlace
         if let message = state.message {
             guard let known else { return rewrite(way) }
             (old, new, place) = (message.text, known, message.place)
         } else {
-            guard way == .raw || way == state.first else { return rewrite(way) }
+            guard !writesRaw, way == .raw || way == state.first else { return rewrite(way) }
             if state.isTyped { // nothing was written yet: it is as it was typed
                 restyle?.way = way
                 return setStyle(way)
             }
             guard restyleDeleteCount() != nil else { return lostRestyle() }
             (old, place) = (state.inserted, fieldPlace) // the rest of the message isn't read for this
-            new = TypingRules.restyleReplacementText(way == .raw ? state.raw : state.written, inserted: old,
+            new = TypingRules.restyleReplacementText(way == state.first ? state.written : state.raw, inserted: old,
                                                      before: proxy?.documentContextBeforeInput)
         }
         setStyle(way)
@@ -1253,17 +1257,18 @@ final class KeyboardModel {
                 setTypedRun(message.isHandTyped ? new : "")
             } else {
                 restyle?.inserted = new
-                if dictated != nil { dictated = way == .raw ? state.raw : state.written }
+                if dictated != nil { dictated = way == state.first ? state.written : state.raw }
             }
             finishRestyle()
         }
     }
 
-    /// Balanced or Polish: the first version from the message as it was, the next one of Polish from the one before.
+    /// Balanced or Polish: the first version from the message as it was, the next one of Polish from the one before. Or Raw, when what
+    /// was said has to be translated: only the dictation, not what else is in the message.
     private func rewrite(_ way: Way) {
         guard var state = restyle else { return }
         guard !hasSelection else { return showChip(Strings.Message.deselectFirst, for: 2) }
-        let rewrite: Rewrite = way == .balanced ? .balanced : .polish
+        let rewrite: Rewrite = way == .polish ? .polish : .balanced
         restyle?.isWorking = true
         restyle?.way = way
         restyleExpiry?.cancel()
@@ -1290,12 +1295,13 @@ final class KeyboardModel {
                 restyle?.versions = state.versions
             }
             // Balanced keeps everything that was said, and Polish may have left some of it out
-            let last = state.versions[way]?.last ?? (way == .balanced ? message.raw : message.start), original = TypedRun(last)
+            let last = state.versions[way]?.last ?? (way == .polish ? message.start : message.raw), original = TypedRun(way == .raw ? state.raw : last)
             // What was taken back while it was said isn't written: "at 10:30, no wait, 11:15"
-            let isSpoken = state.versions[way] == nil && (state.first == .raw || state.first == .polish && way == .balanced)
+            let isSpoken = way == .raw || state.versions[way] == nil && (state.first == .raw || state.first == .polish && way == .balanced)
             guard MessageToFix.isWorthFixing(last) else { return pauseRestyle(Strings.Message.nothingToPolish, way: state.way) }
             do throws(DictationError) {
-                let answer = try await Self.client.rewrite(original.core, as: rewrite, isSpoken: isSpoken, script: state.script)
+                let answer = way == .raw ? try await Self.client.cleanup(transcript: original.core, systemPrompt: CleanupPrompt.raw(script: state.script ?? .romanized))
+                    : try await Self.client.rewrite(original.core, as: rewrite, isSpoken: isSpoken, script: state.script)
                 guard token == restyleToken, isActive(startSession) else { return }
                 var end: String?
                 switch rewrite.verdict(original: original.core, answer: answer, isSpoken: isSpoken, script: state.script) {
@@ -1306,7 +1312,11 @@ final class KeyboardModel {
                 case .refused: return pauseRestyle(Strings.Message.cannotRewrite, way: state.way)
                 }
                 // Already as good as it gets: that is the first version
-                let new = end == nil ? original.replacement(fixed: answer) : last
+                var new = end == nil ? original.replacement(fixed: answer) : last
+                if way == .raw, end == nil {
+                    guard let place = last.range(of: state.raw, options: .backwards) else { return pauseRestyle(Strings.Message.cannotRewrite, way: state.way) }
+                    new = last.replacingCharacters(in: place, with: new)
+                }
                 if new != message.text {
                     let step = UUID()
                     rowSteps[step] = (state, nil)
@@ -1322,7 +1332,7 @@ final class KeyboardModel {
                 setTypedRun(message.isHandTyped ? new : "")
                 setStyle(way)
                 finishRestyle()
-                if let end { showChip(end, for: 2) }
+                if let end, way != .raw { showChip(end, for: 2) }
             } catch {
                 guard token == restyleToken, isActive(startSession) else { return }
                 pauseRestyle(Self.proofreadErrorText(error), way: state.way, for: 3)

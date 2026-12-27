@@ -147,17 +147,22 @@
         "different": "Always English letters: “in Nepali” at the end is typed as words. A switch translates everything into English."
       }
     },
-    "dictation.english": {
+    "dictation.alwaysIn": {
       "page": "dictation.md",
-      "title": "Always in English",
+      "title": "Always in one language",
       "ios": {
         "done": [
-          "LanguageCommandTests: alwaysInEnglish",
-          "CleanupLevelTests: englishTakesThePlaceOfTheSpeakersOwnLanguage",
-          "CleanupLevelTests: whatWasAskedForComesBeforeTheSwitch",
+          "LanguageCommandTests: alwaysInOneLanguage",
+          "CleanupLevelTests: itTakesThePlaceOfTheSpeakersOwnLanguage",
+          "CleanupLevelTests: rawIsInItToo",
+          "CleanupLevelTests: theExamplesAreInItsOwnLetters",
+          "CleanupLevelTests: whatWasAskedForComesBeforeTheChoice",
           "RewriteTests: aTranslationIsTaken",
-          "StyleRowTests: testAfterAnEnglishDictationTheOthersAreEnglishToo",
-          "StyleRowTests: testTypedTextIsNotTranslated"
+          "StyleRowTests: testAlwaysInOneLanguageTheOthersAreInItToo",
+          "StyleRowTests: testEveryLanguageCanBeExchangedInTheBox",
+          "StyleRowTests: testRawIsInTheLanguageToo",
+          "StyleRowTests: testTypedTextIsNotTranslated",
+          "RecorderTests: testWhatIsSaidIsTypedInTheChosenLanguage"
         ]
       },
       "android": {
@@ -167,7 +172,7 @@
         "done": [
           "MicDropMacTests: thePromptFollowsThem"
         ],
-        "different": "Everything after a tap. “in Nepali” at the end is typed as words."
+        "different": "A switch, for English only: everything after a tap. “in Nepali” at the end is typed as words."
       }
     },
     "dictation.cancel": {
@@ -900,10 +905,11 @@
           "ClipboardTests: testNothingIsReadWhileItIsOff",
           "ClipboardTests: testTurningItOnKeepsWhatIsThereNow",
           "ClipboardTests: testTurningItOffKeepsWhatIsThere",
-          "ClipboardTests: testSaysWhenACopyCouldNotBeRead",
           "picture: clipboard-off",
-          "picture: settings"
-        ]
+          "ClipboardTests: testTheAppTurnsItOnAndOff",
+          "picture: copies-off"
+        ],
+        "different": "The switch is in the Clipboard tab instead of in Settings."
       },
       "android": {
         "done": [
@@ -922,6 +928,27 @@
           "ClipboardTests: nothingIsKeptWhileItIsOff"
         ],
         "different": "The switch is with the list. macOS says whether it asks first, so then nothing is read."
+      }
+    },
+    "clipboard.asksOnce": {
+      "page": "clipboard.md",
+      "title": "iPhone asks once",
+      "ios": {
+        "done": [
+          "CopyReaderTests: afterOneQuestionNothingElseIsRead",
+          "CopyReaderTests: onceItIsAllowedEveryCopyIsKeptAgain",
+          "CopyReaderTests: whoChangedNothingInTheSettingsIsAskedOnce",
+          "CopyReaderTests: lookingAgainBringsNothingBackThatWasDeleted",
+          "ClipboardTests: testAfterOneQuestionNothingIsReadUntilTheUserWasInTheSettings",
+          "ClipboardTests: testTheAppSeesWhetherItWasFixed"
+        ],
+        "byHand": "Set Paste from Other Apps to Ask, copy in another app and open the keyboard: one question. Copy again: none, and the tab says how to stop it."
+      },
+      "android": {
+        "different": "Android asks nobody."
+      },
+      "mac": {
+        "different": "The Mac asks nobody."
       }
     },
     "clipboard.panel": {
@@ -954,6 +981,26 @@
       "mac": {
         "byHand": "Press ⌃⌘V in any app and click a text. `apps/mac/selftest.sh clipboard` does it too.",
         "different": "One list on the card, opened with ⌃⌘V or from the menu bar."
+      }
+    },
+    "clipboard.tab": {
+      "page": "clipboard.md",
+      "title": "Clipboard tab",
+      "ios": {
+        "done": [
+          "ClipboardTests: testTheAppChangesWhatIsKept",
+          "ClipboardTests: testTheAppTurnsItOnAndOff",
+          "picture: copies",
+          "picture: copies-asked",
+          "picture: copies-asked-empty",
+          "picture: copies-off"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "different": "The list is on the card."
       }
     },
     "clipboard.change": {
@@ -1184,9 +1231,9 @@
         "different": "Holding the shortcut always types while it is said, and a tap never does."
       }
     },
-    "settings.english": {
+    "settings.alwaysIn": {
       "page": "settings.md",
-      "title": "Always write in English switch",
+      "title": "Always write in",
       "ios": {
         "done": [
           "HistoryStoreTests: settingsRoundTripAndDefaults",
@@ -1199,7 +1246,8 @@
       "mac": {
         "done": [
           "MicDropMacTests: theyAreRemembered"
-        ]
+        ],
+        "different": "A switch, for English only."
       }
     },
     "settings.swipe": {
@@ -1243,8 +1291,9 @@
       "ios": {
         "done": [
           "ClipboardTests: testTurningItOffKeepsWhatIsThere",
-          "picture: settings"
-        ]
+          "ClipboardTests: testTheAppTurnsItOnAndOff"
+        ],
+        "different": "In the menu of the Clipboard tab."
       },
       "android": {
         "done": [

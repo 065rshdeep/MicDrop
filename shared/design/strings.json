@@ -20,6 +20,15 @@
     "currentHint": "Current style",
     "restyleHint": "Rewrites the last dictation in this style"
   },
+  "language": {
+    "english": "English",
+    "hinglish": "Hinglish",
+    "hindi": "Hindi",
+    "nepali": "Nepali",
+    "punjabi": "Punjabi",
+    "kannada": "Kannada",
+    "japanese": "Japanese"
+  },
   "strip": {
     "processing": "Processing…",
     "fix": "Fix",
@@ -98,6 +107,11 @@
     "recent": "Recent",
     "empty": "Text you copy will be here.",
     "emptyTitle": {"ios": "Nothing Copied Yet", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "askedTitle": {"ios": "Stop “Allow Paste”", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "askedHint": {"ios": "To keep copies, set Paste from Other Apps to Allow in Settings > Apps > MicDrop.", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "openSettings": {"ios": "Open Settings", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "offNote": {"ios": "Off, new copies aren't kept.", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "keepingHint": {"ios": "Copies stay on this iPhone, for up to 30 days. Passwords too.", "why": "the iPhone app's new look, a test on the iPhone first"},
     "notAllowedTitle": {"ios": "Not Allowed Yet", "why": "the iPhone app's new look, a test on the iPhone first"},
     "off": {"ios": "Keep What You Copy?", "android": "Keep what you copy?", "why": "titles have capitals on iPhone"},
     "offHint": {
@@ -107,7 +121,7 @@
     },
     "turnOn": {"ios": "Turn On", "android": "Turn on", "why": "titles have capitals on iPhone"},
     "notAllowed": {
-      "ios": "To keep copies, set Paste from Other Apps to Allow in Settings > Apps > MicDrop.",
+      "ios": "To keep copies, open the Clipboard tab in the MicDrop app.",
       "why": "Android doesn't ask a keyboard about the clipboard"
     },
     "typeHint": "Types it. Hold for more",
@@ -144,6 +158,7 @@
     "nothingToPolish": {"ios": "Nothing to polish here", "why": "a test on the iPhone first; Android still has the four styles"},
     "looksGood": "Looks good ✓",
     "cannotFix": "Couldn't fix that",
+    "cannotTranslate": {"ios": "Couldn't translate — typed as you said it", "why": "a test on the iPhone first; Android writes in the spoken language"},
     "cannotRewrite": {"ios": "Couldn't rewrite that — nothing changed", "why": "a test on the iPhone first; Android still has the four styles"},
     "keyRejected": "OpenAI key rejected — update it in the app",
     "keyNotAllowed": "Your OpenAI key can't use the models",
@@ -266,11 +281,11 @@
     "retrying": "Retrying…"
   },
   "settings": {
-    "englishSwitch": {"ios": "Always Write in English", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "writesIn": {"ios": "Always Write In", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "spokenLanguage": {"ios": "Spoken Language", "why": "the iPhone app's new look, a test on the iPhone first"},
     "liveRawSwitch": {"ios": "Type Raw While You Speak", "why": "the iPhone app's new look, a test on the iPhone first"},
-    "speakingHint": {"ios": "Raw, or holding the mic, keeps your own language. Typing it live costs about four times as much.", "why": "the iPhone app's new look, a test on the iPhone first"},
-    "keepingHint": {"ios": "History and copies stay on this iPhone, for up to 30 days. Copied passwords too.", "why": "the iPhone app's new look, a test on the iPhone first"},
-    "pasteHint": {"ios": "To stop “Allow Paste” for good, set Paste from Other Apps to Allow in [iPhone Settings]({link}).", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "speakingHint": {"ios": "Typing Raw live needs Spoken Language, and costs about four times as much.", "why": "the iPhone app's new look, a test on the iPhone first"},
+    "keepingHint": {"ios": "History stays on this iPhone, for up to 30 days.", "why": "the iPhone app's new look, a test on the iPhone first"},
     "ownWordsHint": {"ios": "How Polish should write, in your words", "why": "the iPhone app's new look, a test on the iPhone first"},
     "clearHistory": {"ios": "Clear History", "why": "the iPhone app's new look, a test on the iPhone first"},
     "ownWords": {"ios": "Your Own Instructions", "why": "the iPhone app's new look, a test on the iPhone first"},
@@ -281,6 +296,7 @@
     "bottom": {"ios": "MicDrop {version}", "why": "the iPhone app's new look, a test on the iPhone first"},
     "title": "Settings",
     "rawSummary": {"ios": "Your exact words, just as you said them.", "why": "a test on the iPhone first; Android still has the four styles"},
+    "rawSummaryIn": {"ios": "Every word you said, in {language}.", "why": "a test on the iPhone first; Android still has the four styles"},
     "balancedSummary": {"ios": "Everything you said, tidied up.", "why": "a test on the iPhone first; Android still has the four styles"},
     "polishSummary": {"ios": "What you meant, clear and to the point.", "why": "a test on the iPhone first; Android still has the four styles"},
     "cleanup": {"android": "Cleanup", "why": "the iPhone app's new look has its own texts, a test on the iPhone first"},

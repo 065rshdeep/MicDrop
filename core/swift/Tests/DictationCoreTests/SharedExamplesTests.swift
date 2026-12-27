@@ -122,12 +122,14 @@ struct SharedExamplesTests {
 
     // MARK: - Language and prompts
 
+    private static let scripts: [OutputScript] = [.romanized, .nepali, .hindi]
+
     private static func language(_ call: String, _ i: Input) -> Any? {
-        let script = i.optionalText("script").flatMap(OutputScript.init(rawValue:))
+        let script = i.optionalText("script").flatMap { name in Self.scripts.first { "\($0)" == name } }
         switch call {
         case "languageCommand":
             let parsed = LanguageCommand.parse(i.text("transcript"))
-            return ["text": parsed.text, "script": orNull(parsed.script?.rawValue)]
+            return ["text": parsed.text, "script": orNull(parsed.script.map { "\($0)" })]
         case "prompt":
             let custom = AppSettings(style: .polish, customCleanupPrompt: i.text("custom"))
             let prompt = custom.hasCustomPrompt ? custom.effectivePrompt(script: script)

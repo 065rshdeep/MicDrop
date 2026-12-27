@@ -64,17 +64,24 @@ asks for something else.
 iPhone, Raw does this by rules, the same as on the Mac, and Balanced and Polish in the row afterwards keep to the script as well.
 Nothing is translated unless only English was spoken. The exact rules are in `shared/examples/language.json`.
 
-## Always in English
+## Always in one language
 
-A [switch in Settings](settings.md#always-write-in-english-switch), off to begin with. On, what is said in any language is written in English.
+A [choice in Settings](settings.md#always-write-in): English, Hinglish, Hindi, Nepali, Punjabi, Kannada or Japanese. To begin with it
+is the language that is spoken. Otherwise what is said in any language is written in the chosen one. On the Mac it is a switch, for English.
 
-- It translates what is meant, in the same tone, and no word of the other language is left, except names and words that English
-  has no word for (chai, puja). The rules are in `shared/data/prompts/script-english.txt`.
-- On the iPhone it is for Balanced and Polish, also in the row afterwards, and it comes before a custom prompt. Raw is still the
-  words as they were said, in their own language, and so is holding the mic: on the Mac holding the key translates nothing either.
-- "in Nepali" or "in Hindi" at the very end still asks for that, for this one dictation.
+- It translates what is meant, in the same tone. Hinglish is Hindi in English letters. Hindi and Nepali are in Devanagari, Punjabi in
+  Gurmukhi, and Kannada and Japanese in their own letters.
+- In English no word of the other language is left, except names and words that English has no word for (chai, puja). In Hindi, Nepali,
+  Punjabi and Kannada, the English words people use when they text (meeting, call) stay as they are, in English letters. The rules are in
+  `shared/data/prompts/always.txt`, and those of each language in `always-….txt` beside it.
+- On the iPhone it is for everything that is dictated: Raw, Balanced and Polish, also in the row afterwards, and holding the mic. It
+  comes before a custom prompt. Raw is then every word, only in the other language, so it asks OpenAI too. On the Mac holding the key
+  still translates nothing.
+- Raw isn't typed while it is said then: a sentence can be translated only once it is there.
+- "in Nepali" or "in Hindi" at the very end still asks for that, for this one dictation, and "in English" for English.
+- No space goes before or after Japanese and Chinese letters.
 - Text that was typed by hand stays in its language when the star rewrites it, and Fix never translates.
-- When OpenAI can't be asked, the words go in as they were said. History keeps them below the English text.
+- When OpenAI can't be asked, the words go in as they were said, and a message says so. History keeps them below what was written.
 
 ## Cancel
 

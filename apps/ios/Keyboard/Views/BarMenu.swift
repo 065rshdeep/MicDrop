@@ -13,7 +13,7 @@ struct BarMenu: View {
         let id: Int, title: String, icon: String
         /// How far the icon turns when it is tapped.
         var turn = 0.0
-        static let all = [Option(id: 0, title: Strings.Clipboard.title, icon: "clipboard"),
+        static let all = [Option(id: 0, title: Strings.Clipboard.title, icon: "square.on.square"),
                           Option(id: 1, title: Strings.Strip.undo, icon: "arrow.uturn.backward", turn: -28),
                           Option(id: 2, title: Strings.Strip.redo, icon: "arrow.uturn.forward", turn: 28)]
     }

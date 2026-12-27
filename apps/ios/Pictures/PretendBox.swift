@@ -1,3 +1,4 @@
+import DictationCore
 import UIKit
 
 /// Where the keyboard is, in tests.
@@ -42,7 +43,8 @@ import UIKit
 
     func insertText(_ text: String) { before += text }
     func deleteBackward() {
-        _ = before.popLast()
+        let gone = TypingRules.deleted(by: 1, from: before) // letters like ಮಾ in two steps
+        before = String(before.unicodeScalars.dropLast(gone.unicodeScalars.count))
         if before.isEmpty, sticksWhenEmptied { isStuck = true }
     }
     func adjustTextPosition(byCharacterOffset offset: Int) {

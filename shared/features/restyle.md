@@ -23,7 +23,8 @@ What is chosen is filled with the accent colour, and the fill flows from one to 
 The star opens the same row for text that was typed by hand, or that was there before. Opening it changes nothing, asks nothing
 and doesn't move the cursor.
 
-- **Raw** is the words as they were said, or the text as it was typed. It never asks OpenAI.
+- **Raw** is the words as they were said, or the text as it was typed. It asks OpenAI only to put the words into the
+  [chosen language](dictation.md#always-in-one-language).
 - **Balanced** and **Polish** rewrite the whole message (`shared/data/prompts/balanced.txt`, `polish.txt`). Balanced starts from what
   was said or typed, so it has all of it. Polish starts from the message as it was written first.
 - What is chosen is also how the next dictation is written, and what the pill says once the row is closed. See
@@ -34,7 +35,8 @@ and doesn't move the cursor.
   only in memory, never in a file.
 - Raw and Undo bring the message back.
 - Nepali and Hindi words keep the spelling the person uses: "k cha" is neither a typo nor shorthand.
-- When a dictation is [always in English](dictation.md#always-in-english), so are Balanced and Polish. Raw brings back what was said.
+- When a dictation is [always in one language](dictation.md#always-in-one-language), so are
+  Raw, Balanced and Polish.
 - An answer that lost a number, a link or a @name, or that can't be the same message, is refused, and nothing changes. The words
   as they were said may lose one: "at 10:30, no wait, 11:15" is "at 11:15". From then on it is written, and has to stay.
 - While OpenAI is working on it, light runs along the words of that option and the others are dimmed.

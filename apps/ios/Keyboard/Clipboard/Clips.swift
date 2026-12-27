@@ -1,7 +1,6 @@
 import DictationCore
 import Foundation
 import Observation
-import UIKit
 
 /// What the clipboard panel shows, and what is done with it. Looks at the iPhone's clipboard while the keyboard is open:
 /// iOS tells a keyboard nothing about copies. Files and the clipboard are never read on the main thread.
@@ -54,6 +53,7 @@ final class Clips {
     @ObservationIgnored private let clipboard: any PhoneClipboard
     @ObservationIgnored private let reader: CopyReader
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let access: PasteAccess
     @ObservationIgnored private var hasFullAccess = false
     @ObservationIgnored private var watching: Task<Void, Never>?
     #if PICTURES
@@ -83,12 +83,16 @@ final class Clips {
         self.clipboard = clipboard
         self.reader = reader
         self.defaults = defaults
+        access = PasteAccess(defaults: defaults)
     }
 
     var notice: Notice? {
         if !hasFullAccess { return .noFullAccess }
         if !isOn { return .off }
-        return reader.wasRefused ? .notAllowed : nil
+        #if PICTURES
+        if staged != nil { return nil } // whatever iOS asked on this simulator
+        #endif
+        return access.isAsked ? .notAllowed : nil
     }
 
     // MARK: - Keeping copies
@@ -110,6 +114,7 @@ final class Clips {
         var settings = AppSettings.load(from: defaults)
         settings.keepsClipboard = true
         settings.save(to: defaults)
+        access.isAsked = false // it is asked for now, so iOS may ask as well
         isOn = true
         onChange?()
         watch()
@@ -118,9 +123,9 @@ final class Clips {
     private func watch() {
         closed()
         guard isOn, hasFullAccess, let store else { return }
-        watching = Task { [weak self, clipboard, reader] in
+        watching = Task { [weak self, clipboard, reader, access] in
             while !Task.isCancelled {
-                let look = await Self.look(at: clipboard, reader, store)
+                let look = await Self.look(at: clipboard, reader, store, access)
                 guard let self else { return } // the keyboard is gone
                 if look != .nothingNew { self.reload() }
                 try? await Task.sleep(for: .seconds(1))
@@ -129,9 +134,9 @@ final class Clips {
     }
 
     /// Not on Swift's own threads, of which there are few: iOS may be asking the user meanwhile.
-    private nonisolated static func look(at clipboard: any PhoneClipboard, _ reader: CopyReader, _ store: ClipboardStore) async -> CopyReader.Look {
+    private nonisolated static func look(at clipboard: any PhoneClipboard, _ reader: CopyReader, _ store: ClipboardStore, _ access: PasteAccess) async -> CopyReader.Look {
         await withCheckedContinuation { done in
-            DispatchQueue.global(qos: .utility).async { done.resume(returning: reader.look(at: clipboard, keepingIn: store)) }
+            DispatchQueue.global(qos: .utility).async { done.resume(returning: reader.look(at: clipboard, keepingIn: store, access: access)) }
         }
     }
 
@@ -182,10 +187,4 @@ final class Clips {
             }
         }
     }
-}
-
-struct SystemClipboard: PhoneClipboard {
-    var changeCount: Int { UIPasteboard.general.changeCount }
-    var hasStrings: Bool { UIPasteboard.general.hasStrings }
-    func text() -> String? { UIPasteboard.general.string }
 }

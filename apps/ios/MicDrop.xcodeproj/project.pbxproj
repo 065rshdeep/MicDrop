@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -79,6 +79,7 @@
 		B1B6B127E8550D65EEEC1881 /* LiveTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000A4AF63302A17C676B0AE /* LiveTyping.swift */; };
 		B289CE8746744C5DFFDAF678 /* KeyboardGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EDC04EE54FFBACC046D006E /* KeyboardGridView.swift */; };
 		B5F61498F0C49BC2BA278567 /* ClipPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12922C783BD91380579B1285 /* ClipPanelView.swift */; };
+		B5FCD352428DECD9701500EA /* Copies.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECD5F5835A57CCB52744F89C /* Copies.swift */; };
 		B642EE03A21ADF03D183EEA3 /* LiveTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000A4AF63302A17C676B0AE /* LiveTyping.swift */; };
 		BD8DFADBF4F761293E31EBB7 /* swipe-words.bin in Resources */ = {isa = PBXBuildFile; fileRef = 71F6AE0B508E6927F4591190 /* swipe-words.bin */; };
 		C0981E497D000FE411C7C46C /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DD8164818665797CF913579 /* Theme.swift */; };
@@ -95,6 +96,7 @@
 		E0E9F0717CF5533D4346B5F9 /* MicStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1EA29C5D4607CA8A80F980B /* MicStripView.swift */; };
 		E1CE357F524C508E985DC2DA /* Thud.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ECBFB3786B9B7CE671167A0 /* Thud.swift */; };
 		E25535B298420DB8048D851C /* HomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3E5B4E7714750FD5588A379 /* HomeTests.swift */; };
+		E6617C3888F34F760DBED4FA /* ClipboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF802B8B10C0D8E76EE395C /* ClipboardView.swift */; };
 		EBDBE4225373C5C53053FB05 /* WebAudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05CD8E46E38DF550C201B04B /* WebAudioRecorder.swift */; };
 		F50915E9CEED5CA6CEA44922 /* SilkWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = A481D132C9981AAB7B5C0694 /* SilkWave.swift */; };
 		FC05EB52B2C32F7CD113FE23 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FDA82245E478419A8F639AAF /* Assets.xcassets */; };
@@ -169,6 +171,7 @@
 		9849F8CF54FE910E9D417597 /* WordStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordStage.swift; sourceTree = "<group>"; };
 		992196D9EB92B1DCF94BA01F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		9F141CFE98001F744FA5906E /* ClipCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipCard.swift; sourceTree = "<group>"; };
+		9FF802B8B10C0D8E76EE395C /* ClipboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardView.swift; sourceTree = "<group>"; };
 		A000A4AF63302A17C676B0AE /* LiveTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTyping.swift; sourceTree = "<group>"; };
 		A481D132C9981AAB7B5C0694 /* SilkWave.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilkWave.swift; sourceTree = "<group>"; };
 		A49C43BBF46564F28ACBD69E /* TryOut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOut.swift; sourceTree = "<group>"; };
@@ -189,6 +192,7 @@
 		E5C8183A6BFA890758837A26 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		E9744741FAE96CF9C010B48F /* PretendBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PretendBox.swift; sourceTree = "<group>"; };
 		E9D8546A937BE01848EFB81F /* Mochi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mochi.swift; sourceTree = "<group>"; };
+		ECD5F5835A57CCB52744F89C /* Copies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copies.swift; sourceTree = "<group>"; };
 		EE12F0AA99B50426409ABC16 /* BarMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarMenu.swift; sourceTree = "<group>"; };
 		EFBBCE058FEDB285D84C5CDC /* Wave.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wave.swift; sourceTree = "<group>"; };
 		F43C6EFD3EACC23C8B396EB2 /* HistoryOffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryOffTests.swift; sourceTree = "<group>"; };
@@ -315,6 +319,7 @@
 		AE64F5EB6DEBB08BF5AE75C7 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9FF802B8B10C0D8E76EE395C /* ClipboardView.swift */,
 				1F0AAB1B9F5549B70BA58E43 /* HistoryView.swift */,
 				E5C8183A6BFA890758837A26 /* HomeView.swift */,
 				1EC3ED480DCC59697549CE0B /* MochiFriend.swift */,
@@ -352,6 +357,7 @@
 			children = (
 				7F5FBCEEF46CCDF0F3183B54 /* App.entitlements */,
 				FDA82245E478419A8F639AAF /* Assets.xcassets */,
+				ECD5F5835A57CCB52744F89C /* Copies.swift */,
 				CACDF891E198E1C11D10795F /* Info.plist */,
 				B2016EB6C9210C76921A5CFE /* MicDropApp.swift */,
 				992196D9EB92B1DCF94BA01F /* Theme.swift */,
@@ -474,7 +480,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					15E77AEA50B597AF585754BF = {
 						ProvisioningStyle = Automatic;
@@ -488,6 +494,7 @@
 				};
 			};
 			buildConfigurationList = 59D7C134E8D99E244EE0024F /* Build configuration list for PBXProject "MicDrop" */;
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -499,8 +506,7 @@
 			packageReferences = (
 				5E28BC1B54A9D3D105D6C5AF /* XCLocalSwiftPackageReference "../../core/swift" */,
 			);
-			preferredProjectObjectVersion = 77;
-			productRefGroup = 9F8AB692543B31EF2E07E9B9 /* Products */;
+			preferredProjectObjectVersion = 54;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -581,6 +587,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E6617C3888F34F760DBED4FA /* ClipboardView.swift in Sources */,
+				B5FCD352428DECD9701500EA /* Copies.swift in Sources */,
 				13D39B46E5B21A52434F7853 /* HistoryView.swift in Sources */,
 				83A7BB3FCC9D8629456E9047 /* HomeView.swift in Sources */,
 				31838042596F67F4C3FEFAB9 /* MicDropApp.swift in Sources */,

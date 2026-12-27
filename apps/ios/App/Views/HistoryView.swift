@@ -175,17 +175,8 @@ private struct DictationRow: View {
     }
 
     private var time: String {
-        Strings.History.row(date: Self.date.string(from: record.createdAt), seconds: Int(record.duration.rounded()))
+        Strings.History.row(date: record.createdAt.inWords, seconds: Int(record.duration.rounded()))
     }
-
-    /// Today at 14:02, 24 December 2026 at 9:15: in the phone's language.
-    private static let date: DateFormatter = {
-        let format = DateFormatter()
-        format.dateStyle = .long
-        format.timeStyle = .short
-        format.doesRelativeDateFormatting = true
-        return format
-    }()
 
     private var canRetry: Bool { [.transcribeFailed, .pending, .rawOnly].contains(record.status) }
     /// Leased: the keyboard (or an earlier app run) is processing it right now.

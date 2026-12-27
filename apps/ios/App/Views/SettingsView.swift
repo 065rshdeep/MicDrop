@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One page. Everything is changed right where it is.
 struct SettingsView: View {
-    private enum Kept: String, CaseIterable, Identifiable { case history, clipboard, words; var id: Self { self } }
+    private enum Kept: String, CaseIterable, Identifiable { case history, words; var id: Self { self } }
 
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
@@ -23,8 +23,13 @@ struct SettingsView: View {
             List {
                 Section { key } footer: { keyHint }
                 Section {
-                    Toggle(Strings.Settings.englishSwitch, isOn: $settings.alwaysEnglish)
-                    Toggle(Strings.Settings.liveRawSwitch, isOn: $settings.typesRawLive)
+                    Picker(Strings.Settings.writesIn, selection: $settings.writesIn) {
+                        Text(Strings.Settings.spokenLanguage).tag(WritingLanguage?.none)
+                        Divider()
+                        ForEach(WritingLanguage.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+                    }
+                    .tint(.secondary)
+                    Toggle(Strings.Settings.liveRawSwitch, isOn: $settings.typesRawLive).disabled(settings.writesIn != nil)
                     Picker(Strings.Settings.longest, selection: $settings.maxRecordingSeconds) {
                         ForEach(Self.lengths, id: \.self) { Text(Self.name(of: $0)).tag($0) }
                     }
@@ -36,12 +41,8 @@ struct SettingsView: View {
                 Section {
                     Toggle(Strings.Settings.swipeSwitch, isOn: $settings.swipeTyping)
                     Toggle(Strings.History.keep, isOn: $settings.keepsHistory)
-                    Toggle(Strings.Settings.clipboardSwitch, isOn: $settings.keepsClipboard)
                 } footer: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(Strings.Settings.keepingHint)
-                        if settings.keepsClipboard { pasteHint }
-                    }
+                    Text(Strings.Settings.keepingHint)
                 }
                 Section {
                     ForEach(Kept.allCases) { what in
@@ -122,15 +123,9 @@ struct SettingsView: View {
 
     // MARK: - What is kept
 
-    /// iOS asks for every new copy, also for one from the user's Mac, until it is allowed on MicDrop's page in its settings.
-    private var pasteHint: some View {
-        Text(.init(Strings.Settings.pasteHint(link: UIApplication.openSettingsURLString))).tint(.blue) // not in shared/design: as iOS shows it
-    }
-
     private func title(_ what: Kept) -> String {
         switch what {
         case .history: Strings.Settings.clearHistory
-        case .clipboard: Strings.Settings.clearClipboard
         case .words: Strings.Settings.clearLearned
         }
     }
@@ -138,7 +133,6 @@ struct SettingsView: View {
     private func question(_ what: Kept) -> String {
         switch what {
         case .history: Strings.History.clearQuestion
-        case .clipboard: Strings.Clipboard.clearQuestion
         case .words: Strings.Settings.clearLearnedQuestion
         }
     }
@@ -146,7 +140,6 @@ struct SettingsView: View {
     private func clear(_ what: Kept) {
         switch what {
         case .history: model.clearHistory()
-        case .clipboard: try? ClipboardStore.shared()?.change { $0.clear() }
         case .words: try? LearnedWordsStore.shared()?.clear()
         }
     }

@@ -21,6 +21,16 @@ public enum Strings {
         public static let restyleHint = "Rewrites the last dictation in this style"
     }
 
+    public enum Language {
+        public static let english = "English"
+        public static let hinglish = "Hinglish"
+        public static let hindi = "Hindi"
+        public static let nepali = "Nepali"
+        public static let punjabi = "Punjabi"
+        public static let kannada = "Kannada"
+        public static let japanese = "Japanese"
+    }
+
     public enum Strip {
         public static let processing = "Processing…"
         public static let fix = "Fix"
@@ -101,11 +111,16 @@ public enum Strings {
         public static let recent = "Recent"
         public static let empty = "Text you copy will be here."
         public static let emptyTitle = "Nothing Copied Yet"
+        public static let askedTitle = "Stop “Allow Paste”"
+        public static let askedHint = "To keep copies, set Paste from Other Apps to Allow in Settings > Apps > MicDrop."
+        public static let openSettings = "Open Settings"
+        public static let offNote = "Off, new copies aren't kept."
+        public static let keepingHint = "Copies stay on this iPhone, for up to 30 days. Passwords too."
         public static let notAllowedTitle = "Not Allowed Yet"
         public static let off = "Keep What You Copy?"
         public static let offHint = "Text you copy stays on this iPhone, so you can use it again. It is never sent to OpenAI."
         public static let turnOn = "Turn On"
-        public static let notAllowed = "To keep copies, set Paste from Other Apps to Allow in Settings > Apps > MicDrop."
+        public static let notAllowed = "To keep copies, open the Clipboard tab in the MicDrop app."
         public static let typeHint = "Types it. Hold for more"
         public static let favourite = "Favourite"
         public static let unfavourite = "Unfavourite"
@@ -135,6 +150,7 @@ public enum Strings {
         public static let nothingToPolish = "Nothing to polish here"
         public static let looksGood = "Looks good ✓"
         public static let cannotFix = "Couldn't fix that"
+        public static let cannotTranslate = "Couldn't translate — typed as you said it"
         public static let cannotRewrite = "Couldn't rewrite that — nothing changed"
         public static let keyRejected = "OpenAI key rejected — update it in the app"
         public static let keyNotAllowed = "Your OpenAI key can't use the models"
@@ -238,11 +254,11 @@ public enum Strings {
     }
 
     public enum Settings {
-        public static let englishSwitch = "Always Write in English"
+        public static let writesIn = "Always Write In"
+        public static let spokenLanguage = "Spoken Language"
         public static let liveRawSwitch = "Type Raw While You Speak"
-        public static let speakingHint = "Raw, or holding the mic, keeps your own language. Typing it live costs about four times as much."
-        public static let keepingHint = "History and copies stay on this iPhone, for up to 30 days. Copied passwords too."
-        public static func pasteHint(link: String) -> String { "To stop “Allow Paste” for good, set Paste from Other Apps to Allow in [iPhone Settings](\(link))." }
+        public static let speakingHint = "Typing Raw live needs Spoken Language, and costs about four times as much."
+        public static let keepingHint = "History stays on this iPhone, for up to 30 days."
         public static let ownWordsHint = "How Polish should write, in your words"
         public static let clearHistory = "Clear History"
         public static let ownWords = "Your Own Instructions"
@@ -253,6 +269,7 @@ public enum Strings {
         public static func bottom(version: String) -> String { "MicDrop \(version)" }
         public static let title = "Settings"
         public static let rawSummary = "Your exact words, just as you said them."
+        public static func rawSummaryIn(language: String) -> String { "Every word you said, in \(language)." }
         public static let balancedSummary = "Everything you said, tidied up."
         public static let polishSummary = "What you meant, clear and to the point."
         public static let clear = "Clear"
