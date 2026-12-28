@@ -1,9 +1,12 @@
 # Settings
 
-On the iPhone everything is on one page, in groups without titles, and no setting opens another page. What belongs together is one
-group, with one text below it at most: the key; how a dictation is written (its language, Raw while you speak, the longest recording,
-the custom prompt); what the keyboard does and keeps (swiping, History); and what can be cleared. What is copied has its own
-[tab](clipboard.md#clipboard-tab).
+Everything is on one page, in groups without titles, and no setting opens another page. The key is first: a tap on it offers
+Replace and Delete, and a window asks for the new one. History, the clipboard and the learned words are cleared at the end, each
+after asking, with the version below.
+
+On the iPhone, what belongs together is one group, with one text below it at most: the key; how a dictation is written (its
+language, Raw while you speak, the longest recording, the custom prompt); what the keyboard does and keeps (swiping, History); and
+what can be cleared. What is copied has its own [tab](clipboard.md#clipboard-tab), and is cleared there.
 
 ## Cleanup
 
@@ -34,7 +37,7 @@ On to begin with. See [Turned off](history.md#turned-off).
 
 ## Clipboard switch
 
-Off to begin with. Clearing all but the favourites is next to it. See `clipboard.md`. On the iPhone both are in the menu of the
+Off to begin with. Clearing leaves the favourites. See `clipboard.md`. On the iPhone both are in the menu of the
 [Clipboard tab](clipboard.md#clipboard-tab).
 
 Every change counts from the next time the keyboard opens, at the latest.

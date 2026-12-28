@@ -3,13 +3,11 @@
 public enum Strings {
     public enum App {
         public static let name = "MicDrop"
-        public static let motto = "Say it, drop the mic, and it's typed."
     }
 
     public enum Level {
         public static let raw = "Raw"
         public static let balanced = "Balanced"
-        public static func pill(level: String) -> String { "✦ \(level)" }
         public static func spoken(level: String) -> String { "Style: \(level)" }
         public static let switchHint = "Double tap for the next style"
     }
@@ -25,7 +23,6 @@ public enum Strings {
     }
 
     public enum Strip {
-        public static let processing = "Processing…"
         public static let fix = "Fix"
         public static let fixing = "Fixing…"
         public static let undo = "Undo"
@@ -47,18 +44,11 @@ public enum Strings {
 
     public enum Voice {
         public static let writing = "Writing…"
-        public static let hint = "Tap to speak · hold for raw"
-        public static let done = "Done · tap to speak again"
-        public static func rawTime(time: String) -> String { "Raw · \(time)" }
         public static let dictate = "Dictate"
         public static let dictateHint = "Hold to dictate without cleanup"
-        public static let stop = "Stop dictation"
-        public static let stopHint = "Finishes and writes the message"
         public static let finish = "Finish dictation"
         public static let finishHint = "Writes the message"
-        public static let startHint = "Starts listening"
         public static let cancel = "Cancel dictation"
-        public static let showKeyboard = "Show keyboard"
     }
 
     public enum Key {
@@ -266,9 +256,7 @@ public enum Strings {
         public static let balancedSummary = "Everything you said, tidied up."
         public static let polishSummary = "What you meant, clear and to the point."
         public static let clear = "Clear"
-        public static let swipe = "Swipe typing"
         public static let swipeSwitch = "Swipe to Type"
-        public static let clipboard = "Clipboard"
         public static let clipboardSwitch = "Keep What I Copy"
         public static let clearClipboard = "Clear Clipboard"
         public static let clearLearned = "Clear Learned Words"
