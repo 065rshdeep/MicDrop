@@ -148,7 +148,7 @@ extension StubbedNetwork {
 
     private static let written: [(WritingLanguage, String)] = [
         (.english, "I don't feel like going to the office today."), (.hinglish, "Aaj office jaane ka mann nahi hai."),
-        (.hindi, "आज office जाने का मन नहीं है।"), (.nepali, "आज office जान मन छैन।"), (.punjabi, "ਅੱਜ office ਜਾਣ ਦਾ ਮਨ ਨਹੀਂ ਹੈ।"),
+        (.hindi, "आज office जाने का मन नहीं है।"), (.nepali, "आज office जान मन छैन।"), (.romanizedNepali, "Aaja office jana man chaina."), (.punjabi, "ਅੱਜ office ਜਾਣ ਦਾ ਮਨ ਨਹੀਂ ਹੈ।"),
         (.kannada, "ಇವತ್ತು office ಗೆ ಹೋಗೋಕೆ ಮನಸ್ಸಿಲ್ಲ."), (.japanese, "今日は会社に行く気分じゃないな。"),
     ]
 

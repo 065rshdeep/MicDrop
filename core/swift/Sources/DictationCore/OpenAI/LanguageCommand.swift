@@ -16,7 +16,7 @@ public enum OutputScript: Hashable, Sendable {
 
 /// What can be chosen in Settings to always write in.
 public enum WritingLanguage: String, Sendable, CaseIterable {
-    case english, hinglish, hindi, nepali, punjabi, kannada, japanese
+    case english, hinglish, hindi, nepali, romanizedNepali, punjabi, kannada, japanese
 
     public var title: String {
         switch self {
@@ -24,6 +24,7 @@ public enum WritingLanguage: String, Sendable, CaseIterable {
         case .hinglish: Strings.Language.hinglish
         case .hindi: Strings.Language.hindi
         case .nepali: Strings.Language.nepali
+        case .romanizedNepali: Strings.Language.romanizedNepali
         case .punjabi: Strings.Language.punjabi
         case .kannada: Strings.Language.kannada
         case .japanese: Strings.Language.japanese

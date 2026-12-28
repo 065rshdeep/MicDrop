@@ -173,6 +173,7 @@ final class LiveRawTests: XCTestCase {
         let defaults = UserDefaults.appGroup ?? .standard, before = AppSettings.load(from: defaults)
         defer { before.save(to: defaults) }
         var settings = before
+        settings.writesIn = nil // a chosen language needs the whole recording
         settings.typesRawLive = false
         settings.save(to: defaults)
         XCTAssertNil(model.newLive(raw: true, in: model.session))

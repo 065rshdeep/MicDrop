@@ -102,3 +102,4 @@ Text that was copied, to use again. Off until it is turned on.
   a dictation and the clipboard itself need their room. Not in password boxes. The bar of the emoji panel has a clipboard button too.
 - A tap on them opens a small container over the keys, which grows out of them. Undo and Redo leave it open. A touch anywhere else only
   closes it: no key is typed and no button pressed. On the iPhone each dot becomes one of the last three, with Fix above them.
+- On the iPhone the language that is [always written in](settings.md#always-write-in) is below them, under a line.

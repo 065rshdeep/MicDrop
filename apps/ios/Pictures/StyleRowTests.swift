@@ -197,6 +197,7 @@ final class StyleRowTests: XCTestCase {
             (WritingLanguage.hinglish, "Ghar pahunch ke call karna, theek hai?", "Ghar pahunch ke call karna."),
             (.hindi, "घर पहुँचकर call करना, ठीक है?", "घर पहुँचकर call करना।"),
             (.nepali, "घर पुगेपछि call गर है, हुन्छ?", "घर पुगेपछि call गर है।"),
+            (.romanizedNepali, "Ghar pugepachi call gara hai, huncha?", "Ghar pugepachi call gara hai."),
             (.punjabi, "ਘਰ ਪਹੁੰਚ ਕੇ call ਕਰੀਂ, ਠੀਕ ਹੈ?", "ਘਰ ਪਹੁੰਚ ਕੇ call ਕਰੀਂ।"),
             (.kannada, "ಮನೆ ತಲುಪಿದ ಮೇಲೆ call ಮಾಡು, ಆಯ್ತಾ?", "ಮನೆ ತಲುಪಿದ ಮೇಲೆ call ಮಾಡು."),
             (.japanese, "家に着いたら電話してね、いい？", "家に着いたら電話して。"),
@@ -232,7 +233,7 @@ final class StyleRowTests: XCTestCase {
     /// there already. After a Raw dictation it is what was typed.
     func testRawIsInTheLanguageToo() async {
         for language in [WritingLanguage.english, .kannada] {
-            let raw = TryOut.translated[language.rawValue.uppercased()] ?? ""
+            let raw = TryOut.translated[language.title.uppercased()] ?? ""
             box.before = "yaar "
             box.insertText("Tell me which place you like.")
             model.offerRestyle(inserted: "Tell me which place you like.", raw: TryOut.spoken, script: .always(language), as: .balanced)

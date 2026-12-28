@@ -165,7 +165,7 @@ import XCTest
             try? FileManager.default.removeItem(at: folder)
         }
         for (language, style, isHeld) in [(WritingLanguage.english, WritingStyle.raw, false), (.kannada, .raw, false), (.punjabi, .balanced, false),
-                                          (.japanese, .polish, false), (.hinglish, .balanced, true), (nil, .raw, false)] {
+                                          (.japanese, .polish, false), (.hinglish, .balanced, true), (.romanizedNepali, .balanced, false), (nil, .raw, false)] {
             // As the app does it
             let old = AppSettings.load(from: defaults)
             var new = old
@@ -181,7 +181,7 @@ import XCTest
             model.tapMic()
             for _ in 0..<60 where model.restyle == nil { try await Task.sleep(for: .milliseconds(100)) }
             let name = "\(language.map(\.title) ?? "as it was said"), \(style)\(isHeld ? ", held" : "")"
-            XCTAssertEqual(box.before, language.flatMap { TryOut.translated[$0.rawValue.uppercased()] } ?? TryOut.spoken, name)
+            XCTAssertEqual(box.before, language.flatMap { TryOut.translated[$0.title.uppercased()] } ?? TryOut.spoken, name)
             XCTAssertEqual(MadeUpAnswers.question.contains("Editing level: RAW"), language != nil && (style == .raw || isHeld), name)
             XCTAssertEqual(model.restyle?.way, isHeld ? .raw : style, name)
             model.closeStyles()

@@ -17,6 +17,7 @@ public enum Strings {
         public static let hinglish = "Hinglish"
         public static let hindi = "Hindi"
         public static let nepali = "Nepali"
+        public static let romanizedNepali = "Romanized Nepali"
         public static let punjabi = "Punjabi"
         public static let kannada = "Kannada"
         public static let japanese = "Japanese"

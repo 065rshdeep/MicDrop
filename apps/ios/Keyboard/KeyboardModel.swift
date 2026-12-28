@@ -133,7 +133,7 @@ final class KeyboardModel {
     private(set) var isFixing = false
     /// Non-nil while the row for the last dictation or for typed text is there.
     private(set) var restyle: RestyleState?
-    /// The three dots are open: Clipboard, Undo and Redo.
+    /// The three dots are open: Fix, Clipboard, Undo, Redo and the language.
     private(set) var isMenuOpen = false {
         didSet { if isMenuOpen, !oldValue { onMenuOpen?() } }
     }
@@ -146,6 +146,8 @@ final class KeyboardModel {
     /// How the next dictation is written: what was chosen last, in the row, on the pill or in the app. The pill shows it.
     /// With Raw, words are typed while they are said.
     private(set) var style = WritingStyle.default
+    /// What every dictation is written in: chosen behind the three dots or in Settings. Nil: in the language it is said in.
+    private(set) var writesIn: WritingLanguage?
     @ObservationIgnored private var swipeTyping = true
 
     // Key state is not observed by SwiftUI: the UIKit key grid redraws from `onKeyStateChange`, which fires
@@ -207,7 +209,7 @@ final class KeyboardModel {
     @ObservationIgnored private var currentRecordID: UUID?
     /// From the mic tap until the recorder runs. The strip shows it, so it never looks like listening before it is.
     private(set) var isStarting = false
-    /// Mochi is there in place of the mic, or on its way down.
+    /// Mochi is there in place of the mic, or on its way out.
     var showsMochi = false
     /// When the mic was tapped (or held) to start, so a double tap isn't taken for "done".
     @ObservationIgnored private var startedAt = ContinuousClock.now
@@ -307,6 +309,7 @@ final class KeyboardModel {
     func readSettings() {
         let loaded = AppSettings.load(from: UserDefaults.appGroup ?? .standard)
         style = loaded.style
+        writesIn = loaded.writesIn
         swipeTyping = loaded.swipeTyping
     }
 
@@ -393,9 +396,23 @@ final class KeyboardModel {
     func setStyle(_ new: WritingStyle) {
         guard style != new else { return }
         style = new
+        save(\.style, new)
+    }
+
+    /// The last row behind the three dots. The next dictation reads it.
+    func write(in language: WritingLanguage?) {
+        keyFeedback(click: true)
+        closeMenu()
+        guard writesIn != language else { return }
+        writesIn = language
+        save(\.writesIn, language)
+    }
+
+    /// Only this one: the app may have changed the others.
+    private func save<Value>(_ path: WritableKeyPath<AppSettings, Value>, _ new: Value) {
         let defaults = UserDefaults.appGroup ?? .standard
         var settings = AppSettings.load(from: defaults)
-        settings.style = new
+        settings[keyPath: path] = new
         settings.save(to: defaults)
     }
 
@@ -2044,6 +2061,7 @@ extension KeyboardModel {
     func stage(_ scene: String, _ content: SceneContent) {
         chipTask?.cancel()
         mic = .idle
+        isStarting = false
         style = .default
         shift = .off
         emojiHistory = EmojiHistory()
