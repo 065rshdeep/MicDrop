@@ -27,6 +27,10 @@ it says that it costs more.
 On the iPhone: the language that is spoken to begin with, or one of seven, in a menu like the longest recording. It counts
 for all three styles and for holding the mic. See [Always in one language](dictation.md#always-in-one-language).
 
+The keyboard has the same choice, so nobody has to leave a chat for it: the last row behind the
+[three dots](clipboard.md#button-in-the-strip). It says what is chosen, with an arrow at its end. A tap on it puts iOS's own menu with the
+languages in place of the first menu, the chosen one ticked. A choice or a touch beside it closes both. Settings has the same choice then.
+
 ## Names
 
 Names and words that dictations get wrong, spelled as they should be written. See [Names spelled right](dictation.md#names-spelled-right).

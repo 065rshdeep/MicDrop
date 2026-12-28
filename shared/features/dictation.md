@@ -21,6 +21,10 @@ Speak, and a clean message appears in the box you were typing in.
   comes stops, so it takes nothing of it.
 - While writing, three dots move in the mic. Then the text goes into the box, with a space before it if it follows a word.
 - Less than `shortestRecording`, or nothing said, types nothing. The first costs nothing either.
+- On the iPhone the Mac's Mochi sits in the mic's place meanwhile. A tap drops it in from above, asleep, with two small bounces and
+  without a sound: the recording would have it. It opens its eyes when the microphone really listens. From then on its mouth is the
+  wave, and the lights in its handle climb with the voice. ✕ makes it small until it is gone, and the mic is back. Until it can be
+  drawn, and where it can't be, the mic stays and is pink. With Reduce Motion it is there while it listens, and keeps still.
 - When it is done listening, the Mac's Mochi drops out of the mic onto the lowest row of keys, with two or three bounces. The keys
   give way, and a ring of pink light runs out over them. The phone taps softly (on the iPhone with Full Access) and makes the Mac's
   soft thud, with the second knock where it bounces. The thud is quiet in silent mode and never stops music. The keys work
@@ -72,8 +76,8 @@ Nothing is translated unless only English was spoken. The exact rules are in `sh
 
 ## Always in one language
 
-A [choice in Settings](settings.md#always-write-in): English, Hinglish, Hindi, Nepali, Punjabi, Kannada or Japanese. To begin with it
-is the language that is spoken. Otherwise what is said in any language is written in the chosen one. On the Mac it is a switch, for English.
+A [choice in Settings](settings.md#always-write-in), and on the iPhone behind the three dots of the keyboard too: English, Hinglish,
+Hindi, Nepali, Punjabi, Kannada or Japanese. To begin with it is the language that is spoken. Otherwise what is said in any language is written in the chosen one. On the Mac it is a switch, for English.
 
 - It translates what is meant, in the same tone. Hinglish is Hindi in English letters. Hindi and Nepali are in Devanagari, Punjabi in
   Gurmukhi, and Kannada and Japanese in their own letters.

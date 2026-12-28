@@ -9,6 +9,7 @@ public enum LineIcon: String, CaseIterable, Sendable {
     case check
     case chevronDown = "chevron-down"
     case chevronLeft = "chevron-left"
+    case chevronRight = "chevron-right"
     case chevronsUpDown = "chevrons-up-down"
     case circle
     case circleCheck = "circle-check"
@@ -25,6 +26,7 @@ public enum LineIcon: String, CaseIterable, Sendable {
     case keyRound = "key-round"
     case keyboard
     case keyboardOff = "keyboard-off"
+    case languages
     case lightbulb
     case link
     case mail
@@ -82,6 +84,9 @@ public enum LineIcon: String, CaseIterable, Sendable {
         ],
         .chevronLeft: [
             Part("M 15 18 L 9 12 L 15 6"),
+        ],
+        .chevronRight: [
+            Part("M 9 18 L 15 12 L 9 6"),
         ],
         .chevronsUpDown: [
             Part("M 7 15 L 12 20 L 17 15"),
@@ -163,6 +168,14 @@ public enum LineIcon: String, CaseIterable, Sendable {
             Part("M 20 20 L 4 20 C 2.895 20 2 19.105 2 18 L 2 6 C 2 4.895 2.895 4 4 4"),
             Part("M 6 8 L 6.01 8"),
             Part("M 8 12 L 8.01 12"),
+        ],
+        .languages: [
+            Part("M 5 8 L 11 14"),
+            Part("M 4 14 L 10 8 L 12 5"),
+            Part("M 2 5 L 14 5"),
+            Part("M 7 2 L 8 2"),
+            Part("M 22 22 L 17 12 L 12 22"),
+            Part("M 14 18 L 20 18"),
         ],
         .lightbulb: [
             Part("M 15 14 C 15.2 13 15.7 12.3 16.5 11.5 C 17.5 10.6 18 9.3 18 8 C 18 4.686 15.314 2 12 2 C 8.686 2 6 4.686 6 8 C 6 9 6.2 10.2 7.5 11.5 C 8.2 12.2 8.8 13 9 14", chosen: .fill),

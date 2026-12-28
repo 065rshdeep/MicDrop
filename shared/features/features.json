@@ -19,11 +19,18 @@
           "WaveDrawingTests: testItFollowsTheVoice",
           "WaveDrawingTests: testItGoesWhenTheDictationEnds",
           "RecorderTests: testItGoesOnMeasuringAfterIOSPausedThat",
+          "MochiSeatTests: testItSitsInTheButtonWhileItListens",
+          "MochiSeatTests: testItSleepsUntilTheMicrophoneListens",
+          "MochiSeatTests: testItDropsFromWhereItSits",
+          "MochiSeatTests: testCancelTakesItAway",
+          "MochiSeatTests: testItKeepsStillWithReduceMotion",
+          "MochiDropTests: testItComesInFromAbove",
           "ThudTests: testItKnocksWhenMochiLandsAndBounces",
           "ThudTests: testItSoundsOnceForEachDrop",
           "picture: voice-listening",
           "picture: voice-starting"
-        ]
+        ],
+        "different": "Mochi sits in the mic button while it listens, and drops onto the keys from there. On Android the mic stays, and Mochi drops out of it."
       },
       "android": {
         "done": [
@@ -195,7 +202,11 @@
           "StyleRowTests: testEveryLanguageCanBeExchangedInTheBox",
           "StyleRowTests: testRawIsInTheLanguageToo",
           "StyleRowTests: testTypedTextIsNotTranslated",
-          "RecorderTests: testWhatIsSaidIsTypedInTheChosenLanguage"
+          "RecorderTests: testWhatIsSaidIsTypedInTheChosenLanguage",
+          "LanguageMenuTests: testItIsTheLastRowAndSaysWhatIsChosen",
+          "LanguageMenuTests: testTheMenuTicksWhatIsChosen",
+          "LanguageMenuTests: testAChoiceIsKeptAndClosesTheMenu",
+          "LanguageMenuTests: testItIsWhatSettingsSays"
         ]
       },
       "android": {

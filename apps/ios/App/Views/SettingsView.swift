@@ -77,6 +77,7 @@ struct SettingsView: View {
         .asksForKey($asksForKey, model)
         .onAppear(perform: reload)
         .onChange(of: scenePhase) { _, phase in if phase == .active { reload() } }
+        .onChange(of: isWriting || isNaming) { if !$1 { reload() } } // the keyboard may have changed the language
         .onChange(of: settings) { save(from: $0, to: $1) }
     }
 

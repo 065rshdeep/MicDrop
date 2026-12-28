@@ -217,8 +217,8 @@ private struct MessageText: View {
 }
 
 /// Tap → `tapMic`; held (`Design.Time.holdForRaw`) → `longPressMic`, which fires while still held; the release then does nothing.
-/// While it listens it is wide, with the wave beside a pink mic, and a tap finishes. Then Mochi drops from here
-/// (`MochiStage`), three dots move while it writes, and the mic comes back.
+/// While it listens it is wide, with the wave beside Mochi, which sits in the mic's place (`MochiStage`), and a tap finishes. Then
+/// it drops from here, three dots move while it writes, and the mic comes back.
 struct MicButton: View {
     /// While a dictation runs.
     static let wide = Design.Size.micListening
@@ -260,6 +260,7 @@ struct MicButton: View {
             .accessibilityAction { model.tapMic() }
     }
 
+    /// Pink only for as long as Mochi isn't there.
     private var sign: some View {
         Image(line: .mic)
             .foregroundStyle(model.isListening ? Design.Color.silkDeep.color : .keyboardText)
