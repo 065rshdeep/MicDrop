@@ -86,7 +86,8 @@ final class CardModel: ObservableObject {
     var deleteClip: (UUID) -> Void = { _ in }
     var clearClips: () -> Void = {}
     var allowClips: () -> Void = {}
-    var addNames: (String) -> Void = { _ in }
+    /// Answers with what couldn't be added.
+    var addNames: (String) -> String = { _ in "" }
     var deleteName: (String) -> Void = { _ in }
     /// The search box needs the keyboard.
     var takeKeyboard: () -> Void = {}
@@ -95,11 +96,8 @@ final class CardModel: ObservableObject {
 
     func resetCard() { searching = false; search = ""; changingKey = false; showsClips = false; stopEditing(); addName(); showsNames = false }
 
-    /// What is in the box, also when the card closes before Return.
-    func addName() {
-        if !newName.isBlank { addNames(newName) }
-        newName = ""
-    }
+    /// What is in the box, also when the card closes before Return. What couldn't be added stays in it.
+    func addName() { newName = newName.isBlank ? "" : addNames(newName) }
 
     var canSave: Bool { ClipList.isWorthKeeping(draft) }
 

@@ -36,11 +36,26 @@ import Testing
         #expect(try Data(contentsOf: file.url) == strange && file.names.isEmpty)
     }
 
+    /// No room, or the file can't be written: what was typed stays in the box.
+    @MainActor @Test func whatCouldNotBeAddedStaysInTheBox() throws {
+        let file = temporary()
+        defer { try? FileManager.default.removeItem(at: file.url) }
+        try Data((0..<99).map { "Name \($0)\n" }.joined().utf8).write(to: file.url)
+        #expect(try file.add("Lumbini, #Mochi") == "Mochi" && file.names.count == 100)
+        #expect(try file.add("Mochi") == "Mochi")
+
+        let model = CardModel()
+        model.addNames = { _ in "Mochi" }
+        model.newName = "Lumbini, Mochi"
+        model.addName()
+        #expect(model.newName == "Mochi")
+    }
+
     /// What was typed isn't lost when the card closes. Esc drops it.
     @MainActor @Test func aNameInTheBoxIsKept() {
         let model = CardModel()
         var added: [String] = []
-        model.addNames = { added.append($0) }
+        model.addNames = { added.append($0); return "" }
         model.showsNames = true
         model.newName = "Lumbini"
         model.resetCard()

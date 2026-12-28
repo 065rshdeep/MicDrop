@@ -1397,6 +1397,7 @@
       "ios": {
         "done": [
           "SpokenNamesTests: whatIsTypedBecomesNames",
+          "SpokenNamesTests: whatHasNoRoomIsLeft",
           "SpokenNamesTests: theyAreKept",
           "picture: settings-names"
         ]
@@ -1406,7 +1407,8 @@
       },
       "mac": {
         "done": [
-          "NamesTests: theListIsTheFile"
+          "NamesTests: theListIsTheFile",
+          "NamesTests: whatCouldNotBeAddedStaysInTheBox"
         ],
         "different": "On the card, in the place of the settings."
       }

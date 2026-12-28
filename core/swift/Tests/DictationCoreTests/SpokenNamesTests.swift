@@ -22,6 +22,20 @@ struct SpokenNamesTests {
         #expect(SpokenNames.adding("One more", to: full) == full)
     }
 
+    /// A list that is pasted can be longer than the room there is. Nothing of it goes without a word.
+    @Test func whatHasNoRoomIsLeft() {
+        let names = (0..<98).map { "Name \($0)" }, typed = "Patan, Mochi\n name 3 ,Bhaktapur, <>,Lumbini"
+        let all = SpokenNames.adding(typed, to: names)
+        #expect(all.count == SpokenNames.most && all.prefix(2) == ["Patan", "Mochi"])
+        #expect(SpokenNames.left(of: typed, in: all) == "Bhaktapur, Lumbini")
+        #expect(SpokenNames.left(of: "Lumbini", in: all) == "Lumbini")
+        #expect(SpokenNames.left(of: typed, in: SpokenNames.adding(typed, to: [])).isEmpty)
+        #expect(SpokenNames.left(of: " , \n", in: []).isEmpty)
+        // More than there is room for at all
+        let many = (0..<150).map { "Name \($0)" }.joined(separator: ",")
+        #expect(SpokenNames.left(of: many, in: SpokenNames.adding(many, to: [])).split(separator: ",").count == 50)
+    }
+
     @Test func aPromptOnlyChangesWithNames() {
         #expect(SpokenNames.told("PROMPT", []) == "PROMPT")
         let told = SpokenNames.told("PROMPT\n", ["Lumbini", "Mochi"])

@@ -9,18 +9,21 @@ struct NamesFile: Sendable {
     var names: [String] { ((try? lines()) ?? []).names }
 
     /// What was typed on the card. New ones go before the others, below the notes at the top.
-    func add(_ typed: String) throws {
+    /// Answers with those that there is no room for.
+    @discardableResult func add(_ typed: String) throws -> String {
         var lines = try lines()
         // A name can't start like a note
         let typed = typed.split { $0 == "," || $0.isNewline }.map { $0.drop { $0 == "#" || $0.isWhitespace } }.joined(separator: "\n")
         let old = lines.names, all = SpokenNames.adding(typed, to: old)
-        guard all != old else { return }
+        let left = SpokenNames.left(of: typed, in: all)
+        guard all != old else { return left }
         var new: [String] = []
         for name in all where !old.contains(name) {
             if let place = lines.firstIndex(where: { $0.isName(name) }) { lines[place] = name } else { new.append(name) }
         }
         lines.insert(contentsOf: new, at: lines.firstIndex { $0.name != nil } ?? lines.endIndex)
         try write(lines)
+        return left
     }
 
     func delete(_ name: String) throws {

@@ -10,11 +10,18 @@ public enum SpokenNames {
     /// spelling. A full list stays as it is.
     public static func adding(_ typed: String, to names: [String]) -> [String] {
         var all = names, new: [String] = []
-        for name in clean(typed.split { $0 == "," || $0.isNewline }.map(String.init)) {
+        for name in clean(split(typed)) {
             if let place = all.firstIndex(where: { isSame($0, name) }) { all[place] = name } else { new.append(name) }
         }
         return Array(new.prefix(max(0, most - all.count))) + all
     }
+
+    /// What was typed and isn't in `names`, because there was no room. It stays in the field.
+    public static func left(of typed: String, in names: [String]) -> String {
+        split(typed).compactMap { clean([$0]).first }.filter { name in !names.contains { isSame($0, name) } }.joined(separator: ", ")
+    }
+
+    private static func split(_ typed: String) -> [String] { typed.split { $0 == "," || $0.isNewline }.map(String.init) }
 
     /// Once each, and only what may be sent: OpenAI refuses the whole request over a <, a > or a line break in a name.
     public static func clean(_ names: [String]) -> [String] {
