@@ -80,12 +80,14 @@ class MicDropService : InputMethodService(), Feedback {
 
     override fun onWindowShown() {
         super.onWindowShown()
+        view?.isShown(true)
         colorNavigationBar()
         controller.opened()
     }
 
     override fun onWindowHidden() {
         super.onWindowHidden()
+        view?.isShown(false) // before the dictation ends, which lets Mochi fall
         controller.closed()
     }
 
@@ -109,5 +111,9 @@ class MicDropService : InputMethodService(), Feedback {
 
     override fun button() {
         view?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    override fun thud(isFirst: Boolean) {
+        view?.performHapticFeedback(if (isFirst) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.CLOCK_TICK)
     }
 }

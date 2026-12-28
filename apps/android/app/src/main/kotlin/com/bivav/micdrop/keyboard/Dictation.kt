@@ -97,7 +97,6 @@ class Dictation(
     fun closed() {
         visit++
         isOpen = false
-        leaveVoice()
         take?.end?.complete(false)
     }
 
@@ -107,7 +106,10 @@ class Dictation(
     fun tapMic(touchedAt: Long = uptime()) = press(raw = false, touchedAt)
 
     /** Holding the mic: exactly what was said, without cleanup. While listening it finishes, like a tap. */
-    fun holdMic() = press(raw = true, uptime())
+    fun holdMic() = when (status.mic) {
+        is Mic.Recording -> finish(uptime() - Design.Time.holdForRaw) // when the finger came down
+        else -> press(raw = true, uptime())
+    }
 
     private fun press(raw: Boolean, touchedAt: Long) {
         when (status.mic) {
@@ -117,7 +119,7 @@ class Dictation(
         }
     }
 
-    /** ✓ is where the mic was: the second half of a double tap isn't "done". */
+    /** The second half of a double tap isn't "done". */
     private fun finish(touchedAt: Long) {
         val take = take ?: return
         if (touchedAt - take.touchedAt >= Design.Time.doubleTapMic) take.end.complete(false)
@@ -127,7 +129,7 @@ class Dictation(
         if (take != null) return
         rest()
         if (status.mic != Mic.Idle) return
-        state.screen.value = Screen.VOICE
+        state.screen.value = Screen.KEYS // they stay while it listens
         message?.cancel()
         onStart()
         val take = Take(raw, touchedAt)
@@ -267,6 +269,7 @@ class Dictation(
         fun say(text: String, time: Long) = if (wasClosed) sayOnceOpen(text, time) else show(text, time)
         when (outcome) {
             is PipelineOutcome.Insert -> {
+                typing.stopDeleting() // still held, it would delete the message
                 val inserted = if (!wasClosed && take.isInItsBox) put(outcome.text, record.id, take.live) else null
                 if (inserted == null) return say(Strings.Message.savedToHistory, SHORT)
                 typed(inserted, written, settings, wasCut)
@@ -324,23 +327,13 @@ class Dictation(
         }
     }
 
-    /** Drops the dictation under way: nothing is typed, and its record is deleted. */
+    /** ✕. Drops the dictation under way: nothing is typed, and its record is deleted. */
     fun cancel() {
         val take = take ?: return
         this.take = null
         take.job.cancel()
         take.live?.takeBack()
         rest()
-    }
-
-    /** ✕ on the voice screen, or ⌨ when nothing is under way. */
-    fun closeVoice() {
-        cancel()
-        leaveVoice()
-    }
-
-    private fun leaveVoice() {
-        if (state.screen.value == Screen.VOICE) state.screen.value = Screen.KEYS
     }
 
     // Messages
