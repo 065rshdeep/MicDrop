@@ -58,7 +58,7 @@ struct DeleteButton: View {
     let title: String
     let action: () -> Void
 
-    var body: some View { Button(title, systemImage: "trash", role: .destructive, action: action).tint(.red) } // not in shared/design: as iOS shows it
+    var body: some View { Button(title, line: .trash2, role: .destructive) { action() }.tint(.red) } // not in shared/design: as iOS shows it
 }
 
 extension Date {

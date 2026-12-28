@@ -206,6 +206,7 @@
     "youSaid": "You said",
     "notFound": {"android": "Nothing found for “{words}”", "why": "iPhone has its own page for that"},
     "search": "Search what you said",
+    "nothingFound": {"ios": "Nothing Found", "why": "the iPhone app has a look and texts of its own"},
     "emptyHint": "Tap the mic on the MicDrop keyboard and talk.",
     "share": "Share",
     "deleteSwipe": "Delete",
@@ -233,6 +234,9 @@
   "settings": {
     "writesIn": {"ios": "Always Write In", "why": "the iPhone app has a look and texts of its own"},
     "spokenLanguage": {"ios": "Spoken Language", "why": "the iPhone app has a look and texts of its own"},
+    "names": {"ios": "Names", "why": "Android has no list of names yet: a test on the iPhone first"},
+    "nameField": {"ios": "Add a name, spelled right", "why": "Android has no list of names yet: a test on the iPhone first"},
+    "deleteName": {"ios": "Delete", "why": "Android has no list of names yet: a test on the iPhone first"},
     "speakingHint": {"ios": "Typing Raw live needs Spoken Language, and costs about four times as much.", "why": "the iPhone app has a look and texts of its own"},
     "keepingHint": {"ios": "History stays on this iPhone and in its backups, for up to 30 days.", "why": "the iPhone app has a look and texts of its own"},
     "rawSummaryIn": {"ios": "Every word you said, in {language}.", "why": "Android writes in the spoken language: a test on the iPhone first"},

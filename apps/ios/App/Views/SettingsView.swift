@@ -11,12 +11,17 @@ struct SettingsView: View {
     @State private var asksForKey: Bool
     @State private var asksToDeleteKey = false
     @State private var clearing: Kept?
+    @State private var showsNames: Bool
+    @State private var isNaming = false
     @FocusState private var isWriting: Bool
 
     private static let lengths = [30, 60, 120, 300]
 
-    /// `asksForKey` is for pictures.
-    init(asksForKey: Bool = false) { _asksForKey = State(initialValue: asksForKey) }
+    /// `asksForKey` and `showsNames` are for pictures.
+    init(asksForKey: Bool = false, showsNames: Bool = false) {
+        _asksForKey = State(initialValue: asksForKey)
+        _showsNames = State(initialValue: showsNames)
+    }
 
     var body: some View {
         NavigationStack {
@@ -35,6 +40,7 @@ struct SettingsView: View {
                     }
                     .tint(.secondary)
                     ownWords
+                    names
                 } footer: {
                     Text(Strings.Settings.speakingHint)
                 }
@@ -60,8 +66,10 @@ struct SettingsView: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Strings.Settings.title)
             .toolbar {
-                if isWriting {
-                    ToolbarItem(placement: .confirmationAction) { Button(role: .confirm) { isWriting = false } }
+                if isWriting || isNaming {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm) { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+                    }
                 }
             }
         }
@@ -81,12 +89,12 @@ struct SettingsView: View {
                     ProgressView()
                 } else {
                     Menu {
-                        Button(Strings.KeyEntry.replace, systemImage: "arrow.triangle.2.circlepath") { asksForKey = true }.tint(.primary)
+                        Button(Strings.KeyEntry.replace, line: .refreshCw) { asksForKey = true }.tint(.primary)
                         DeleteButton(title: Strings.KeyEntry.delete) { asksToDeleteKey = true }
                     } label: { // as the system's own pickers look in a list
                         HStack(spacing: 6) {
                             Text(model.maskedKey ?? "")
-                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+                            ScaledIcon(.chevronsUpDown)
                         }
                     }
                     .tint(.secondary)
@@ -119,6 +127,42 @@ struct SettingsView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { isWriting = true }
+    }
+
+    /// The names it should spell right, in rows that open below this one. The newest is on top, right below the field.
+    @ViewBuilder private var names: some View {
+        Button { withAnimation(.app) { showsNames.toggle() } } label: {
+            LabeledContent(Strings.Settings.names) {
+                HStack(spacing: 6) {
+                    if !settings.names.isEmpty { Text(settings.names.count, format: .number).contentTransition(.numericText()) }
+                    ScaledIcon(.chevronDown).rotationEffect(.degrees(showsNames ? 180 : 0))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Strings.Settings.names)
+        .accessibilityValue(Text(settings.names.count, format: .number))
+        .accessibilityAddTraits(showsNames ? .isSelected : [])
+        if showsNames {
+            NameField(isWriting: $isNaming, add: add)
+            ForEach(settings.names, id: \.self) { name in
+                Text(name)
+                    .swipeActions(edge: .trailing) { delete(name).labelStyle(.iconOnly) }
+                    .contextMenu { delete(name) }
+            }
+        }
+    }
+
+    private func delete(_ name: String) -> some View {
+        DeleteButton(title: Strings.Settings.deleteName) { withAnimation(.app) { settings.names.removeAll { $0 == name } } }
+    }
+
+    /// Answers with those that there is no room for.
+    private func add(_ typed: String) -> String {
+        let all = SpokenNames.adding(typed, to: settings.names)
+        if all != settings.names { withAnimation(.app) { settings.names = all } }
+        return SpokenNames.left(of: typed, in: all)
     }
 
     // MARK: - What is kept
@@ -161,5 +205,57 @@ struct SettingsView: View {
     private func save(from old: AppSettings, to new: AppSettings) {
         guard let defaults = UserDefaults.appGroup else { return }
         AppSettings.load(from: defaults).taking(from: old, to: new).save(to: defaults)
+    }
+}
+
+/// The field for a new name. It stays open after Return, for the next one. SwiftUI's own closes, and the first letters typed after
+/// that are lost.
+private struct NameField: UIViewRepresentable {
+    @Binding var isWriting: Bool
+    /// Answers with what there is no room for: that stays in the field.
+    let add: (String) -> String
+
+    func makeUIView(context: Context) -> UITextField {
+        let field = Field()
+        field.placeholder = Strings.Settings.nameField
+        field.font = .preferredFont(forTextStyle: .body)
+        field.adjustsFontForContentSizeCategory = true
+        field.autocorrectionType = .no
+        field.spellCheckingType = .no
+        field.autocapitalizationType = .words
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        field.delegate = context.coordinator
+        return field
+    }
+
+    func updateUIView(_ field: UITextField, context: Context) { context.coordinator.view = self }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    private final class Field: UITextField {
+        /// iOS puts a space for every new line, which would make one long name of a list.
+        override func paste(_ sender: Any?) {
+            guard let list = UIPasteboard.general.string, list.contains(where: \.isNewline) else { return super.paste(sender) }
+            insertText(list.split(whereSeparator: \.isNewline).joined(separator: ", "))
+        }
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var view: NameField
+        init(_ view: NameField) { self.view = view }
+
+        func textFieldDidBeginEditing(_ field: UITextField) { view.isWriting = true }
+
+        func textFieldShouldReturn(_ field: UITextField) -> Bool {
+            if SpokenNames.clean([field.text ?? ""]).isEmpty { field.resignFirstResponder() } else { take(from: field) }
+            return false
+        }
+
+        func textFieldDidEndEditing(_ field: UITextField) {
+            view.isWriting = false
+            take(from: field)
+        }
+
+        private func take(from field: UITextField) { field.text = view.add(field.text ?? "") }
     }
 }

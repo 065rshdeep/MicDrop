@@ -52,7 +52,7 @@ struct HistoryView: View {
             .overlay {
                 if model.records.isEmpty, !isKept {
                     ContentUnavailableView {
-                        Label(Strings.History.off, systemImage: "clock.badge.xmark")
+                        Label(Strings.History.off, line: .clock, size: Design.Size.iconLarge)
                     } description: {
                         Text(Strings.History.offHint)
                     } actions: {
@@ -62,9 +62,13 @@ struct HistoryView: View {
                             .controlSize(.large)
                     }
                 } else if model.records.isEmpty {
-                    ContentUnavailableView(Strings.History.empty, systemImage: "waveform", description: Text(Strings.History.emptyHint))
+                    ContentUnavailableView {
+                        Label(Strings.History.empty, line: .audioLines, size: Design.Size.iconLarge)
+                    } description: {
+                        Text(Strings.History.emptyHint)
+                    }
                 } else if found.isEmpty {
-                    ContentUnavailableView.search(text: searched)
+                    ContentUnavailableView { Label(Strings.History.nothingFound, line: .searchX, size: Design.Size.iconLarge) }
                 }
             }
             .navigationTitle(Strings.History.title)
@@ -79,11 +83,13 @@ struct HistoryView: View {
     }
 
     private var menu: some View {
-        Menu(Strings.History.more, systemImage: "ellipsis") {
-            Toggle(Strings.History.keep, systemImage: "clock", isOn: $isKept)
+        Menu {
+            Toggle(isOn: $isKept) { Label(Strings.History.keep, line: .clock) }
             Divider()
             DeleteButton(title: Strings.Settings.clearHistory) { asksToClear = true }
                 .disabled(model.records.isEmpty)
+        } label: {
+            Label(Strings.History.more, line: .ellipsis)
         }
         .confirmationDialog(Strings.History.clearQuestion, isPresented: $asksToClear, titleVisibility: .visible) {
             Button(Strings.Settings.clear, role: .destructive) { 
@@ -149,7 +155,7 @@ private struct DictationRow: View {
                 .contextMenu { copy(raw) }
             }
             if canRetry {
-                Button(isBusy ? Strings.History.retrying : Strings.History.retry, systemImage: "arrow.clockwise") { model.retry(record.id) }
+                Button(isBusy ? Strings.History.retrying : Strings.History.retry, line: .rotateCw) { model.retry(record.id) }
                     .disabled(isBusy)
             }
         }
@@ -161,7 +167,7 @@ private struct DictationRow: View {
                 .lineLimit(isOpen ? nil : 2)
                 .foregroundStyle(record.text == nil ? .secondary : .primary)
             HStack(spacing: 4) {
-                if showsCopied { Image(systemName: "checkmark").fontWeight(.semibold).transition(.symbolEffect(.drawOn)) }
+                if showsCopied { DrawnCheck() }
                 Text(showsCopied ? Strings.History.copied : time).contentTransition(.interpolate)
             }
             .font(.footnote)
@@ -185,7 +191,7 @@ private struct DictationRow: View {
     /// What was typed, or what was heard.
     @ViewBuilder private func copy(_ text: String?) -> some View {
         if let text {
-            Button(Strings.History.copy, systemImage: "doc.on.doc") {
+            Button(Strings.History.copy, line: .copy) {
                 // Local only: dictations never go to Universal Clipboard on other devices.
                 UIPasteboard.general.setItems([[UTType.plainText.identifier: text]], options: [.localOnly: true])
                 copies += 1
@@ -199,7 +205,7 @@ private struct DictationRow: View {
     }
 
     @ViewBuilder private var share: some View {
-        if let text = record.text { ShareLink(item: text) { Label(Strings.History.share, systemImage: "square.and.arrow.up") } }
+        if let text = record.text { ShareLink(item: text) { Label(Strings.History.share, line: .share) } }
     }
 
     private var delete: some View { DeleteButton(title: Strings.History.deleteSwipe, action: remove) }

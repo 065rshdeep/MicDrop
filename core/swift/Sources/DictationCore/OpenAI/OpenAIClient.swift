@@ -50,9 +50,20 @@ public struct OpenAIClient: Sendable {
     /// How long to wait for a message of `length` characters; the reply is about as long.
     static func chatTimeout(length: Int) -> TimeInterval { 8 + TimeInterval(length / 250) }
 
-    public func transcribe(audioFile: URL, mimeType: String) async throws(DictationError) -> String {
+    /// `names`: see `SpokenNames`. When OpenAI refuses the request, it is sent again without them: no dictation is lost to a name.
+    public func transcribe(audioFile: URL, mimeType: String, names: [String] = []) async throws(DictationError) -> String {
         let audio: Data
         do { audio = try Data(contentsOf: audioFile) } catch { throw .network(error.localizedDescription) }
+        let names = SpokenNames.clean(names)
+        do {
+            return try await transcribe(audio, mimeType: mimeType, names: names)
+        } catch {
+            guard error == .server(400), !names.isEmpty else { throw error }
+            return try await transcribe(audio, mimeType: mimeType, names: [])
+        }
+    }
+
+    private func transcribe(_ audio: Data, mimeType: String, names: [String]) async throws(DictationError) -> String {
         var request = try makeRequest(path: "audio/transcriptions", method: "POST",
                                       timeout: Self.transcriptionTimeout(audioBytes: audio.count))
         let boundary = "Boundary-\(UUID().uuidString)"
@@ -64,6 +75,7 @@ public struct OpenAIClient: Sendable {
         field("model", transcriptionModel)
         field("response_format", "json")
         field("prompt", TranscriptionHint.default)
+        for name in names { field("keywords[]", name) }
         body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.\(ext)\"\r\nContent-Type: \(mimeType)\r\n\r\n".utf8))
         body.append(audio)
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))
@@ -84,11 +96,11 @@ public struct OpenAIClient: Sendable {
                        length: text.count, timeout: timeout)
     }
 
-    /// Rewrites a message, saying the same: nicer or shorter.
-    public func rewrite(_ text: String, as rewrite: Rewrite, isSpoken: Bool = false, script: OutputScript? = nil,
+    /// Rewrites a message, saying the same: nicer or shorter. `names` only count for what was said: typed ones are right already.
+    public func rewrite(_ text: String, as rewrite: Rewrite, isSpoken: Bool = false, script: OutputScript? = nil, names: [String] = [],
                         timeout: TimeInterval? = nil) async throws(DictationError) -> String {
-        try await chat(system: rewrite.prompt(isSpoken: isSpoken, script: script), user: PolishPrompt.userMessage(for: text),
-                       length: text.count, timeout: timeout)
+        try await chat(system: SpokenNames.told(rewrite.prompt(isSpoken: isSpoken, script: script), isSpoken ? names : []),
+                       user: PolishPrompt.userMessage(for: text), length: text.count, timeout: timeout)
     }
 
     /// `length`: characters in the message itself. The reply is about as long, so its limit and the wait grow with it. The limit

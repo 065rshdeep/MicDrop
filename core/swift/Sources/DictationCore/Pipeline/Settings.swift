@@ -19,6 +19,7 @@ public struct AppSettings: Sendable, Equatable {
     private static let historyKey = "keepsHistory"
     private static let liveKey = "typesRawLive"
     private static let writesInKey = "writesIn"
+    private static let namesKey = "names"
 
     /// How the next dictation is written: chosen on the keyboard or in the app.
     public var style: WritingStyle
@@ -35,10 +36,12 @@ public struct AppSettings: Sendable, Equatable {
     public var typesRawLive: Bool
     /// What is said in any language is written in this one, in every style. Nil: in the language it was said in.
     public var writesIn: WritingLanguage?
+    /// Names a dictation should spell right, see `SpokenNames`.
+    public var names: [String]
 
     public init(style: WritingStyle = .default, customCleanupPrompt: String = "", maxRecordingSeconds: Int = 120,
                 swipeTyping: Bool = true, keepsClipboard: Bool = false, keepsHistory: Bool = true, typesRawLive: Bool = false,
-                writesIn: WritingLanguage? = nil) {
+                writesIn: WritingLanguage? = nil, names: [String] = []) {
         self.style = style
         self.customCleanupPrompt = customCleanupPrompt
         self.maxRecordingSeconds = maxRecordingSeconds
@@ -47,6 +50,7 @@ public struct AppSettings: Sendable, Equatable {
         self.keepsHistory = keepsHistory
         self.typesRawLive = typesRawLive
         self.writesIn = writesIn
+        self.names = names
     }
 
     /// Whether the sound goes to OpenAI while it is said. If not, the recording goes there at the end: also when it is written in
@@ -72,9 +76,12 @@ public struct AppSettings: Sendable, Equatable {
     public var effectivePrompt: String { effectivePrompt(script: nil) }
 
     /// The system prompt for a dictation that ended with a language command (`asked`), or none (nil). `isRaw`: with Raw or a held mic,
-    /// which only ask for one when it is always written in one language.
+    /// which only ask for one when it is always written in one language. All of them have the names.
     public func effectivePrompt(script asked: OutputScript?, isRaw: Bool = false) -> String {
-        let script = self.script(asked: asked)
+        SpokenNames.told(prompt(script: script(asked: asked), isRaw: isRaw), names)
+    }
+
+    private func prompt(script: OutputScript?, isRaw: Bool) -> String {
         if isRaw { return CleanupPrompt.raw(script: script ?? .romanized) }
         return hasCustomPrompt && style != .balanced ? CleanupPrompt.custom(customCleanupPrompt, script: script)
                                                     : style.prompt(script: script ?? .romanized)
@@ -88,7 +95,8 @@ public struct AppSettings: Sendable, Equatable {
                               keepsClipboard: defaults.bool(forKey: clipboardKey),
                               keepsHistory: defaults.object(forKey: historyKey) as? Bool ?? true,
                               typesRawLive: defaults.bool(forKey: liveKey),
-                              writesIn: defaults.string(forKey: writesInKey).flatMap(WritingLanguage.init(rawValue:)))
+                              writesIn: defaults.string(forKey: writesInKey).flatMap(WritingLanguage.init(rawValue:)),
+                              names: defaults.stringArray(forKey: namesKey) ?? [])
         // Before there were three, a custom prompt wrote every dictation. Now it is Polish's
         all.style = defaults.string(forKey: styleKey).flatMap(WritingStyle.init(stored:))
             ?? (defaults.bool(forKey: oldRawKey) ? .raw : all.hasCustomPrompt ? .polish : .default)
@@ -109,6 +117,7 @@ public struct AppSettings: Sendable, Equatable {
         take(\.keepsHistory)
         take(\.typesRawLive)
         take(\.writesIn)
+        take(\.names)
         return all
     }
 
@@ -121,6 +130,7 @@ public struct AppSettings: Sendable, Equatable {
         defaults.set(keepsHistory, forKey: Self.historyKey)
         defaults.set(typesRawLive, forKey: Self.liveKey)
         defaults.set(writesIn?.rawValue, forKey: Self.writesInKey)
+        defaults.set(names, forKey: Self.namesKey)
     }
 }
 

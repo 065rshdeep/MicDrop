@@ -72,21 +72,21 @@ struct ClipboardView: View {
 
     @ViewBuilder private var empty: some View {
         if !copies.isOn {
-            page(Strings.Clipboard.off, "square.on.square", Strings.Clipboard.offHint) {
+            page(Strings.Clipboard.off, .copy, Strings.Clipboard.offHint) {
                 Button(Strings.Clipboard.turnOn) { copies.turn(on: true) }
                     .buttonStyle(.glassProminent)
                     .foregroundStyle(AppTheme.onAccent)
             }
         } else if copies.isAsked {
-            page(Strings.Clipboard.askedTitle, "hand.raised", Strings.Clipboard.askedHint) { openSettings }
+            page(Strings.Clipboard.askedTitle, .hand, Strings.Clipboard.askedHint) { openSettings }
         } else {
-            page(Strings.Clipboard.emptyTitle, "square.on.square", Strings.Clipboard.empty) {}
+            page(Strings.Clipboard.emptyTitle, .copy, Strings.Clipboard.empty) {}
         }
     }
 
-    private func page(_ title: String, _ symbol: String, _ text: String, @ViewBuilder button: () -> some View) -> some View {
+    private func page(_ title: String, _ icon: LineIcon, _ text: String, @ViewBuilder button: () -> some View) -> some View {
         ContentUnavailableView {
-            Label(title, systemImage: symbol)
+            Label(title, line: icon, size: Design.Size.iconLarge)
         } description: {
             Text(text)
         } actions: {
@@ -97,14 +97,16 @@ struct ClipboardView: View {
     // MARK: - Menu
 
     private var keep: some View {
-        Toggle(Strings.Settings.clipboardSwitch, systemImage: "square.on.square", isOn: Binding { copies.isOn } set: { copies.turn(on: $0) })
+        Toggle(isOn: Binding { copies.isOn } set: { copies.turn(on: $0) }) { Label(Strings.Settings.clipboardSwitch, line: .copy) }
     }
 
     private var menu: some View {
-        Menu(Strings.History.more, systemImage: "ellipsis") {
+        Menu {
             Section(Strings.Clipboard.keepingHint) { keep }
             DeleteButton(title: Strings.Settings.clearClipboard) { asksToClear = true }
                 .disabled(!copies.canClear)
+        } label: {
+            Label(Strings.History.more, line: .ellipsis)
         }
         .confirmationDialog(Strings.Clipboard.clearQuestion, isPresented: $asksToClear, titleVisibility: .visible) {
             Button(Strings.Settings.clear, role: .destructive) { withAnimation { copies.clear() } }
@@ -125,9 +127,9 @@ private struct ClipRow: View {
                 Text(clip.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300)).lineLimit(3)
                 HStack(spacing: 4) {
                     if showsCopied {
-                        Image(systemName: "checkmark").fontWeight(.semibold).transition(.symbolEffect(.drawOn))
+                        DrawnCheck()
                     } else if clip.isFavourite {
-                        Image(systemName: "star.fill")
+                        ScaledIcon(.star, isChosen: true)
                     }
                     Text(showsCopied ? Strings.History.copied : clip.copiedAt.inWords).contentTransition(.interpolate)
                 }
@@ -148,7 +150,7 @@ private struct ClipRow: View {
             .labelStyle(.iconOnly)
         }
         .contextMenu {
-            Button(Strings.History.copy, systemImage: "doc.on.doc", action: copy)
+            Button(Strings.History.copy, line: .copy, action: copy)
             share
             favourite
             Divider()
@@ -158,12 +160,12 @@ private struct ClipRow: View {
     }
 
     private var favourite: some View {
-        Button(clip.isFavourite ? Strings.Clipboard.unfavourite : Strings.Clipboard.favourite, systemImage: clip.isFavourite ? "star.slash" : "star") {
+        Button(clip.isFavourite ? Strings.Clipboard.unfavourite : Strings.Clipboard.favourite, line: clip.isFavourite ? .starOff : .star) {
             withAnimation { copies.setFavourite(clip, !clip.isFavourite) }
         }
     }
 
-    private var share: some View { ShareLink(item: clip.text) { Label(Strings.History.share, systemImage: "square.and.arrow.up") } }
+    private var share: some View { ShareLink(item: clip.text) { Label(Strings.History.share, line: .share) } }
 
     private var delete: some View { DeleteButton(title: Strings.Clipboard.delete) { withAnimation { copies.delete(clip) } } }
 

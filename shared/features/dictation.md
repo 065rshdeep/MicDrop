@@ -89,6 +89,17 @@ is the language that is spoken. Otherwise what is said in any language is writte
 - Text that was typed by hand stays in its language when the star rewrites it, and Fix never translates.
 - When OpenAI can't be asked, the words go in as they were said, and a message says so. History keeps them below what was written.
 
+## Names spelled right
+
+The user's own [list of names](settings.md#names) goes to OpenAI with everything that is dictated, in every style and language.
+
+- The speech model gets it with the sound, so it listens for them. That also helps Raw, which nothing corrects afterwards.
+- The clean-up gets it too, also with a custom prompt, and so do Balanced and Polish in the row for what was said. What sounds like
+  one of them becomes that name. One that wasn't said is never added.
+- They are hints: a name can still come out wrong now and then.
+- When OpenAI refuses a request with names, the recording is sent once more without them.
+- What is typed by hand never goes with them, and Fix leaves names alone.
+
 ## Cancel
 
 ✕ stops at once, at any point. Nothing is typed, and nothing is kept in History.

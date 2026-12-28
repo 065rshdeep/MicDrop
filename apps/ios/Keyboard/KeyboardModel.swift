@@ -741,11 +741,11 @@ final class KeyboardModel {
     /// Without a key, the simulator gets made-up answers.
     private static var hasKey: Bool { true }
     private static var client: OpenAIClient { TryOut.isOn ? TryOut.client : OpenAIClient(secrets: KeychainStore.shared()) }
-    private static var liveLine: any LiveLine { TryOut.isOn ? TryOut.Line() : OpenAILiveLine(secrets: KeychainStore.shared()) }
+    private static func liveLine(names: [String]) -> any LiveLine { TryOut.isOn ? TryOut.Line() : OpenAILiveLine(secrets: KeychainStore.shared(), names: names) }
     #else
     private static var hasKey: Bool { (try? KeychainStore.shared().read()) != nil }
     private static var client: OpenAIClient { OpenAIClient(secrets: KeychainStore.shared()) }
-    private static var liveLine: any LiveLine { OpenAILiveLine(secrets: KeychainStore.shared()) }
+    private static func liveLine(names: [String]) -> any LiveLine { OpenAILiveLine(secrets: KeychainStore.shared(), names: names) }
     #endif
 
     /// Disables the mic with a message when something needed for dictation is missing.
@@ -894,8 +894,9 @@ final class KeyboardModel {
 
     /// For Raw, when it is typed while it is said. Nil when only the recording is sent, at the end.
     func newLive(raw: Bool, in startSession: Int) -> LiveTyping? {
-        guard AppSettings.load(from: UserDefaults.appGroup ?? .standard).typesLive(raw: raw) else { return nil }
-        return LiveTyping(line: Self.liveLine, field: dictationDocument,
+        let settings = AppSettings.load(from: UserDefaults.appGroup ?? .standard)
+        guard settings.typesLive(raw: raw) else { return nil }
+        return LiveTyping(line: Self.liveLine(names: settings.names), field: dictationDocument,
                           box: { [weak self] in self?.liveBox(startSession) },
                           onTyped: { [weak self] in self?.typedLive($0, of: $1) })
     }
@@ -1332,8 +1333,10 @@ final class KeyboardModel {
             let isSpoken = way == .raw || state.versions[way] == nil && (state.first == .raw || state.first == .polish && way == .balanced)
             guard MessageToFix.isWorthFixing(last) else { return pauseRestyle(Strings.Message.nothingToPolish, way: state.way) }
             do throws(DictationError) {
-                let answer = way == .raw ? try await Self.client.cleanup(transcript: original.core, systemPrompt: CleanupPrompt.raw(script: state.script ?? .romanized))
-                    : try await Self.client.rewrite(original.core, as: rewrite, isSpoken: isSpoken, script: state.script)
+                let names = AppSettings.load(from: UserDefaults.appGroup ?? .standard).names
+                let answer = way == .raw
+                    ? try await Self.client.cleanup(transcript: original.core, systemPrompt: SpokenNames.told(CleanupPrompt.raw(script: state.script ?? .romanized), names))
+                    : try await Self.client.rewrite(original.core, as: rewrite, isSpoken: isSpoken, script: state.script, names: names)
                 guard token == restyleToken, isActive(startSession) else { return }
                 var end: String?
                 switch rewrite.verdict(original: original.core, answer: answer, isSpoken: isSpoken, script: state.script) {
