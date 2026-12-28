@@ -80,6 +80,7 @@ enum TryOut {
     static let translated = [
         "ENGLISH": "And tell me which place you like, and I'll book it.", "HINGLISH": "Aur batana kaunsi jagah pasand hai, phir book karte hain.",
         "HINDI": "और बताना कौन सी जगह पसंद है, फिर book करते हैं।", "NEPALI": "अनि कुन ठाउँ मन पर्छ भन है, म book गर्छु।",
+        "ROMANIZED NEPALI": "Ani kun thau man parcha bhana hai, ma book garchu.",
         "PUNJABI": "ਤੇ ਦੱਸੀਂ ਕਿਹੜੀ ਜਗ੍ਹਾ ਪਸੰਦ ਹੈ, ਫਿਰ book ਕਰਦੇ ਹਾਂ।", "KANNADA": "ಯಾವ ಜಾಗ ಇಷ್ಟ ಅಂತ ಹೇಳು, ನಾನು book ಮಾಡ್ತೀನಿ.",
         "JAPANESE": "どこがいいか教えて。予約しておくね。",
     ]

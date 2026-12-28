@@ -80,7 +80,7 @@ struct CleanupLevelTests {
     // MARK: - Always in one language
 
     @Test func theseCanBeChosen() {
-        #expect(WritingLanguage.allCases.map(\.title) == ["English", "Hinglish", "Hindi", "Nepali", "Punjabi", "Kannada", "Japanese"])
+        #expect(WritingLanguage.allCases.map(\.title) == ["English", "Hinglish", "Hindi", "Nepali", "Romanized Nepali", "Punjabi", "Kannada", "Japanese"])
     }
 
     /// Not both: "never translate" beside "translate" would leave it to chance.
@@ -116,7 +116,7 @@ struct CleanupLevelTests {
     }
 
     private static let letters: [(WritingLanguage, ClosedRange<UInt32>)] = [
-        (.english, 0x20...0x7E), (.hinglish, 0x20...0x7E), (.hindi, 0x0900...0x097F), (.nepali, 0x0900...0x097F),
+        (.english, 0x20...0x7E), (.hinglish, 0x20...0x7E), (.hindi, 0x0900...0x097F), (.nepali, 0x0900...0x097F), (.romanizedNepali, 0x20...0x7E),
         (.punjabi, 0x0A00...0x0A7F), (.kannada, 0x0C80...0x0CFF), (.japanese, 0x3000...0x9FFF),
     ]
 
@@ -130,6 +130,14 @@ struct CleanupLevelTests {
             #expect(letters.allSatisfy { own.contains($0.value) }, "\(text)")
             #expect(letters.isEmpty == (own.lowerBound == 0x20), "\(text)")
         }
+    }
+
+    /// As people in Nepal text it. Hindi is close, and the model knows more of it.
+    @Test func romanizedNepaliIsNepaliAsPeopleTextIt() {
+        let rules = CleanupPrompt.scriptRules(.always(.romanizedNepali))
+        #expect(rules.contains("never in Devanagari") && rules.contains("Nepali, not Hindi") && rules.contains("ta, timi, tapai"))
+        #expect(rules.contains("\"cha\"") && rules.components(separatedBy: "chha").count == 2, "Only to say that it is wrong")
+        #expect(AppSettings(writesIn: .nepali).effectivePrompt != AppSettings(writesIn: .romanizedNepali).effectivePrompt)
     }
 
     /// "… in Nepali" is for this one dictation. "… in English" is English when another language is always written, and

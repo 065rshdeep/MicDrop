@@ -20,6 +20,7 @@ public object Strings {
         public const val hinglish: String = "Hinglish"
         public const val hindi: String = "Hindi"
         public const val nepali: String = "Nepali"
+        public const val romanizedNepali: String = "Romanized Nepali"
         public const val punjabi: String = "Punjabi"
         public const val kannada: String = "Kannada"
         public const val japanese: String = "Japanese"

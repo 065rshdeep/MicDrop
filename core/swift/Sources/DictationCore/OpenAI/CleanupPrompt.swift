@@ -19,6 +19,7 @@ public enum CleanupPrompt {
         case .hinglish: Prompts.alwaysHinglish
         case .hindi: Prompts.alwaysHindi
         case .nepali: Prompts.alwaysNepali
+        case .romanizedNepali: Prompts.alwaysRomanizedNepali
         case .punjabi: Prompts.alwaysPunjabi
         case .kannada: Prompts.alwaysKannada
         case .japanese: Prompts.alwaysJapanese

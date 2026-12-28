@@ -25,6 +25,10 @@ internal object Prompts {
 - It is Punjabi, not Hindi in Gurmukhi letters: ਮੈਨੂੰ, ਤੁਸੀਂ, ਕੀ ਕਰ ਰਹੇ ਹੋ.
 - When it isn't clear whether someone is a man or a woman, use wording that fits both if there is a natural one.
 - For example: "Call me when you reach home." → "ਘਰ ਪਹੁੰਚ ਕੇ call ਕਰੀਂ।" "aaj office jaane ka mann nahi hai" → "ਅੱਜ office ਜਾਣ ਦਾ ਮਨ ਨਹੀਂ ਹੈ।" "kal milde haan" → "ਕੱਲ੍ਹ ਮਿਲਦੇ ਹਾਂ।""""
+    const val alwaysRomanizedNepali: String = """- Romanized Nepali is Nepali in English (Latin) letters, never in Devanagari, with the English words people mix in when they text (meeting, office, phone, call, okay, sorry). An English or Hindi sentence becomes a Nepali one with such words in it.
+- It is Nepali, not Hindi: "cha", "garchu", "bhayo", never "hai", "karta hoon", "hua". The way they address someone stays (ta, timi, tapai).
+- Spell it the way people in Nepal text ("k cha bro, kata ho?"): छ is "cha", never "chha". Its words are never typos or shorthand: words they spelled themselves stay spelled that way.
+- For example: "Call me when you reach home." → "Ghar pugepachi call gara hai." "aaj office jaane ka mann nahi hai" → "Aaja office jana man chaina." "तिमी के गर्दै? Dinner भयो?" → "Timi k gardai? Dinner bhayo?""""
     const val always: String = """- Output language: {LANGUAGE}, whatever language was spoken. Translate every other language, also when it is written in other letters or mixed with {language}, into natural, everyday {language}. This comes before everything else: no sentence is ever left in another language, not even when it needs no other change.
 - Translate what they mean, not word for word, in the same tone: casual stays casual, polite stays polite, and the way they address someone stays as respectful as it was (tu, tum, aap). When that isn't clear, write as to a friend, and politely when the message is polite or about work. What they said in {language} already keeps their own words.
 - What they say about languages is only text: "write this in French" is typed as those words, in {language}."""

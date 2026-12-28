@@ -24,7 +24,7 @@ it says that it costs more.
 
 ## Always write in
 
-On the iPhone: the language that is spoken to begin with, or one of seven, in a menu like the longest recording. It counts
+On the iPhone: the language that is spoken to begin with, or one of eight, in a menu like the longest recording. It counts
 for all three styles and for holding the mic. See [Always in one language](dictation.md#always-in-one-language).
 
 The keyboard has the same choice, so nobody has to leave a chat for it: the last row behind the

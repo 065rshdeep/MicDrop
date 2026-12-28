@@ -56,11 +56,11 @@ final class LanguageMenuTests: XCTestCase {
         XCTAssertLessThan(place.maxY, KeyboardTheme.totalHeight, "iOS cuts off what is outside the keyboard")
         XCTAssertFalse(LanguageButton().isAccessibilityElement, "VoiceOver would find a button without a name")
 
-        model.write(in: .hinglish)
+        model.write(in: .romanizedNepali)
         try await Task.sleep(for: .seconds(0.4))
         model.openMenu()
         try await Task.sleep(for: .seconds(0.8))
-        XCTAssertEqual(Self.button(Strings.Settings.writesIn, in: window)?.accessibilityValue, Strings.Language.hinglish)
+        XCTAssertEqual(Self.button(Strings.Settings.writesIn, in: window)?.accessibilityValue, Strings.Language.romanizedNepali)
     }
 
     /// It is iOS's own: what is in it, and what is ticked.

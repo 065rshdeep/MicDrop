@@ -197,6 +197,7 @@
           "CleanupLevelTests: itTakesThePlaceOfTheSpeakersOwnLanguage",
           "CleanupLevelTests: rawIsInItToo",
           "CleanupLevelTests: theExamplesAreInItsOwnLetters",
+          "CleanupLevelTests: romanizedNepaliIsNepaliAsPeopleTextIt",
           "CleanupLevelTests: whatWasAskedForComesBeforeTheChoice",
           "RewriteTests: aTranslationIsTaken",
           "StyleRowTests: testAlwaysInOneLanguageTheOthersAreInItToo",
