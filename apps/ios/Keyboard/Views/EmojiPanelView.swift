@@ -83,7 +83,7 @@ final class EmojiPanelView: UIView {
 
         if model.offersSearch {
             addButton("magnifyingglass", label: Strings.Emoji.search) { $0.searchEmoji() }
-            if model.hasClipboard { addButton("clipboard", label: Strings.Clipboard.title) { $0.openClipboard() } }
+            if model.hasClipboard { addButton("square.on.square", label: Strings.Clipboard.title) { $0.openClipboard() } }
         }
 
         for (i, section) in sections.enumerated() {

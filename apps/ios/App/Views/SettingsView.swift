@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One page. Everything is changed right where it is.
 struct SettingsView: View {
-    private enum Kept: String, CaseIterable, Identifiable { case history, clipboard, words; var id: Self { self } }
+    private enum Kept: String, CaseIterable, Identifiable { case history, words; var id: Self { self } }
 
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
@@ -23,39 +23,26 @@ struct SettingsView: View {
             List {
                 Section { key } footer: { keyHint }
                 Section {
+                    Picker(Strings.Settings.writesIn, selection: $settings.writesIn) {
+                        Text(Strings.Settings.spokenLanguage).tag(WritingLanguage?.none)
+                        Divider()
+                        ForEach(WritingLanguage.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+                    }
+                    .tint(.secondary)
+                    Toggle(Strings.Settings.liveRawSwitch, isOn: $settings.typesRawLive).disabled(settings.writesIn != nil)
                     Picker(Strings.Settings.longest, selection: $settings.maxRecordingSeconds) {
                         ForEach(Self.lengths, id: \.self) { Text(Self.name(of: $0)).tag($0) }
                     }
                     .tint(.secondary)
+                    ownWords
                 } footer: {
-                    Text(Strings.Settings.rawHint)
+                    Text(Strings.Settings.speakingHint)
                 }
                 Section {
-                    Toggle(Strings.Settings.liveRawSwitch, isOn: $settings.typesRawLive).tint(.green) // not in shared/design: as iOS shows it
+                    Toggle(Strings.Settings.swipeSwitch, isOn: $settings.swipeTyping)
+                    Toggle(Strings.History.keep, isOn: $settings.keepsHistory)
                 } footer: {
-                    Text(Strings.Settings.liveRawHint)
-                }
-                Section {
-                    Toggle(Strings.Settings.swipeSwitch, isOn: $settings.swipeTyping).tint(.green) // not in shared/design: as iOS shows it
-                } footer: {
-                    Text(Strings.Settings.swipeHint)
-                }
-                Section {
-                    Toggle(Strings.History.keep, isOn: $settings.keepsHistory).tint(.green) // not in shared/design: as iOS shows it
-                } footer: {
-                    Text(Strings.Settings.historyHint)
-                }
-                Section {
-                    Toggle(Strings.Settings.clipboardSwitch, isOn: $settings.keepsClipboard).tint(.green) // not in shared/design: as iOS shows it
-                } footer: {
-                    Text(Strings.Settings.clipboardHint(count: ClipList.maxRecent))
-                }
-                Section {
-                    TextField(Strings.Settings.ownWords, text: $settings.customCleanupPrompt, axis: .vertical)
-                        .lineLimit(1...10)
-                        .focused($isWriting)
-                } footer: {
-                    Text(Strings.Settings.ownWordsHint)
+                    Text(Strings.Settings.keepingHint)
                 }
                 Section {
                     ForEach(Kept.allCases) { what in
@@ -69,6 +56,7 @@ struct SettingsView: View {
                     Text(Strings.Settings.bottom(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
                 }
             }
+            .toggleStyle(SwitchToggleStyle(tint: .green)) // not in shared/design: as iOS shows it
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Strings.Settings.title)
             .toolbar {
@@ -117,12 +105,27 @@ struct SettingsView: View {
             .foregroundStyle(model.keyIsWrong && !model.isCheckingKey ? AnyShapeStyle(.red) : AnyShapeStyle(.foreground)) // not in shared/design: as iOS shows it
     }
 
+    // MARK: - How it is written
+
+    /// The user's own words, below what they are for: that stays clear once something is written.
+    private var ownWords: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Strings.Settings.ownWords)
+            TextField(Strings.Settings.ownWordsHint, text: $settings.customCleanupPrompt, axis: .vertical)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1...10)
+                .focused($isWriting)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { isWriting = true }
+    }
+
     // MARK: - What is kept
 
     private func title(_ what: Kept) -> String {
         switch what {
         case .history: Strings.Settings.clearHistory
-        case .clipboard: Strings.Settings.clearClipboard
         case .words: Strings.Settings.clearLearned
         }
     }
@@ -130,7 +133,6 @@ struct SettingsView: View {
     private func question(_ what: Kept) -> String {
         switch what {
         case .history: Strings.History.clearQuestion
-        case .clipboard: Strings.Clipboard.clearQuestion
         case .words: Strings.Settings.clearLearnedQuestion
         }
     }
@@ -138,7 +140,6 @@ struct SettingsView: View {
     private func clear(_ what: Kept) {
         switch what {
         case .history: model.clearHistory()
-        case .clipboard: try? ClipboardStore.shared()?.clear()
         case .words: try? LearnedWordsStore.shared()?.clear()
         }
     }

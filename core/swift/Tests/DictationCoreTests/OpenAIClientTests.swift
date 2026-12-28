@@ -121,7 +121,7 @@ extension StubbedNetwork {
         _ = try await client().proofread(String(repeating: "abcd ", count: 500))
         let req = try #require(StubURLProtocol.requests.first)
         let json = try #require(try JSONSerialization.jsonObject(with: req.body) as? [String: Any])
-        #expect(json["max_completion_tokens"] as? Int == 2500)
+        #expect(json["max_completion_tokens"] as? Int == 5000)
         #expect(req.request.timeoutInterval == 18)
     }
 

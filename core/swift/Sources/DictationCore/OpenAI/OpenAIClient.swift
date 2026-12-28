@@ -91,14 +91,15 @@ public struct OpenAIClient: Sendable {
                        length: text.count, timeout: timeout)
     }
 
-    /// `length`: characters in the message itself. The reply is about as long, so its limit and the wait grow with it.
+    /// `length`: characters in the message itself. The reply is about as long, so its limit and the wait grow with it. The limit
+    /// is twice that: a letter of Punjabi or Kannada can take more than one token, and a translation can be longer.
     private func chat(system: String, user: String, length: Int,
                       timeout: TimeInterval?) async throws(DictationError) -> String {
         var request = try makeRequest(path: "chat/completions", method: "POST",
                                       timeout: timeout ?? Self.chatTimeout(length: length))
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: Data
-        do { body = try Self.chatBody(model: cleanupModel, system: system, user: user, length: length) }
+        do { body = try Self.chatBody(model: cleanupModel, system: system, user: user, length: 2 * length) }
         catch { throw .network(error.localizedDescription) }
         guard let reply = Self.reply(in: try await send(request, body: body)) else { throw .emptyResponse }
         return reply

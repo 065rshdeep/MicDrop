@@ -23,11 +23,15 @@ struct MicDropApp: App {
     }
 }
 
-/// Three flat pages in the system's own tab bar. Nothing on them opens another page.
+/// Four flat pages in the system's own tab bar. Nothing on them opens another page.
 struct RootView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         TabView {
             Tab(Strings.Home.title, systemImage: "house.fill") { HomeView() }
+            Tab(Strings.Clipboard.title, systemImage: "square.on.square.fill") { ClipboardView() }
+                .badge(model.copies.isAsked ? Text(verbatim: "!") : nil)
             Tab(Strings.History.title, systemImage: "clock.fill") { HistoryView() }
             Tab(Strings.Settings.title, systemImage: "gearshape.fill") { SettingsView() }
         }
@@ -57,10 +61,11 @@ final class AppModel {
     /// Asks OpenAI whether the saved key works.
     @ObservationIgnored private let tryKey: @MainActor () async throws(DictationError) -> Void
 
-    init(defaults: UserDefaults = .standard,
+    init(copies: Copies = Copies(), defaults: UserDefaults = .standard,
          tryKey: @escaping @MainActor () async throws(DictationError) -> Void = { () async throws(DictationError) in
              try await OpenAIClient(secrets: KeychainStore.shared()).validateKey()
          }) {
+        self.copies = copies
         self.defaults = defaults
         self.tryKey = tryKey
         guard let refusal = defaults.string(forKey: Self.refusalKey).flatMap({ Self.refusals[$0] }) else { return }
@@ -77,6 +82,7 @@ final class AppModel {
     var historyRevision = 0
     /// Newest first.
     private(set) var records: [DictationRecord] = []
+    let copies: Copies
     private var recovering = false
     /// Record ids currently being processed (recovery or manual Retry); each id runs at most once at a time.
     private(set) var inFlight: Set<UUID> = []
@@ -113,6 +119,7 @@ final class AppModel {
     func didBecomeActive() {
         refresh()
         reloadHistory()
+        copies.becameActive()
         writeStatus()
         recoverHistory()
         Task { await checkAgain() }

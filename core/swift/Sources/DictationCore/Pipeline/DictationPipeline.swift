@@ -29,7 +29,7 @@ public struct DictationPipeline: Sendable {
               let leased = try? history.lease(id, until: Date().addingTimeInterval(lease), now: Date())
         else { return .nothing }
         var record = leased
-        let storedRaw = record.status == .rawOnly && !record.rawMode ? record.raw.flatMap { $0.isEmpty ? nil : $0 } : nil
+        let storedRaw = record.status == .rawOnly ? record.raw.flatMap { $0.isEmpty ? nil : $0 } : nil
 
         record.status = .pending
         record.lastError = nil
@@ -64,7 +64,7 @@ public struct DictationPipeline: Sendable {
         // "… in Nepali" at the end picks the script; the command itself is never typed.
         let command = LanguageCommand.parse(raw)
 
-        if record.rawMode {
+        if record.rawMode, settings.script(asked: command.script)?.isAlways != true {
             record.cleaned = command.asSaid
             record.status = .done
             record.processingUntil = nil
@@ -81,7 +81,7 @@ public struct DictationPipeline: Sendable {
         let cleanupError: DictationError
         do throws(DictationError) {
             let cleaned = try await client.cleanup(transcript: command.text,
-                                                   systemPrompt: settings.effectivePrompt(script: command.script))
+                                                   systemPrompt: settings.effectivePrompt(script: command.script, isRaw: record.rawMode))
             if !cleaned.isEmpty {
                 record.cleaned = cleaned
                 record.status = .done

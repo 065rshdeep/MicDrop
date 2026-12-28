@@ -20,7 +20,7 @@ struct BarMenu: View {
         /// Its place, from the top.
         var id: Int { kind.rawValue }
         static let all = [Option(kind: .fix, title: Strings.Strip.fix, icon: "text.badge.checkmark"),
-                          Option(kind: .clipboard, title: Strings.Clipboard.title, icon: "clipboard", dot: 0),
+                          Option(kind: .clipboard, title: Strings.Clipboard.title, icon: "square.on.square", dot: 0),
                           Option(kind: .undo, title: Strings.Strip.undo, icon: "arrow.uturn.backward", dot: 1, turn: -28),
                           Option(kind: .redo, title: Strings.Strip.redo, icon: "arrow.uturn.forward", dot: 2, turn: 28)]
     }

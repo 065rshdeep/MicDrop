@@ -13,6 +13,8 @@ Speak, and a clean message appears in the box you were typing in.
   one that doesn't answer is replaced, and the dictation starts a moment later. Without any microphone, it says so.
 - While listening, the wave follows the voice. It shows how far a voice stands out from the room, so a soft one moves it as well
   as a loud one.
+- On the iPhone, iOS can pause what measures the voice, or leave it running while it hears nothing at all. It goes on, or a new
+  one takes its place after a second, so the wave comes back. The recording isn't touched by that.
 - A double tap on the mic doesn't finish: a tap less than `doubleTapMic` after the one that started it is ignored. A
   held one counts from when the finger came down.
 - The keys work meanwhile. Emoji search and the clipboard wait until it is done. A delete key that is still held when the message
@@ -43,8 +45,8 @@ recording is sent at the end, as for the other styles, and the words go in as th
 - Hindi and Nepali go in in English letters, a word at a time. Which of the two it is can become clear later: the end puts the
   first words right.
 - What comes back at the end is what counts, also where it differs from the words that came before it. It takes their place.
-- It is recorded as always. When the line breaks, the recording is used and takes the place of what was typed. When something
-  else was typed meanwhile, the text is left alone and the whole dictation is in History.
+- It is recorded as always. When the line breaks, or iOS paused the sound for a moment, the recording is used and takes the place
+  of what was typed. When something else was typed meanwhile, the text is left alone and the whole dictation is in History.
 - ✕ takes back what was typed.
 
 ## Levels
@@ -67,6 +69,25 @@ asks for something else.
 "in Nepali" or "in Hindi" at the very end asks for that script, and is not typed. Otherwise both stay in English letters.
 Raw does this by rules, the same everywhere, and Balanced and Polish in the row afterwards keep to the script as well.
 Nothing is translated unless only English was spoken. The exact rules are in `shared/examples/language.json`.
+
+## Always in one language
+
+A [choice in Settings](settings.md#always-write-in): English, Hinglish, Hindi, Nepali, Punjabi, Kannada or Japanese. To begin with it
+is the language that is spoken. Otherwise what is said in any language is written in the chosen one. On the Mac it is a switch, for English.
+
+- It translates what is meant, in the same tone. Hinglish is Hindi in English letters. Hindi and Nepali are in Devanagari, Punjabi in
+  Gurmukhi, and Kannada and Japanese in their own letters.
+- In English no word of the other language is left, except names and words that English has no word for (chai, puja). In Hindi, Nepali,
+  Punjabi and Kannada, the English words people use when they text (meeting, call) stay as they are, in English letters. The rules are in
+  `shared/data/prompts/always.txt`, and those of each language in `always-….txt` beside it.
+- On the iPhone it is for everything that is dictated: Raw, Balanced and Polish, also in the row afterwards, and holding the mic. It
+  comes before a custom prompt. Raw is then every word, only in the other language, so it asks OpenAI too. On the Mac holding the key
+  still translates nothing.
+- Raw isn't typed while it is said then: a sentence can be translated only once it is there.
+- "in Nepali" or "in Hindi" at the very end still asks for that, for this one dictation, and "in English" for English.
+- No space goes before or after Japanese and Chinese letters.
+- Text that was typed by hand stays in its language when the star rewrites it, and Fix never translates.
+- When OpenAI can't be asked, the words go in as they were said, and a message says so. History keeps them below what was written.
 
 ## Cancel
 

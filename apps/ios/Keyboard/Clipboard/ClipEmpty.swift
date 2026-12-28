@@ -9,7 +9,7 @@ struct ClipEmpty: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(title, systemImage: clips.notice == nil ? "document.on.clipboard" : "clipboard")
+            Label(title, systemImage: clips.notice == .notAllowed ? "hand.raised" : "square.on.square")
                 .font(.system(size: Design.Size.clipEditorText, weight: .semibold))
                 .foregroundStyle(Color.keyboardText)
                 .contentTransition(.symbolEffect(.replace))
