@@ -159,12 +159,11 @@ struct SettingsView: View {
         DeleteButton(title: Strings.Settings.deleteName) { withAnimation(.app) { settings.names.removeAll { $0 == name } } }
     }
 
-    /// False when the list is full.
-    private func add(_ typed: String) -> Bool {
+    /// Answers with those that there is no room for.
+    private func add(_ typed: String) -> String {
         let all = SpokenNames.adding(typed, to: settings.names)
-        guard all != settings.names || SpokenNames.clean([typed]).isEmpty || all.count < SpokenNames.most else { return false }
-        withAnimation(.app) { settings.names = all }
-        return true
+        if all != settings.names { withAnimation(.app) { settings.names = all } }
+        return SpokenNames.left(of: typed, in: all)
     }
 
     // MARK: - What is kept
@@ -214,8 +213,8 @@ struct SettingsView: View {
 /// that are lost.
 private struct NameField: UIViewRepresentable {
     @Binding var isWriting: Bool
-    /// False when there is no room: then what was typed stays in the field.
-    let add: (String) -> Bool
+    /// Answers with what there is no room for: that stays in the field.
+    let add: (String) -> String
 
     func makeUIView(context: Context) -> UITextField {
         let field = Field()
@@ -258,6 +257,6 @@ private struct NameField: UIViewRepresentable {
             take(from: field)
         }
 
-        private func take(from field: UITextField) { if view.add(field.text ?? "") { field.text = "" } }
+        private func take(from field: UITextField) { field.text = view.add(field.text ?? "") }
     }
 }

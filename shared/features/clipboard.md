@@ -26,10 +26,14 @@ Text that was copied, to use again. Off until it is turned on.
 
 - iPhone asks before an app reads the clipboard, once for each copy, also for one made on the user's Mac. "Paste from Other Apps" set
   to Allow in Settings > Apps > MicDrop stops that for good. No app can set it, or see what it is set to.
-- So MicDrop notices the question: iOS makes the app inactive for it while the copy is being read. From then on nothing else is read, so
-  one question is all there is, whatever the answer was. The panel says why nothing is kept, and the tab in the app how to change it.
+- So MicDrop notices the question: iOS makes the app inactive for it while the copy is being read. From then on nothing else is read by
+  itself, so one question is all there is, whatever the answer was. The panel says why nothing is kept, and the tab in the app how to change it.
 - The button in the tab opens MicDrop's page in the iPhone's settings. Back from there, the app or the keyboard, whichever is first,
   reads the last copy to see whether iOS still asks. If not, everything copied is kept again, that copy as well.
+- It can be allowed without that button too, and iOS tells nobody. So opening Clipboard, the panel or the tab, reads what was copied
+  since, once for each copy. If iOS doesn't ask any more, everything is kept again.
+- Going to another app while a copy is read isn't a question. A read that fails without one stops nothing: the next copy is tried
+  again, and only two in a row count as a question. Until one can be read, the panel and the tab say why nothing is kept.
 - Turning the switch on is asking for it, so then iOS may ask once more.
 - A copy from the user's Mac takes a while, and can fail to arrive. That isn't taken for a question.
 
@@ -56,7 +60,8 @@ Text that was copied, to use again. Off until it is turned on.
 - A tap copies one, and says so in its row. A swipe to the left has Favourite, Share and Delete, and holding one has these and Copy.
 - While iOS asks about every copy, a group above them says how to stop it, with the button that opens the iPhone's settings, and the
   tab has a badge. While nothing is there, all of the page says it.
-- The menu has the switch and "Clear Clipboard", which asks first and leaves the favourites. While it is off and texts are there, the
+- The menu has the switch and "Clear Clipboard", which asks first and leaves the favourites. A damaged file that was set aside goes too,
+  also when nothing else is there. While it is off and texts are there, the
   switch is above them, too.
 - Opening the page keeps what was copied last, as opening the keyboard does.
 

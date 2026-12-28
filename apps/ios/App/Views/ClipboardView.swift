@@ -8,6 +8,8 @@ struct ClipboardView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var asksToClear = false
+    /// The tab bar keeps the page while another one is shown.
+    @State private var isShown = false
 
     private var copies: Copies { model.copies }
 
@@ -33,8 +35,10 @@ struct ClipboardView: View {
         }
         .animation(.app, value: copies.isOn)
         .animation(.app, value: copies.isAsked)
-        .task { await copies.look() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await copies.look() } } }
+        .onAppear { isShown = true }
+        .onDisappear { isShown = false }
+        .task { await copies.look(isOpening: true) }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await copies.look(isOpening: isShown) } } }
     }
 
     @ViewBuilder private func rows(_ clips: [Clip]) -> some View {
@@ -100,7 +104,7 @@ struct ClipboardView: View {
         Menu {
             Section(Strings.Clipboard.keepingHint) { keep }
             DeleteButton(title: Strings.Settings.clearClipboard) { asksToClear = true }
-                .disabled(copies.recent.isEmpty)
+                .disabled(!copies.canClear)
         } label: {
             Label(Strings.History.more, line: .ellipsis)
         }

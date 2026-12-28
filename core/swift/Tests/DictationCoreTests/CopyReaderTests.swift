@@ -11,6 +11,8 @@ final class PretendClipboard: PhoneClipboard, @unchecked Sendable {
     var setting = Setting.allow
     /// What the user presses when iOS asks.
     var saysYes = true
+    /// So many reads bring nothing, for no reason that iOS tells.
+    var failures = 0
     private(set) var reads = 0
     private var copied: String?
 
@@ -22,7 +24,11 @@ final class PretendClipboard: PhoneClipboard, @unchecked Sendable {
 
     func text() -> CopyRead {
         reads += 1
-        return CopyRead(text: setting == .allow || setting == .ask && saysYes ? copied : nil, wasAsked: setting != .allow)
+        if failures > 0 {
+            failures -= 1
+            return CopyRead(text: nil, wasAsked: false, isRefused: true)
+        }
+        return CopyRead(text: setting == .allow || setting == .ask && saysYes ? copied : nil, wasAsked: setting == .ask, isRefused: setting == .deny)
     }
 }
 
@@ -115,6 +121,78 @@ final class CopyReaderTests {
         clipboard.copy("two")
         #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .nothingNew)
         #expect(clipboard.reads == 2)
+    }
+
+    /// Allowed in the iPhone's settings without MicDrop's button: whoever opens Clipboard to see why nothing is kept finds it kept again.
+    @Test func openingClipboardAfterAnotherCopyLooksAgain() {
+        (clipboard.setting, clipboard.saysYes) = (.ask, false)
+        clipboard.copy("one")
+        _ = reader.look(at: clipboard, keepingIn: store, access: access)
+        clipboard.setting = .allow
+        clipboard.copy("two")
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .nothingNew) // only the keyboard was opened
+        #expect(CopyReader(boot: "today").look(at: clipboard, keepingIn: store, access: access, isOpening: true) == .looked)
+        #expect(!access.isAsked && !access.keepsNothing && kept == ["two"])
+        clipboard.copy("three")
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .looked)
+        #expect(kept == ["three", "two"])
+    }
+
+    /// While iOS still asks, that is one question for each copy at most, however often Clipboard is opened.
+    @Test func openingClipboardAsksOnceForACopy() {
+        (clipboard.setting, clipboard.saysYes) = (.ask, false)
+        clipboard.copy("one")
+        for _ in 1...3 { _ = reader.look(at: clipboard, keepingIn: store, access: access, isOpening: true) }
+        #expect(clipboard.reads == 1)
+        clipboard.copy("two")
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access, isOpening: true) == .asked)
+        for _ in 1...3 { _ = CopyReader(boot: "today").look(at: clipboard, keepingIn: store, access: access, isOpening: true) }
+        #expect(clipboard.reads == 2 && access.isAsked)
+        clipboard.copy(nil) // a picture says nothing about texts
+        _ = reader.look(at: clipboard, keepingIn: store, access: access, isOpening: true)
+        #expect(clipboard.reads == 2 && access.isAsked)
+    }
+
+    /// The app it came from is gone, or the keyboard was closing.
+    @Test func aReadThatFailsOnceStopsNothing() {
+        clipboard.failures = 1
+        clipboard.copy("one")
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .looked)
+        #expect(!access.isAsked && access.keepsNothing)
+        for look in [reader, CopyReader(boot: "today")] { #expect(look.look(at: clipboard, keepingIn: store, access: access) == .nothingNew) }
+        #expect(clipboard.reads == 1)
+        clipboard.copy("two")
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .looked)
+        #expect(!access.keepsNothing && kept == ["two"])
+        clipboard.failures = 1 // much later
+        clipboard.copy("three")
+        _ = reader.look(at: clipboard, keepingIn: store, access: access)
+        clipboard.copy("four")
+        _ = reader.look(at: clipboard, keepingIn: store, access: access)
+        #expect(!access.isAsked && kept == ["four", "two"])
+    }
+
+    /// Two copies in a row: iOS never allows it, or its question wasn't noticed.
+    @Test func twoThatFailCountAsAQuestion() {
+        clipboard.setting = .deny
+        clipboard.copy("one")
+        _ = reader.look(at: clipboard, keepingIn: store, access: access)
+        clipboard.copy("two")
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .asked)
+        #expect(access.isAsked)
+        clipboard.copy("three")
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .nothingNew)
+        #expect(clipboard.reads == 2)
+    }
+
+    /// Turned on again, the copy that is there counts as a new one.
+    @Test func startingOverForgetsWhatWasRefused() {
+        clipboard.failures = 1
+        clipboard.copy("one")
+        _ = reader.look(at: clipboard, keepingIn: store, access: access)
+        access.startOver()
+        #expect(reader.look(at: clipboard, keepingIn: store, access: access) == .looked)
+        #expect(!access.keepsNothing && kept == ["one"])
     }
 
     /// The copy was kept when iOS asked. The look after the settings is only to see whether it still does.

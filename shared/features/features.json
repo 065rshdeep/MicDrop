@@ -201,6 +201,7 @@
           "StyleRowTests: testAlwaysInOneLanguageTheOthersAreInItToo",
           "StyleRowTests: testEveryLanguageCanBeExchangedInTheBox",
           "StyleRowTests: testRawIsInTheLanguageToo",
+          "StyleRowTests: testRawChangesOnlyTheDictation",
           "StyleRowTests: testTypedTextIsNotTranslated",
           "RecorderTests: testWhatIsSaidIsTypedInTheChosenLanguage",
           "LanguageMenuTests: testItIsTheLastRowAndSaysWhatIsChosen",
@@ -1067,6 +1068,10 @@
           "CopyReaderTests: afterOneQuestionNothingElseIsRead",
           "CopyReaderTests: onceItIsAllowedEveryCopyIsKeptAgain",
           "CopyReaderTests: whoChangedNothingInTheSettingsIsAskedOnce",
+          "CopyReaderTests: openingClipboardAfterAnotherCopyLooksAgain",
+          "CopyReaderTests: openingClipboardAsksOnceForACopy",
+          "CopyReaderTests: aReadThatFailsOnceStopsNothing",
+          "PasteQuestionTests: leavingTheAppIsNoQuestion",
           "CopyReaderTests: lookingAgainBringsNothingBackThatWasDeleted",
           "ClipboardTests: testAfterOneQuestionNothingIsReadUntilTheUserWasInTheSettings",
           "ClipboardTests: testTheAppSeesWhetherItWasFixed"
@@ -1403,6 +1408,7 @@
       "ios": {
         "done": [
           "SpokenNamesTests: whatIsTypedBecomesNames",
+          "SpokenNamesTests: whatHasNoRoomIsLeft",
           "SpokenNamesTests: theyAreKept",
           "picture: settings-names"
         ]
@@ -1412,7 +1418,8 @@
       },
       "mac": {
         "done": [
-          "NamesTests: theListIsTheFile"
+          "NamesTests: theListIsTheFile",
+          "NamesTests: whatCouldNotBeAddedStaysInTheBox"
         ],
         "different": "On the card, in the place of the settings."
       }

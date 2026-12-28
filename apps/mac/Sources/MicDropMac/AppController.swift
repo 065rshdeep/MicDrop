@@ -204,7 +204,11 @@ final class AppController: NSObject, NSApplicationDelegate {
         model.favourClip = { [weak self] id, on in self?.change { $0.setFavourite(id, on, now: Date()) } }
         model.deleteClip = { [weak self] id in self?.change { $0.delete(id) } }
         model.clearClips = { [weak self] in try? self?.clips.clear(); self?.showClips() }
-        model.addNames = { [weak self] in try? self?.names.add($0); self?.showNames() }
+        model.addNames = { [weak self] typed in
+            guard let self else { return typed }
+            defer { showNames() }
+            return (try? names.add(typed)) ?? typed
+        }
         model.deleteName = { [weak self] in try? self?.names.delete($0); self?.showNames() }
         model.allowClips = { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Pasteboard")!) }
     }

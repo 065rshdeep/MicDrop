@@ -55,7 +55,15 @@ final class KeyboardModel {
 
     /// The whole message, as it is in the text field.
     struct RewrittenMessage: Equatable {
+        /// The message as it was read, and which of its words were dictated.
+        struct Said: Equatable {
+            let message: String, inserted: String, before: String, after: String
+            /// The message with other words for the dictation. As it was when it isn't clear where that is.
+            func written(as text: String) -> String { TypingRules.message(message, changing: inserted, to: text, before: before, after: after) }
+        }
+
         var text: String
+        let said: Said
         /// The same with the dictation as it was said.
         let raw: String
         /// The same as it was written first: where the others start.
@@ -1326,9 +1334,9 @@ final class KeyboardModel {
                 let text = await readMessage()
                 guard token == restyleToken, isActive(startSession) else { return }
                 if state.isTyped { restyle?.typedAt = fieldPlace } // the cursor is at the end now
+                let said = RewrittenMessage.Said(message: text, inserted: state.inserted, before: before, after: after)
                 message = RewrittenMessage(
-                    text: text, raw: TypingRules.message(text, changing: state.inserted, to: state.raw, before: before, after: after),
-                    start: TypingRules.message(text, changing: state.inserted, to: state.written, before: before, after: after),
+                    text: text, said: said, raw: said.written(as: state.raw), start: said.written(as: state.written),
                     isHandTyped: typedRun.text == text, place: fieldPlace)
                 // What the dictation was written as is the first version of that option
                 if let first = state.first, first != .raw { state.versions[first] = [message.start] }
@@ -1358,8 +1366,12 @@ final class KeyboardModel {
                 // Already as good as it gets: that is the first version
                 var new = end == nil ? original.replacement(fixed: answer) : last
                 if way == .raw, end == nil {
-                    guard let place = last.range(of: state.raw, options: .backwards) else { return pauseRestyle(Strings.Message.cannotRewrite, way: state.way) }
-                    new = last.replacingCharacters(in: place, with: new)
+                    let words = new
+                    new = message.said.written(as: words)
+                    // Nowhere, or in two places
+                    guard new != message.said.message || words == state.inserted.trimmingCharacters(in: .whitespaces) else {
+                        return pauseRestyle(Strings.Message.cannotRewrite, way: state.way)
+                    }
                 }
                 if new != message.text {
                     let step = UUID()

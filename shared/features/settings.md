@@ -38,7 +38,7 @@ Names and words that dictations get wrong, spelled as they should be written. Se
 - On the iPhone they are one row that says how many there are and opens where it is. Open, the field for a new one is on top,
   and the names are below it, the newest first. A comma or a new line starts another name, so a list can be pasted.
 - On the Mac they are a row on the [card](mac.md#card), and the list takes the place of the settings.
-- One that is there already takes the new spelling. Up to 100.
+- One that is there already takes the new spelling. Up to 100. What there is no room for stays in the field.
 
 ## Swipe typing switch
 
