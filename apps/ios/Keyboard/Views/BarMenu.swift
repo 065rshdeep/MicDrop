@@ -5,24 +5,25 @@ import SwiftUI
 /// Clipboard, Undo and Redo, with Fix above them. Undo and Redo leave it open for the next tap.
 struct BarMenu: View {
     // not in shared/design: a test on the iPhone first
-    static let dot: CGFloat = 4.5, dotGap: CGFloat = 7 // not in shared/design: only the iPhone has it
+    /// As in Lucide's `ellipsis`.
+    static let dot = Design.Size.icon * 2 / 24 + Design.Size.iconStroke, dotGap = Design.Size.icon * 7 / 24
     private static let button = Design.Size.stripMic, row: CGFloat = 42, inset: CGFloat = 4, corner: CGFloat = 22 // not in shared/design: only the iPhone has it
     private static let iconAt: CGFloat = 25, textAt: CGFloat = 46, font = UIFont.systemFont(ofSize: 15, weight: .medium) // not in shared/design: only the iPhone has it
 
     private struct Option: Identifiable {
         enum Kind: Int { case fix, clipboard, undo, redo }
 
-        let kind: Kind, title: String, icon: String
+        let kind: Kind, title: String, icon: LineIcon
         /// The dot that becomes its icon, from the left. Fix has none: it grows out of the first.
         var dot: Int?
         /// How far the icon turns when it is tapped.
         var turn = 0.0
         /// Its place, from the top.
         var id: Int { kind.rawValue }
-        static let all = [Option(kind: .fix, title: Strings.Strip.fix, icon: "text.badge.checkmark"),
-                          Option(kind: .clipboard, title: Strings.Clipboard.title, icon: "square.on.square", dot: 0),
-                          Option(kind: .undo, title: Strings.Strip.undo, icon: "arrow.uturn.backward", dot: 1, turn: -28),
-                          Option(kind: .redo, title: Strings.Strip.redo, icon: "arrow.uturn.forward", dot: 2, turn: 28)]
+        static let all = [Option(kind: .fix, title: Strings.Strip.fix, icon: .spellCheck),
+                          Option(kind: .clipboard, title: Strings.Clipboard.title, icon: .copy, dot: 0),
+                          Option(kind: .undo, title: Strings.Strip.undo, icon: .undo2, dot: 1, turn: -28),
+                          Option(kind: .redo, title: Strings.Strip.redo, icon: .redo2, dot: 2, turn: 28)]
     }
 
     private static let size: CGSize = {
@@ -109,7 +110,7 @@ struct BarMenu: View {
             Circle().frame(width: Self.dot, height: Self.dot)
                 .scaleEffect(isIcon ? 2.4 : 1)
                 .opacity(isIcon || option.dot == nil ? 0 : 1)
-            Image(systemName: option.icon).font(.system(size: 16, weight: .semibold)) // not in shared/design: the size of a symbol in its button
+            Image(line: option.icon)
                 .scaleEffect(isIcon ? 1 : 0.2)
                 .opacity(isIcon ? isOn(option) ? 1 : 0.35 : 0)
                 .keyframeAnimator(initialValue: 0.0, trigger: taps[option.id]) { icon, turn in

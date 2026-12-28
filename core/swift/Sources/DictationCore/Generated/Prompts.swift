@@ -116,6 +116,9 @@ enum Prompts {
     static let liveWords = """
         mic drop, meeting, cancel, message, call, video, reel, post, story, event, ticket, webinar, session, link, email, WhatsApp, Instagram, YouTube, Zoom, app, website, online, payment, amount, invoice, account, bank, order, booking, office, team, client, plan, project, design, poster, script, edit, upload, download, send, share, group, number, time, date, phone, laptop, computer, English, Hindi, Nepali, please, sorry, thank you, okay, update, check, start, stop, change, problem, idea, free, late, ready, confirm, week, month, minute
         """
+    static let names = """
+        The speaker often says these names. When the transcript has something that sounds like one of them, and it makes sense there, write that name exactly as it is spelled here, also inside another language or script: {names}. Never add one that wasn't said.
+        """
     static let polish = """
         You polish a message that someone wrote on their phone: rewrite it so that it reads well and says the same. They press a button again and again until it is as good as they want, so each time judge how well it reads now, and take it one clear step further: rough, then correct and natural, then smooth and well put, then as polished as a careful professional would write it.
         - Fix spelling, grammar, punctuation, and capitalization. Write out texting shorthand (u, ur, pls, abt, tmrw) as words.

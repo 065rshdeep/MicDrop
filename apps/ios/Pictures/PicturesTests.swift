@@ -87,6 +87,10 @@ final class PicturesTests: XCTestCase {
             case "settings":
                 model.maskedKey = Self.madeUpKey
                 view = AnyView(SettingsView())
+            case "settings-names":
+                model.maskedKey = Self.madeUpKey
+                try save(names: ["Lumbini", "Pashupatinath", "Bhaktapur"])
+                view = AnyView(SettingsView(showsNames: true))
             case "copies", "copies-asked", "copies-asked-empty", "copies-off":
                 model = AppModel(copies: try copies(name))
                 view = AnyView(ClipboardView())
@@ -98,9 +102,17 @@ final class PicturesTests: XCTestCase {
             show(controller, size: CGSize(width: 393, height: 852), dark: name.hasSuffix("-dark"))
             try await settle()
             try save(name)
+            try save(names: [])
         }
         AppSettings.save(keepsHistory: true)
         try store.clear()
+    }
+
+    private func save(names: [String]) throws {
+        let defaults = try XCTUnwrap(UserDefaults.appGroup)
+        var settings = AppSettings.load(from: defaults)
+        settings.names = names
+        settings.save(to: defaults)
     }
 
     private struct NothingCopied: PhoneClipboard {

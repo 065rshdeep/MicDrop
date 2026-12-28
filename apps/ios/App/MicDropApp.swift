@@ -25,17 +25,25 @@ struct MicDropApp: App {
 
 /// Four flat pages in the system's own tab bar. Nothing on them opens another page.
 struct RootView: View {
+    private enum Page { case home, clipboard, history, settings }
+
     @Environment(AppModel.self) private var model
+    @State private var page = Page.home
 
     var body: some View {
-        TabView {
-            Tab(Strings.Home.title, systemImage: "house.fill") { HomeView() }
-            Tab(Strings.Clipboard.title, systemImage: "square.on.square.fill") { ClipboardView() }
+        TabView(selection: $page) {
+            Tab(value: Page.home) { HomeView() } label: { label(Strings.Home.title, .house, .home) }
+            Tab(value: Page.clipboard) { ClipboardView() } label: { label(Strings.Clipboard.title, .copy, .clipboard) }
                 .badge(model.copies.isAsked ? Text(verbatim: "!") : nil)
-            Tab(Strings.History.title, systemImage: "clock.fill") { HistoryView() }
-            Tab(Strings.Settings.title, systemImage: "gearshape.fill") { SettingsView() }
+            Tab(value: Page.history) { HistoryView() } label: { label(Strings.History.title, .clock, .history) }
+            Tab(value: Page.settings) { SettingsView() } label: { label(Strings.Settings.title, .settings, .settings) }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+    }
+
+    /// Only the page that is open has a filled icon.
+    private func label(_ title: String, _ icon: LineIcon, _ of: Page) -> some View {
+        Label(title, line: icon, size: Design.Size.iconKey, isChosen: page == of)
     }
 }
 

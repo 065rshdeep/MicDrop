@@ -132,7 +132,7 @@ struct HomeView: View {
                     .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 26, style: .continuous))
                 if isWriting {
                     Button { isWriting = false } label: {
-                        Image(systemName: "keyboard.chevron.compact.down").frame(width: 52, height: 52).contentShape(Circle())
+                        Image(line: .keyboardOff, size: Design.Size.iconKey).frame(width: 52, height: 52).contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .glassEffect(.regular.interactive(), in: .circle)
@@ -155,9 +155,7 @@ struct HomeView: View {
         GeometryReader { space in
             ForEach(Step.allCases, id: \.self) { one in
                 let place = Self.places[one.rawValue], isNext = one == step, done = isDone(one)
-                Image(systemName: done ? "checkmark" : symbol(one))
-                    .font(.system(size: 19, weight: .semibold)) // not in shared/design: the size of a symbol in its button
-                    .contentTransition(.symbolEffect(.replace))
+                ChangingIcon(done ? .check : icon(one), size: Design.Size.iconKey)
                     .foregroundStyle(isNext ? AnyShapeStyle(AppTheme.onAccent) : done ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary)) // not in shared/design: as iOS shows it
                     .frame(width: 52, height: 52)
                     .glassEffect(isNext ? .regular.tint(AppTheme.accent) : .regular, in: .circle)
@@ -199,12 +197,12 @@ struct HomeView: View {
         }
     }
 
-    private func symbol(_ step: Step) -> String {
+    private func icon(_ step: Step) -> LineIcon {
         switch step {
-        case .keyboard: "keyboard"
-        case .microphone: "microphone"
-        case .key: "key"
-        case .say: "waveform"
+        case .keyboard: .keyboard
+        case .microphone: .mic
+        case .key: .keyRound
+        case .say: .audioLines
         }
     }
 

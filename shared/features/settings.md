@@ -5,8 +5,8 @@ Replace and Delete, and a window asks for the new one. History, the clipboard an
 after asking, with the version below.
 
 On the iPhone, what belongs together is one group, with one text below it at most: the key; how a dictation is written (its
-language, Raw while you speak, the longest recording, the custom prompt); what the keyboard does and keeps (swiping, History); and
-what can be cleared. What is copied has its own [tab](clipboard.md#clipboard-tab), and is cleared there.
+language, Raw while you speak, the longest recording, the custom prompt, the names); what the keyboard does and keeps (swiping,
+History); and what can be cleared. What is copied has its own [tab](clipboard.md#clipboard-tab), and is cleared there.
 
 ## Cleanup
 
@@ -26,6 +26,15 @@ it says that it costs more.
 
 On the iPhone: the language that is spoken to begin with, or one of seven, in a menu like the longest recording. It counts
 for all three styles and for holding the mic. See [Always in one language](dictation.md#always-in-one-language).
+
+## Names
+
+Names and words that dictations get wrong, spelled as they should be written. See [Names spelled right](dictation.md#names-spelled-right).
+
+- On the iPhone they are one row that says how many there are and opens where it is. Open, the field for a new one is on top,
+  and the names are below it, the newest first. A comma or a new line starts another name, so a list can be pasted.
+- On the Mac they are a row on the [card](mac.md#card), and the list takes the place of the settings.
+- One that is there already takes the new spelling. Up to 100.
 
 ## Swipe typing switch
 

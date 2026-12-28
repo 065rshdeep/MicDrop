@@ -66,6 +66,11 @@ final class CardModel: ObservableObject {
     @Published private(set) var editing: UUID?
     @Published var draft = ""
 
+    /// The names it should spell right, in the place of the settings.
+    @Published var showsNames = false
+    @Published var names: [String] = []
+    @Published var newName = ""
+
     @Published var picking = false
     @Published var pickNote: String?
 
@@ -81,12 +86,20 @@ final class CardModel: ObservableObject {
     var deleteClip: (UUID) -> Void = { _ in }
     var clearClips: () -> Void = {}
     var allowClips: () -> Void = {}
+    var addNames: (String) -> Void = { _ in }
+    var deleteName: (String) -> Void = { _ in }
     /// The search box needs the keyboard.
     var takeKeyboard: () -> Void = {}
 
     var found: [Entry] { entries.filter { $0.matches(search) } }
 
-    func resetCard() { searching = false; search = ""; changingKey = false; showsClips = false; stopEditing() }
+    func resetCard() { searching = false; search = ""; changingKey = false; showsClips = false; stopEditing(); addName(); showsNames = false }
+
+    /// What is in the box, also when the card closes before Return.
+    func addName() {
+        if !newName.isBlank { addNames(newName) }
+        newName = ""
+    }
 
     var canSave: Bool { ClipList.isWorthKeeping(draft) }
 

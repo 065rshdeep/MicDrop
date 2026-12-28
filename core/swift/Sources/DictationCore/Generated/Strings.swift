@@ -211,6 +211,7 @@ public enum Strings {
     public enum History {
         public static let youSaid = "You said"
         public static let search = "Search what you said"
+        public static let nothingFound = "Nothing Found"
         public static let emptyHint = "Tap the mic on the MicDrop keyboard and talk."
         public static let share = "Share"
         public static let deleteSwipe = "Delete"
@@ -239,6 +240,9 @@ public enum Strings {
     public enum Settings {
         public static let writesIn = "Always Write In"
         public static let spokenLanguage = "Spoken Language"
+        public static let names = "Names"
+        public static let nameField = "Add a name, spelled right"
+        public static let deleteName = "Delete"
         public static let speakingHint = "Typing Raw live needs Spoken Language, and costs about four times as much."
         public static let keepingHint = "History stays on this iPhone and in its backups, for up to 30 days."
         public static func rawSummaryIn(language: String) -> String { "Every word you said, in \(language)." }

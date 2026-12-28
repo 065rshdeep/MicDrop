@@ -92,7 +92,7 @@ struct MicStripView: View {
     @ViewBuilder private var right: some View {
         if model.canCancel {
             GlassButton(label: Strings.Voice.cancel) { model.cancelDictation() } icon: {
-                Image(systemName: "xmark").font(.system(size: 14, weight: .bold)) // not in shared/design: the size of a symbol in its button
+                Image(line: .x)
             }
             .transition(.glass(from: .trailing, isStill: reduceMotion))
         } else if shown == .clipboard {
@@ -126,14 +126,14 @@ struct MicStripView: View {
     private var bin: some View {
         Menu {
             Section(Strings.Clipboard.clearQuestion) {
-                Button(Strings.Clipboard.clear, systemImage: "trash", role: .destructive) {
+                Button(Strings.Clipboard.clear, line: .trash2, role: .destructive) {
                     model.keyFeedback(click: true)
                     model.clips.clear()
                 }
                 .tint(.red) // not in shared/design: as iOS shows it, the picture too
             }
         } label: {
-            Image(systemName: "trash").font(.system(size: 16, weight: .medium)).glassCircle(isOn: model.clips.canClear) // not in shared/design: the size of a symbol in its button
+            Image(line: .trash2).glassCircle(isOn: model.clips.canClear)
         }
         .menuStyle(.button)
         .buttonStyle(AsDrawn())
@@ -261,8 +261,7 @@ struct MicButton: View {
     }
 
     private var sign: some View {
-        Image(systemName: "mic")
-            .font(.system(size: 16, weight: .semibold)) // not in shared/design: the size of a symbol in its button
+        Image(line: .mic)
             .foregroundStyle(model.isListening ? Design.Color.silkDeep.color : .keyboardText)
             .opacity(model.showsMochi ? 0 : isEnabled ? 1 : Design.Opacity.disabledMic)
             .scaleEffect(model.showsMochi ? 0.3 : 1)

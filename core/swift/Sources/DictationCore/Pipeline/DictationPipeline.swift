@@ -42,7 +42,7 @@ public struct DictationPipeline: Sendable {
             raw = heard
         } else {
             do {
-                raw = try await client.transcribe(audioFile: audio, mimeType: record.mimeType)
+                raw = try await client.transcribe(audioFile: audio, mimeType: record.mimeType, names: settings.names)
             } catch {
                 record.status = .transcribeFailed
                 record.lastError = error.chipText

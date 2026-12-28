@@ -208,6 +208,28 @@
         "different": "A switch, for English only: everything after a tap. “in Nepali” at the end is typed as words."
       }
     },
+    "dictation.names": {
+      "page": "dictation.md",
+      "title": "Names spelled right",
+      "ios": {
+        "done": [
+          "SpokenNamesTests: everyDictationIsToldTheNames",
+          "SpokenNamesTests: nothingIsSentThatOpenAIRefuses",
+          "OpenAIClientTests: transcribeSendsTheNames",
+          "OpenAIClientTests: namesThatAreRefusedDontStopADictation",
+          "OpenAIClientTests: onlyWhatWasSaidIsRewrittenWithTheNames",
+          "DictationPipelineTests: theNamesGoWithEveryRequest"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "done": [
+          "NamesTests: theyGoWithTheSoundAndTheCleanUp"
+        ]
+      }
+    },
     "dictation.cancel": {
       "page": "dictation.md",
       "title": "Cancel",
@@ -1364,6 +1386,26 @@
         "different": "A switch, for English only."
       }
     },
+    "settings.names": {
+      "page": "settings.md",
+      "title": "Names",
+      "ios": {
+        "done": [
+          "SpokenNamesTests: whatIsTypedBecomesNames",
+          "SpokenNamesTests: theyAreKept",
+          "picture: settings-names"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "done": [
+          "NamesTests: theListIsTheFile"
+        ],
+        "different": "On the card, in the place of the settings."
+      }
+    },
     "settings.swipe": {
       "page": "settings.md",
       "title": "Swipe typing switch",
@@ -1604,6 +1646,44 @@
           "ClipboardTests: theShortcutIsOnlyTakenWhenItIsOn",
           "ClipboardTests: whatMicDropPutsThereIsNotKept",
           "ClipboardTests: filesAreNotText"
+        ]
+      }
+    },
+    "icons.set": {
+      "page": "icons.md",
+      "title": "One set",
+      "ios": {
+        "done": [
+          "LineIconTests: itIsAsWideAtEverySize",
+          "LineIconTests: theyAreLucides",
+          "LineIconTests: nothingOfItIsCutOff"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "done": [
+          "IconTests: theyTakeTheColourOfTheirPlace"
+        ]
+      }
+    },
+    "icons.chosen": {
+      "page": "icons.md",
+      "title": "Filled when chosen",
+      "ios": {
+        "done": [
+          "LineIconTests: onlyTheChosenOneIsFilled",
+          "IconTests: testOnlyTheGroupOfEmojisThatIsOpenIsFilled",
+          "IconTests: testShiftIsOnlyFilledWhileItIsOn"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "done": [
+          "IconTests: theMicrophoneIsFilledWhileItListens"
         ]
       }
     }
