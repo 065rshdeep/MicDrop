@@ -206,12 +206,14 @@ final class MochiStage: UIView {
         case .comes:
             if state == .listening { awake = isStill ? 1 : min(1, awake + passed / Self.wakes) }
             look.awake = Float(awake)
+            let seat = MochiSeat.place(in: bounds.width)
             guard let path, !isStill else {
-                (place, lean) = (MochiSeat.place(in: bounds.width), MochiSeat.lean)
+                (place, lean) = (seat, MochiSeat.lean)
                 break
             }
             let at = path.at(since), sits = min(1, max(0, (since - path.end) / 0.5))
-            place = at.place
+            // The button is elsewhere when the phone was turned meanwhile
+            place = CGPoint(x: at.place.x + seat.x - path.floor.x, y: at.place.y + seat.y - path.floor.y)
             lean = at.lean + sits * 0.05 * sin(age * 1.4) // it sways a little
             look.squash = Float(at.squash)
             look.eyes = SIMD2(Float(0.8 * sin(age * 0.9) * sin(age * 0.35)), Float(0.4 * sin(age * 0.6 + 1)))

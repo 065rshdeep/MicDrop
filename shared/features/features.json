@@ -24,6 +24,7 @@
           "MochiSeatTests: testItDropsFromWhereItSits",
           "MochiSeatTests: testCancelTakesItAway",
           "MochiSeatTests: testItKeepsStillWithReduceMotion",
+          "MochiSeatTests: testItGoesAlongWhenThePhoneIsTurned",
           "MochiDropTests: testItComesInFromAbove",
           "ThudTests: testItKnocksWhenMochiLandsAndBounces",
           "ThudTests: testItSoundsOnceForEachDrop",

@@ -81,6 +81,23 @@ final class MochiSeatTests: XCTestCase {
         XCTAssertGreaterThan(Double(seen.inside), 0.99 * Double(seen.all), "None of it is on the keys or cut off")
     }
 
+    /// The phone is turned while it listens: the button goes to the new end of the bar, and Mochi with it.
+    func testItGoesAlongWhenThePhoneIsTurned() async throws {
+        try show()
+        start()
+        stage(as: "voice-listening")
+        try await wait(1.6)
+        for view in [stage.seat, stage!] { view.frame.size.width = 300 }
+        try await wait(0.3)
+        let sits = MochiSeat.place(in: 300)
+        let mochi = try XCTUnwrap(stage.seat.layer.sublayers?.first)
+        XCTAssertEqual(mochi.position.x, sits.x, accuracy: 0.5)
+        XCTAssertEqual(mochi.position.y, sits.y, accuracy: 0.5)
+        model.mic = .processing
+        try await wait(0.3)
+        XCTAssertEqual(try XCTUnwrap(drops.first).from.x, sits.x, accuracy: 0.5)
+    }
+
     func testItSleepsUntilTheMicrophoneListens() async throws {
         try show()
         start()
