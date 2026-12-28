@@ -194,6 +194,7 @@
           "StyleRowTests: testAlwaysInOneLanguageTheOthersAreInItToo",
           "StyleRowTests: testEveryLanguageCanBeExchangedInTheBox",
           "StyleRowTests: testRawIsInTheLanguageToo",
+          "StyleRowTests: testRawChangesOnlyTheDictation",
           "StyleRowTests: testTypedTextIsNotTranslated",
           "RecorderTests: testWhatIsSaidIsTypedInTheChosenLanguage"
         ]
@@ -1034,6 +1035,10 @@
           "CopyReaderTests: afterOneQuestionNothingElseIsRead",
           "CopyReaderTests: onceItIsAllowedEveryCopyIsKeptAgain",
           "CopyReaderTests: whoChangedNothingInTheSettingsIsAskedOnce",
+          "CopyReaderTests: openingClipboardAfterAnotherCopyLooksAgain",
+          "CopyReaderTests: openingClipboardAsksOnceForACopy",
+          "CopyReaderTests: aReadThatFailsOnceStopsNothing",
+          "PasteQuestionTests: leavingTheAppIsNoQuestion",
           "CopyReaderTests: lookingAgainBringsNothingBackThatWasDeleted",
           "ClipboardTests: testAfterOneQuestionNothingIsReadUntilTheUserWasInTheSettings",
           "ClipboardTests: testTheAppSeesWhetherItWasFixed"

@@ -254,6 +254,19 @@ final class StyleRowTests: XCTestCase {
         }
     }
 
+    /// The same words can be in the message twice. Only the ones that were dictated are written again.
+    func testRawChangesOnlyTheDictation() async {
+        let raw = TryOut.translated["ENGLISH"] ?? "", typed = " Thik cha, " + TryOut.spoken
+        box.before = "yaar "
+        box.after = typed
+        box.insertText("Tell me which place you like.")
+        model.offerRestyle(inserted: "Tell me which place you like.", raw: TryOut.spoken, script: .always(.english), as: .balanced)
+        await choose(.raw)
+        XCTAssertEqual(box.before + box.after, "yaar " + raw + typed)
+        await choose(.balanced)
+        XCTAssertEqual(box.before + box.after, "yaar Tell me which place you like." + typed)
+    }
+
     /// Without one, Raw is what was said, and nobody is asked.
     func testRawAsksNobodyOtherwise() async {
         dictate(as: .balanced)
