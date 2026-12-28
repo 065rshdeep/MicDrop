@@ -13,14 +13,16 @@ public protocol PhoneClipboard: Sendable {
 public struct CopyRead: Equatable, Sendable {
     /// Nil when the user doesn't allow it, or it didn't arrive.
     public let text: String?
-    /// iOS asked the user, or the user told iOS never to allow it.
+    /// iOS asked the user, whatever the answer was.
     public let wasAsked: Bool
+    /// There is a text and iOS didn't give it: the user told it never to, or something else went wrong. iOS doesn't say which.
+    public let isRefused: Bool
 
-    public init(text: String?, wasAsked: Bool) { (self.text, self.wasAsked) = (text, wasAsked) }
+    public init(text: String?, wasAsked: Bool, isRefused: Bool = false) { (self.text, self.wasAsked, self.isRefused) = (text, wasAsked, isRefused) }
 }
 
 /// Reads each copy once, however often it is asked to look, because iOS can ask the user every time. Once it did, no other copy is read
-/// until the user was in the iPhone's settings: one question is enough.
+/// until the user was in the iPhone's settings or opens Clipboard: one question is enough.
 public final class CopyReader: @unchecked Sendable {
     public enum Look: Sendable { case nothingNew, looked, asked }
 
@@ -35,12 +37,14 @@ public final class CopyReader: @unchecked Sendable {
 
     public init(boot: String = CopyReader.thisBoot) { self.boot = boot }
 
-    /// Not for the main thread: see `PhoneClipboard.text()`.
-    public func look(at clipboard: any PhoneClipboard, keepingIn store: ClipboardStore, access: PasteAccess) -> Look {
+    /// Not for the main thread: see `PhoneClipboard.text()`. `isOpening`: the user just opened Clipboard, so after a question one more copy
+    /// may be read. Nothing else shows that pasting was allowed meanwhile.
+    public func look(at clipboard: any PhoneClipboard, keepingIn store: ClipboardStore, access: PasteAccess, isOpening: Bool = false) -> Look {
         // Then also at a copy that was read already: only reading shows whether iOS still asks
         let again = access.wasInSettings
-        guard again || !access.isAsked else { return .nothingNew }
+        guard again || isOpening || !access.isAsked else { return .nothingNew }
         let marker = "\(boot) \(clipboard.changeCount)"
+        guard again || access.unread != marker else { return .nothingNew }
         guard lock.withLock({
             guard !isReading, again || seen != marker else { return false }
             isReading = true
@@ -56,12 +60,18 @@ public final class CopyReader: @unchecked Sendable {
         if again, access.isBackFromSettings() { access.isAsked = false }
         guard again || store.isNew(marker) else { return .nothingNew }
         let read = clipboard.hasStrings ? clipboard.text() : nil
-        if let read, read.wasAsked {
-            access.isAsked = true
+        var isAsked = false
+        if let read, read.wasAsked || read.isRefused {
+            // One read can fail for any reason. Two in a row: iOS never allows it, or its question wasn't noticed
+            isAsked = read.wasAsked || access.unread != nil
+            if isAsked { access.isAsked = true }
+            access.unread = marker
             isSeen = read.text != nil // one that wasn't allowed is kept once it is
+        } else if read?.text != nil {
+            access.startOver()
         }
         if isSeen { try? store.take(read?.text, marker: marker) }
-        return read?.wasAsked == true ? .asked : .looked
+        return isAsked ? .asked : .looked
     }
 
     /// Another one each time the phone starts.

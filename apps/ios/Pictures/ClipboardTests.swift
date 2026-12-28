@@ -169,6 +169,35 @@ final class ClipboardTests: XCTestCase {
         XCTAssertFalse(clipboard.wasReadOnTheMainThread)
     }
 
+    /// Allowed in the iPhone's settings without that button.
+    func testOpeningClipboardSeesThatItWasAllowed() async {
+        clipboard.asks = true
+        clipboard.copy("one")
+        turnOn()
+        await settle()
+        clipboard.asks = false
+        clipboard.copy("two")
+        await settle(1.3)
+        XCTAssertEqual(clipboard.reads, 1)
+        model.openClipboard()
+        await settle()
+        XCTAssertNil(model.clips.notice)
+        XCTAssertEqual(model.clips.shown?.recent.map(\.start), ["two"])
+        clipboard.copy("three")
+        await settle(1.3)
+        XCTAssertEqual(recent, ["three", "two"])
+
+        PasteAccess(defaults: defaults).isAsked = true
+        model.willDisappear()
+        clipboard.copy("four")
+        let copies = app()
+        await copies.look() // another page is shown
+        XCTAssertTrue(copies.isAsked)
+        await copies.look(isOpening: true)
+        XCTAssertFalse(copies.isAsked)
+        XCTAssertEqual(copies.recent.map(\.text), ["four", "three", "two"])
+    }
+
     func testTheAppTurnsItOnAndOff() async {
         clipboard.copy("one")
         let copies = app()
@@ -199,6 +228,14 @@ final class ClipboardTests: XCTestCase {
         XCTAssertEqual(favourites, ["one"])
         copies.setFavourite(copies.favourites[0], false)
         XCTAssertEqual(copies.recent.map(\.text), ["one"])
+        copies.clear()
+        XCTAssertFalse(copies.canClear)
+        let damaged = folder.appending(path: "clips.damaged-1.json")
+        try Data("one".utf8).write(to: damaged)
+        copies.reload()
+        XCTAssertTrue(copies.canClear)
+        copies.clear()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: damaged.path) || copies.canClear)
     }
 
     // MARK: - Panel

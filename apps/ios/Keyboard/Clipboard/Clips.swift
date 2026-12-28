@@ -45,7 +45,10 @@ final class Clips {
         didSet {
             guard oldValue != isOpen else { return }
             shown = nil
-            if isOpen { reload() }
+            if isOpen {
+                reload()
+                if access.isAsked { watch(isOpening: true) }
+            }
         }
     }
 
@@ -92,7 +95,7 @@ final class Clips {
         #if PICTURES
         if staged != nil { return nil } // whatever iOS asked on this simulator
         #endif
-        return access.isAsked ? .notAllowed : nil
+        return access.keepsNothing ? .notAllowed : nil
     }
 
     // MARK: - Keeping copies
@@ -114,18 +117,21 @@ final class Clips {
         var settings = AppSettings.load(from: defaults)
         settings.keepsClipboard = true
         settings.save(to: defaults)
-        access.isAsked = false // it is asked for now, so iOS may ask as well
+        access.startOver()
         isOn = true
         onChange?()
         watch()
     }
 
-    private func watch() {
+    /// `isOpening`: the user opened the panel, and may have allowed pasting meanwhile.
+    private func watch(isOpening: Bool = false) {
         closed()
         guard isOn, hasFullAccess, let store else { return }
         watching = Task { [weak self, clipboard, reader, access] in
+            var isOpening = isOpening
             while !Task.isCancelled {
-                let look = await Self.look(at: clipboard, reader, store, access)
+                let look = await Self.look(at: clipboard, reader, store, access, isOpening: isOpening)
+                isOpening = false
                 guard let self else { return } // the keyboard is gone
                 if look != .nothingNew { self.reload() }
                 try? await Task.sleep(for: .seconds(1))
@@ -134,9 +140,10 @@ final class Clips {
     }
 
     /// Not on Swift's own threads, of which there are few: iOS may be asking the user meanwhile.
-    private nonisolated static func look(at clipboard: any PhoneClipboard, _ reader: CopyReader, _ store: ClipboardStore, _ access: PasteAccess) async -> CopyReader.Look {
+    private nonisolated static func look(at clipboard: any PhoneClipboard, _ reader: CopyReader, _ store: ClipboardStore, _ access: PasteAccess,
+                                         isOpening: Bool) async -> CopyReader.Look {
         await withCheckedContinuation { done in
-            DispatchQueue.global(qos: .utility).async { done.resume(returning: reader.look(at: clipboard, keepingIn: store, access: access)) }
+            DispatchQueue.global(qos: .utility).async { done.resume(returning: reader.look(at: clipboard, keepingIn: store, access: access, isOpening: isOpening)) }
         }
     }
 
