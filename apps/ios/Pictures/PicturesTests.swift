@@ -91,7 +91,7 @@ final class PicturesTests: XCTestCase {
                 model.maskedKey = Self.madeUpKey
                 try save(names: scenes.content.settingsNames)
                 view = AnyView(SettingsView(showsNames: true))
-            case "copies", "copies-asked", "copies-asked-empty", "copies-off":
+            case "copies", "copies-asked", "copies-asked-empty", "copies-off", "copies-named":
                 model = AppModel(copies: try copies(name))
                 view = AnyView(ClipboardView())
             case "key-entry": view = AnyView(SettingsView(asksForKey: true))
@@ -130,7 +130,7 @@ final class PicturesTests: XCTestCase {
         settings.keepsClipboard = name != "copies-off"
         settings.save(to: defaults)
         PasteAccess(defaults: defaults).isAsked = name.hasPrefix("copies-asked")
-        if name == "copies" || name == "copies-asked" {
+        if ["copies", "copies-asked", "copies-named"].contains(name) {
             let now = Date(timeIntervalSince1970: 1_797_940_800)
             for (i, text) in (scenes.content.clipboardFavourites + scenes.content.clipboardRecent).reversed().enumerated() {
                 try store.take(text, marker: "\(i)", now: now + Double(i) * 3600)
@@ -139,6 +139,8 @@ final class PicturesTests: XCTestCase {
                 for text in scenes.content.clipboardFavourites.reversed() {
                     if let id = list.clips.first(where: { $0.text == text })?.id { list.setFavourite(id, true, now: now) }
                 }
+                let address = list.clips.first { $0.text == scenes.content.clipboardFavourites.first }
+                if name == "copies-named", let address { list.setName(address.id, "Home address", now: now) }
             }
         }
         return Copies(store: store, clipboard: NothingCopied(), reader: CopyReader(boot: "pictures"), defaults: defaults)

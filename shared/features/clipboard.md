@@ -57,7 +57,8 @@ Text that was copied, to use again. Off until it is turned on.
 
 - A page of the app, next to Home, like the one of [History](history.md). The favourites first, then the recent ones,
   in two groups without titles, each text up to three lines, with when it was copied.
-- A tap copies one, and says so in its row. A swipe to the left has Favourite, Share and Delete, and holding one has these and Copy.
+- A tap copies one, and says so in its row. A swipe to the left has Favourite, Share and Delete, and holding one has these and Copy,
+  and on the iPhone [Name…](#names).
 - What is copied there isn't kept a second time on Android. On the iPhone it moves up, like any other copy.
 - While iOS asks about every copy, a group above them says how to stop it, with the button that opens the iPhone's settings, and the
   tab has a badge. While nothing is there, all of the page says it.
@@ -75,6 +76,19 @@ Text that was copied, to use again. Off until it is turned on.
 - A favourite moves to the top. One that no longer is goes to the top of the recent ones, so it isn't gone at once for its age.
 - An item that was edited keeps its place. When it becomes the same as another one, they become one, and it is a favourite if
   either was.
+
+## Names
+
+- On the iPhone a text can have a name, such as "Home address". It is given in the [Clipboard tab](#clipboard-tab): hold a text and pick
+  Name…. The plus writes a new text there, with or without a name, also while copies aren't kept.
+- Both ask in iOS's own alert. The field for a new text has one line, so iOS makes a space of a line break that is pasted there. One that
+  was copied keeps its lines.
+- A text with a name is a favourite, and so is one that was written there: they stay until they are deleted. One that no longer is a
+  favourite loses its name.
+- A name is on one text. Given to another, it goes there. Capitals, spaces and hyphens make no other name. It has up to 40 characters.
+- The row and the card show the name, with the text below. A tap types or copies the text, never the name.
+- Editing the text keeps its name. When it becomes the same as another one, the name of either stays.
+- Names are kept with the texts, on the device, and never sent anywhere.
 
 ## Edit in the keyboard
 

@@ -57,7 +57,12 @@ struct ClipCard: View {
     @Environment(\.colorScheme) private var scheme
 
     static func height(of item: Clips.Item, width: CGFloat) -> CGFloat {
-        let words: CGFloat = switch ClipKind.of(item.start) {
+        let words: CGFloat = if item.name != nil { strong.lineHeight + 1 + small.lineHeight } else { height(ofTextOf: item, width: width) }
+        return max(lowest, (words + 2 * above).rounded(.up))
+    }
+
+    private static func height(ofTextOf item: Clips.Item, width: CGFloat) -> CGFloat {
+        switch ClipKind.of(item.start) {
         case .text:
             min(CGFloat(lines) * font.lineHeight, (item.start as NSString).boundingRect(
                 with: CGSize(width: width - 2 * side - (item.isFavourite ? star : 0), height: .greatestFiniteMagnitude),
@@ -66,13 +71,12 @@ struct ClipCard: View {
         case .link(_, let rest): strong.lineHeight + (rest.isEmpty ? 0 : small.lineHeight + 1)
         case .email, .phone, .color: strong.lineHeight
         }
-        return max(lowest, (words + 2 * above).rounded(.up))
     }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Self.corner, style: .continuous)
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            words.frame(maxWidth: .infinity, alignment: .leading)
+            Group { if let name = item.name { named(name) } else { words } }.frame(maxWidth: .infinity, alignment: .leading)
             if item.isFavourite {
                 Image(line: .star, size: Design.Size.iconSmall, isChosen: true)
                     .besideText()
@@ -91,10 +95,19 @@ struct ClipCard: View {
         }
         .givesIn(isPressed, to: 0.95)
         .accessibilityElement()
-        .accessibilityLabel(item.start)
+        .accessibilityLabel(item.name.map { "\($0), \(item.start)" } ?? item.start)
         .accessibilityValue(item.isFavourite ? Strings.Clipboard.favourite : "")
         .accessibilityHint(Strings.Clipboard.typeHint)
         .accessibilityAddTraits(.isKeyboardKey)
+    }
+
+    /// The name, with the start of its text below.
+    private func named(_ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) { // not in shared/design: only the iPhone has it
+            Text(name).font(Font(Self.strong)).lineLimit(1)
+            Text(item.start.split(whereSeparator: \.isNewline).joined(separator: " "))
+                .font(Font(Self.small)).foregroundStyle(Color.keyboardSecondary).lineLimit(1)
+        }
     }
 
     @ViewBuilder private var words: some View {
@@ -154,7 +167,7 @@ struct ClipTile: View {
             Button(Strings.Clipboard.delete, line: .trash2, role: .destructive) { onPick(.delete) }
                 .tint(.red) // not in shared/design: as iOS shows it, the picture too
         } label: {
-            Text(item.start)
+            Text(item.name ?? item.start)
         } primaryAction: {
             onPick(.type)
         }

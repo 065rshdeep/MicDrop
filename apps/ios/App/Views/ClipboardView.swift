@@ -8,6 +8,11 @@ struct ClipboardView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var asksToClear = false
+    @State private var isAdding = false
+    @State private var naming: Clip?
+    /// What is written in the alerts.
+    @State private var name = ""
+    @State private var text = ""
     /// The tab bar keeps the page while another one is shown.
     @State private var isShown = false
 
@@ -31,7 +36,10 @@ struct ClipboardView: View {
             .listSectionSpacing(20)
             .overlay { if copies.isEmpty { empty } }
             .navigationTitle(Strings.Clipboard.title)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { add }
+                ToolbarItem(placement: .topBarTrailing) { menu }
+            }
         }
         .animation(.app, value: copies.isOn)
         .animation(.app, value: copies.isAsked)
@@ -42,7 +50,29 @@ struct ClipboardView: View {
     }
 
     @ViewBuilder private func rows(_ clips: [Clip]) -> some View {
-        if !clips.isEmpty { Section { ForEach(clips) { ClipRow(clip: $0, copies: copies) } } }
+        if !clips.isEmpty { Section { ForEach(clips) { clip in ClipRow(clip: clip, copies: copies) { name = clip.name ?? ""; naming = clip } } } }
+    }
+
+    // MARK: - A text with a name
+
+    /// In place, in the system's own alert, as the key.
+    private var add: some View {
+        Button(Strings.Clipboard.add, line: .plus) { (name, text, isAdding) = ("", "", true) }
+            .alert(Strings.Clipboard.add, isPresented: $isAdding) {
+                TextField(Strings.Clipboard.textField, text: $text)
+                TextField(Strings.Clipboard.nameOptional, text: $name)
+                Button(role: .cancel) {}
+                Button(Strings.Clipboard.save) { withAnimation { copies.save(text, name: name) } }.disabled(!ClipList.isWorthKeeping(text))
+            } message: {
+                Text(Strings.Clipboard.addHint)
+            }
+            .alert(Strings.Clipboard.nameTitle, isPresented: Binding { naming != nil } set: { if !$0 { naming = nil } }, presenting: naming) { clip in
+                TextField(Strings.Clipboard.nameField, text: $name)
+                Button(role: .cancel) {}
+                Button(Strings.Clipboard.save) { withAnimation { copies.setName(clip, name) } }
+            } message: { clip in
+                Text(clip.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
+            }
     }
 
     // MARK: - When iOS asks about every copy
@@ -118,12 +148,14 @@ struct ClipboardView: View {
 private struct ClipRow: View {
     let clip: Clip
     let copies: Copies
+    let onName: @MainActor () -> Void
     @State private var count = 0
     @State private var showsCopied = false
 
     var body: some View {
         Button(action: copy) {
             VStack(alignment: .leading, spacing: 4) {
+                if let name = clip.name { Text(name).font(.headline) }
                 Text(clip.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300)).lineLimit(3)
                 HStack(spacing: 4) {
                     if showsCopied {
@@ -152,6 +184,7 @@ private struct ClipRow: View {
         .contextMenu {
             Button(Strings.History.copy, line: .copy, action: copy)
             share
+            Button(Strings.Clipboard.name, line: .pencil, action: onName)
             favourite
             Divider()
             delete

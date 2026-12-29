@@ -12,11 +12,13 @@ final class Clips {
         let id: UUID
         let start: String
         let isFavourite: Bool
+        let name: String?
 
         init(_ clip: Clip) {
             id = clip.id
             start = String(clip.text.drop(while: \.isWhitespace).prefix(Self.length))
             isFavourite = clip.isFavourite
+            name = clip.name
         }
     }
 

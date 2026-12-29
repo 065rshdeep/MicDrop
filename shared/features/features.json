@@ -1199,6 +1199,31 @@
         "different": "The star and the pencil show under the pointer, and a right-click offers the rest."
       }
     },
+    "clipboard.names": {
+      "page": "clipboard.md",
+      "title": "Names",
+      "ios": {
+        "done": [
+          "ClipNameTests: oneWithANameStays",
+          "ClipNameTests: aNameIsOnOneText",
+          "ClipNameTests: withoutItsNameItIsStillAFavourite",
+          "ClipNameTests: theNameStaysWhenTheTextChanges",
+          "ClipNameTests: aTextWrittenInTheAppIsThereOnce",
+          "ClipNameTests: aNameIsNotALetter",
+          "ClipNameTests: olderFilesAreRead",
+          "ClipboardTests: testTheAppGivesATextAName",
+          "ClipboardTests: testANameIsAboveItsText",
+          "picture: copies-named"
+        ],
+        "byHand": "Hold a text in the Clipboard tab and pick Name…, then write one with the plus: iOS's own alerts, which no picture shows."
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "missing": "A test on the iPhone first."
+      }
+    },
     "clipboard.edit": {
       "page": "clipboard.md",
       "title": "Edit in the keyboard",

@@ -307,6 +307,32 @@ final class ClipboardTests: XCTestCase {
         XCTAssertEqual(ClipKind.of("#FF5C8A"), .color(0xFF5C8A))
     }
 
+    func testTheAppGivesATextAName() async throws {
+        try store.take("12 Example Street, Kathmandu", marker: "1", now: Date(timeIntervalSinceNow: -100))
+        let copies = app()
+        copies.setName(copies.recent[0], "Home address")
+        XCTAssertEqual(copies.favourites.map(\.name), ["Home address"])
+        copies.save("sam@example.com", name: "Mail")
+        XCTAssertEqual(copies.favourites.map(\.name), ["Mail", "Home address"])
+        XCTAssertFalse(copies.isOn) // also without keeping copies
+        openKeyboard()
+        model.openClipboard()
+        await settle()
+        XCTAssertEqual(model.clips.shown?.favourites.map(\.name), ["Mail", "Home address"])
+        model.typeClip(try id("12 Example Street, Kathmandu"))
+        XCTAssertEqual(box.before, "12 Example Street, Kathmandu") // never its name
+    }
+
+    func testANameIsAboveItsText() throws {
+        var list = ClipList()
+        list.save("one", name: "", now: Date())
+        let plain = Clips.Item(try XCTUnwrap(list.favourites.first))
+        list.save("one", name: "Home address", now: Date())
+        let named = Clips.Item(try XCTUnwrap(list.favourites.first))
+        XCTAssertGreaterThan(ClipCard.height(of: named, width: 170), ClipCard.height(of: plain, width: 170))
+        XCTAssertNotEqual(plain, named)
+    }
+
     /// As high as their texts, though never higher than four lines, nor too low to hit.
     func testCardsAreAsHighAsTheirTexts() async throws {
         try await openPanel(with: String(repeating: "word ", count: 200), "Can you send me the address when", "ok")

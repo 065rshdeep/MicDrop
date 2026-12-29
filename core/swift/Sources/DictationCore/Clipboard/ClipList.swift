@@ -8,6 +8,8 @@ public struct Clip: Codable, Equatable, Identifiable, Sendable {
     /// Nil when it isn't a favourite.
     public var favouriteSince: Date?
     public var isFavourite: Bool { favouriteSince != nil }
+    /// What the user calls it, such as "Home address". Only a favourite has one.
+    public var name: String?
 }
 
 /// What is kept of what was copied, by the rules in `shared/features/clipboard.md`.
@@ -16,6 +18,7 @@ public struct ClipList: Codable, Equatable, Sendable {
     public static let maxAge: TimeInterval = 30 * 86_400
     /// In UTF-16 units, which every app counts alike.
     public static let longest = 10_000
+    public static let longestName = 40
 
     public private(set) var clips: [Clip] = []
 
@@ -46,12 +49,14 @@ public struct ClipList: Codable, Equatable, Sendable {
         prune(now: now)
     }
 
-    /// Nothing happens when the new text isn't worth keeping. Another one with the same text goes, and passes on that it was a favourite.
+    /// Nothing happens when the new text isn't worth keeping. Another one with the same text goes, and passes on that it was a favourite,
+    /// and its name.
     public mutating func edit(_ id: UUID, to text: String) {
         guard Self.isWorthKeeping(text), let i = clips.firstIndex(where: { $0.id == id }) else { return }
         clips[i].text = text
         guard let other = clips.firstIndex(where: { $0.id != id && Self.same($0.text, text) }) else { return }
         if clips[i].favouriteSince == nil { clips[i].favouriteSince = clips[other].favouriteSince }
+        if clips[i].name == nil { clips[i].name = clips[other].name }
         clips.remove(at: other)
     }
 
@@ -59,8 +64,38 @@ public struct ClipList: Codable, Equatable, Sendable {
     public mutating func setFavourite(_ id: UUID, _ on: Bool, now: Date) {
         guard let i = clips.firstIndex(where: { $0.id == id }), clips[i].isFavourite != on else { return }
         clips[i].favouriteSince = on ? now : nil
-        if !on { clips[i].copiedAt = now }
+        if !on { (clips[i].copiedAt, clips[i].name) = (now, nil) }
         prune(now: now)
+    }
+
+    /// One with a name is a favourite, so it stays. A name that another text had is taken from that one. An empty one takes it away.
+    public mutating func setName(_ id: UUID, _ name: String, now: Date) {
+        guard let i = clips.firstIndex(where: { $0.id == id }) else { return }
+        let name = Self.cleanName(name)
+        guard !name.isEmpty else { return clips[i].name = nil }
+        for j in clips.indices where clips[j].name.map({ Self.nameWords($0) == Self.nameWords(name) }) == true { clips[j].name = nil }
+        clips[i].name = name
+        if !clips[i].isFavourite { clips[i].favouriteSince = now }
+    }
+
+    /// A text that was written in the app, not copied: a favourite, with or without a name.
+    public mutating func save(_ text: String, name: String, now: Date) {
+        guard Self.isWorthKeeping(text) else { return }
+        add(text, now: now)
+        guard let id = clips.first(where: { Self.same($0.text, text) })?.id else { return }
+        setFavourite(id, true, now: now)
+        if !Self.cleanName(name).isEmpty { setName(id, name, now: now) }
+    }
+
+    private static func cleanName(_ name: String) -> String {
+        let name = name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return name.prefix(longestName).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// "Home address" and "home-address" are the same name. One without letters is only itself.
+    private static func nameWords(_ name: String) -> [String] {
+        let words = name.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        return words.isEmpty ? [name] : words
     }
 
     public mutating func delete(_ id: UUID) { clips.removeAll { $0.id == id } }
