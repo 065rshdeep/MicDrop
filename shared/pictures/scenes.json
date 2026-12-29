@@ -8,7 +8,9 @@
   ],
   "app": ["setup", "setup-dark", "home", "home-dark", "history", "history-open", "history-empty", "history-off", "history-off-empty",
           "copies", "copies-named", "copies-add", "copies-off", "settings", "settings-names", "key-entry"],
-  "ios": ["home-large", "copies-asked", "copies-asked-empty"],
+  "ios": ["home-large", "copies-asked", "copies-asked-empty", "settings-advanced",
+          "bare-keys-light", "bare-keys-dark", "bare-voice-listening", "bare-voice-writing", "bare-voice-done", "bare-error", "bare-fix-offered", "bare-clipboard",
+          "bare-keys-light-opened", "bare-suggestions-opened"],
   "android": ["languages"],
   "content": {
     "suggestions": ["meeting", "meet", "meetings"],

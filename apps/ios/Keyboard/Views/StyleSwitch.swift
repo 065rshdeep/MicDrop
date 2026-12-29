@@ -14,6 +14,10 @@ struct StyleSwitch: View {
     let form: Form
     /// The middle of the star, from the left end of the bar.
     let star: CGFloat
+    /// Where it begins while it is closed: something else may be first.
+    var start: CGFloat = 0
+    /// Closed, only the word is there. Without keys the bar has more buttons.
+    var isShort = false
     @State private var isPressed = false
     /// The row as it was last, to roll it up.
     @State private var last: KeyboardModel.RestyleState?
@@ -27,8 +31,8 @@ struct StyleSwitch: View {
     var body: some View {
         let state = form == .none ? last : state, places = Places(state)
         let isRolledUp = form == .none && isBehindStar && !reduceMotion
-        let width = isRolledUp || form == .back ? Design.Size.stripMic : isOpen ? places.width : places.closedWidth(shown)
-        let moved = isOpen ? 0 : places.closedOffset(shown)
+        let width = isRolledUp || form == .back ? Design.Size.stripMic : isOpen ? places.width : places.closedWidth(shown, isShort: isShort)
+        let moved = isOpen ? 0 : places.closedOffset(shown, isShort: isShort)
         let drops = Drops(parted: isOpen && !isRolledUp ? 1 : 0, cuts: places.cuts(moved: moved))
         ZStack(alignment: .leading) {
             ZStack(alignment: .leading) {
@@ -38,7 +42,7 @@ struct StyleSwitch: View {
             .offset(x: moved)
             .frame(width: width, alignment: .leading)
             // Words come and go under the sign on the left
-            .mask { SoftEnds(left: isOpen ? Design.Size.stripMic : 24) }
+            .mask { SoftEnds(left: isOpen ? Design.Size.stripMic : isShort ? 6 : 24) }
             .opacity(form == .back ? 0 : 1)
             Spark(cross: isOpen && !isRolledUp ? 1 : 0)
                 .stroke(isOpen && !isRolledUp ? Color.keyboardSecondary : Color.keyboardText,
@@ -46,8 +50,8 @@ struct StyleSwitch: View {
                 .frame(width: isRolledUp ? Spark.asInTheStar : Spark.side, height: isRolledUp ? Spark.asInTheStar : Spark.side)
                 .frame(width: Spark.side, height: Spark.side)
                 .rotationEffect(.degrees(form == .back ? -90 : 0))
-                .scaleEffect(form == .back ? 0.2 : 1)
-                .opacity(form == .back ? 0 : 1)
+                .scaleEffect(form == .back || hidesSpark ? 0.2 : 1)
+                .opacity(form == .back || hidesSpark ? 0 : 1)
                 .offset(x: isOpen && !isRolledUp || form == .back ? 13 : 11) // not in shared/design: where that symbol is
             Image(line: .chevronLeft, size: Design.Size.iconKey).offset(x: -1)
                 .foregroundStyle(Color.keyboardText)
@@ -60,15 +64,17 @@ struct StyleSwitch: View {
         .clipShape(drops)
         .background { DownShadow(shape: drops) }
         .accessibilityHidden(true)
+        .allowsHitTesting(false) // the words beside the chosen one can't be seen, but would take the taps of what is there
         .frame(height: Design.Size.touchTarget)
         .overlay(alignment: .leading) { taps(places, width: width) }
         .padding(.horizontal, MicStripView.air)
         .givesIn(isPressed)
-        .offset(x: isRolledUp ? star - MicStripView.air - Design.Size.stripMic / 2 : 0)
+        .offset(x: isRolledUp ? star - MicStripView.air - Design.Size.stripMic / 2 : isOpen || form == .back ? 0 : start)
         // Where nothing was, it arrives in its place; only the row comes out of the star
         .animation(before == .none && form != .row ? nil : .glass(isStill: reduceMotion), value: form)
         .animation(.glass(isStill: reduceMotion), value: state)
         .animation(.glass(isStill: reduceMotion), value: shown)
+        .animation(.glass(isStill: reduceMotion), value: isShort)
         .scaleEffect(form == .none && !isBehindStar && !reduceMotion ? 0.6 : 1, anchor: .leading)
         .animation(before == .none ? nil : .glass(isStill: reduceMotion), value: form)
         .keyframeAnimator(initialValue: 1.0, trigger: arrivals) { glass, size in
@@ -88,6 +94,7 @@ struct StyleSwitch: View {
 
     private var state: KeyboardModel.RestyleState? { form == .row ? model.restyle : nil }
     private var isOpen: Bool { form == .row || form == .none && isBehindStar }
+    private var hidesSpark: Bool { isShort && !isOpen }
 
     /// Rolled up, it lies on the glass of the star. The pill goes and comes in its place.
     private var appearing: Animation {
@@ -122,6 +129,8 @@ struct StyleSwitch: View {
 
     /// As wide as the row is with this state.
     static func width(of state: KeyboardModel.RestyleState?) -> CGFloat { Places(state).width }
+    /// And as it is closed.
+    static func width(of way: Way, isShort: Bool) -> CGFloat { Places(nil).closedWidth(way, isShort: isShort) }
 
     // MARK: - The words
 
@@ -233,9 +242,10 @@ private struct Places {
 
     func chip(_ way: WritingStyle) -> CGRect { chips[way] ?? .zero }
     func word(_ way: WritingStyle) -> CGFloat { chip(way).minX + Self.beside }
-    func closedWidth(_ way: WritingStyle) -> CGFloat { Self.spark + (Self.titles[way] ?? 0) + Self.end }
+    func closedWidth(_ way: WritingStyle, isShort: Bool) -> CGFloat { Self.before(isShort) + (Self.titles[way] ?? 0) + Self.end }
     /// How far the words are moved, so that this one is after the small star.
-    func closedOffset(_ way: WritingStyle) -> CGFloat { Self.spark - word(way) }
+    func closedOffset(_ way: WritingStyle, isShort: Bool) -> CGFloat { Self.before(isShort) - word(way) }
+    private static func before(_ isShort: Bool) -> CGFloat { isShort ? end : spark }
     /// The cross and the words, each from its left end to its right one.
     var pieces: [ClosedRange<CGFloat>] { [0...Design.Size.stripMic] + WritingStyle.allCases.map { chip($0).minX...chip($0).maxX } }
     /// Between the buttons. The one after the cross stays there, the others go along with the words.

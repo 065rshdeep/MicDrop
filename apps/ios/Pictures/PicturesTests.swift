@@ -41,8 +41,11 @@ final class PicturesTests: XCTestCase {
         window.rootViewController = nil
     }
 
+    /// Among those that only the iPhone has.
+    private static func isOfKeyboard(_ scene: String) -> Bool { scene.hasPrefix("bare-") }
+
     func testKeyboard() async throws {
-        for name in scenes.keyboard {
+        for name in scenes.keyboard + scenes.ios.filter(Self.isOfKeyboard) {
             let controller = KeyboardViewController()
             let panel = UIViewController()
             // Stands in for the panel iOS draws behind the keys.
@@ -68,7 +71,7 @@ final class PicturesTests: XCTestCase {
     func testApp() async throws {
         let store = try XCTUnwrap(HistoryStore.shared(), "sign the app to run locally, so it has its App Group")
         AppSettings.save(.balanced)
-        for name in scenes.app + scenes.ios {
+        for name in scenes.app + scenes.ios where !Self.isOfKeyboard(name) {
             var model = AppModel()
             model.keyboardEnabled = true
             try store.clear()
@@ -91,6 +94,9 @@ final class PicturesTests: XCTestCase {
                 model.maskedKey = Self.madeUpKey
                 try save(names: scenes.content.settingsNames)
                 view = AnyView(SettingsView(showsNames: true))
+            case "settings-advanced":
+                model.maskedKey = Self.madeUpKey
+                view = AnyView(SettingsView(showsAdvanced: true))
             case "copies", "copies-asked", "copies-asked-empty", "copies-off", "copies-named":
                 model = AppModel(copies: try copies(name))
                 view = AnyView(ClipboardView())
@@ -100,7 +106,7 @@ final class PicturesTests: XCTestCase {
             }
             defer { try? FileManager.default.removeItem(at: Self.folder) }
             let controller = UIHostingController(rootView: view.tint(AppTheme.accent).environment(model))
-            show(controller, size: CGSize(width: 393, height: 852), dark: name.hasSuffix("-dark"))
+            show(controller, size: CGSize(width: 393, height: name == "settings-advanced" ? 1150 : 852), dark: name.hasSuffix("-dark")) // down to where it opens
             try await settle()
             try save(name)
             try save(names: [])

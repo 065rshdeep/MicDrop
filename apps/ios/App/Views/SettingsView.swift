@@ -12,15 +12,17 @@ struct SettingsView: View {
     @State private var asksToDeleteKey = false
     @State private var clearing: Kept?
     @State private var showsNames: Bool
+    @State private var showsAdvanced: Bool
     @State private var isNaming = false
     @FocusState private var isWriting: Bool
 
     private static let lengths = [30, 60, 120, 300]
 
-    /// `asksForKey` and `showsNames` are for pictures.
-    init(asksForKey: Bool = false, showsNames: Bool = false) {
+    /// For pictures.
+    init(asksForKey: Bool = false, showsNames: Bool = false, showsAdvanced: Bool = false) {
         _asksForKey = State(initialValue: asksForKey)
         _showsNames = State(initialValue: showsNames)
+        _showsAdvanced = State(initialValue: showsAdvanced)
     }
 
     var body: some View {
@@ -50,6 +52,7 @@ struct SettingsView: View {
                 } footer: {
                     Text(Strings.Settings.keepingHint)
                 }
+                Section { advanced } footer: { if showsAdvanced { Text(Strings.Settings.withoutKeysHint) } }
                 Section {
                     ForEach(Kept.allCases) { what in
                         Button(title(what), role: .destructive) { clearing = what }
@@ -132,19 +135,10 @@ struct SettingsView: View {
 
     /// The names it should spell right, in rows that open below this one. The newest is on top, right below the field.
     @ViewBuilder private var names: some View {
-        Button { withAnimation(.app) { showsNames.toggle() } } label: {
-            LabeledContent(Strings.Settings.names) {
-                HStack(spacing: 6) {
-                    if !settings.names.isEmpty { Text(settings.names.count, format: .number).contentTransition(.numericText()) }
-                    ScaledIcon(.chevronDown).rotationEffect(.degrees(showsNames ? 180 : 0))
-                }
-            }
-            .contentShape(Rectangle())
+        opening(Strings.Settings.names, $showsNames) {
+            if !settings.names.isEmpty { Text(settings.names.count, format: .number).contentTransition(.numericText()) }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Strings.Settings.names)
         .accessibilityValue(Text(settings.names.count, format: .number))
-        .accessibilityAddTraits(showsNames ? .isSelected : [])
         if showsNames {
             NameField(isWriting: $isNaming, add: add)
             ForEach(settings.names, id: \.self) { name in
@@ -153,6 +147,22 @@ struct SettingsView: View {
                     .contextMenu { delete(name) }
             }
         }
+    }
+
+    /// A row that opens more of them below it.
+    private func opening(_ title: String, _ isOpen: Binding<Bool>, @ViewBuilder about: () -> some View) -> some View {
+        Button { withAnimation(.app) { isOpen.wrappedValue.toggle() } } label: {
+            LabeledContent(title) {
+                HStack(spacing: 6) {
+                    about()
+                    ScaledIcon(.chevronDown).rotationEffect(.degrees(isOpen.wrappedValue ? 180 : 0))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isOpen.wrappedValue ? .isSelected : [])
     }
 
     private func delete(_ name: String) -> some View {
@@ -164,6 +174,15 @@ struct SettingsView: View {
         let all = SpokenNames.adding(typed, to: settings.names)
         if all != settings.names { withAnimation(.app) { settings.names = all } }
         return SpokenNames.left(of: typed, in: all)
+    }
+
+    // MARK: - Advanced
+
+    @ViewBuilder private var advanced: some View {
+        opening(Strings.Settings.advanced, $showsAdvanced) {}
+        if showsAdvanced {
+            Toggle(Strings.Settings.withoutKeysSwitch, isOn: $settings.withoutKeys)
+        }
     }
 
     // MARK: - What is kept

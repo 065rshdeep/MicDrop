@@ -47,6 +47,19 @@ struct BarMenu: View {
         return CGRect(x: home.maxX - size.width, y: home.minY, width: size.width, height: size.height)
     }
 
+    /// Without keys, Return and Delete are between them and the mic, and the bar is at the bottom of a keyboard that has grown for them.
+    static func bareHome(in space: CGSize) -> CGRect {
+        home(in: space.width).offsetBy(dx: -2 * (button + 8), dy: space.height - KeyboardTheme.bareHeight)
+    }
+
+    static func bareOpen(in space: CGSize) -> CGRect {
+        let home = bareHome(in: space)
+        return CGRect(x: max(KeyboardTheme.sideMargin, home.maxX - size.width), y: home.maxY - size.height, width: size.width, height: size.height)
+    }
+
+    /// How tall a keyboard without keys is while they are open.
+    static var bareHeight: CGFloat { size.height + 2 * KeyboardTheme.stripTop }
+
     let model: KeyboardModel
     let onClosed: () -> Void
     @State private var isOpen = false
@@ -58,8 +71,9 @@ struct BarMenu: View {
 
     var body: some View {
         GeometryReader { space in
-            let home = Self.home(in: space.size.width), place = isOpen || reduceMotion ? Self.open(in: space.size.width) : home
-            Placed(view: languages).frame(width: home.width, height: home.height).offset(x: home.minX, y: home.minY)
+            let home = model.isBare ? Self.bareHome(in: space.size) : Self.home(in: space.size.width)
+            let open = model.isBare ? Self.bareOpen(in: space.size) : Self.open(in: space.size.width), place = isOpen || reduceMotion ? open : home
+            Placed(view: languages).frame(width: home.width, height: home.height).offset(x: home.minX, y: open.minY) // with room below
                 .allowsHitTesting(false)
             container
                 .frame(width: place.width, height: place.height, alignment: .topLeading)

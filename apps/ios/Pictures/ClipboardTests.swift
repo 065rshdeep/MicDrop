@@ -426,6 +426,27 @@ final class ClipboardTests: XCTestCase {
         XCTAssertEqual(try LearnedWordsStore.shared()?.load().count, 0)
     }
 
+    /// Without keys there is nothing to type with, so all of them come.
+    func testTheKeysComeToEditIt() async throws {
+        let group = UserDefaults.appGroup ?? .standard, before = AppSettings.load(from: group)
+        defer { before.save(to: group) }
+        var settings = before
+        settings.withoutKeys = true
+        settings.save(to: group)
+        try await openPanel(with: "one")
+        XCTAssertTrue(model.isBare)
+        model.editClip(UUID())
+        XCTAssertTrue(model.isBare, "there is no such text")
+        model.editClip(try id("one"))
+        XCTAssertEqual(model.mode, .clipEdit)
+        XCTAssertFalse(model.isBare)
+        model.closeDraft()
+        model.showLetters()
+        XCTAssertTrue(model.hasKeysOpen, "until they are put away")
+        model.tapKeys()
+        XCTAssertTrue(model.isBare)
+    }
+
     func testTheCursorMoves() async throws {
         try await edit("ab")
         model.moveDraftCursor(to: 1)
