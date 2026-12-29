@@ -5,7 +5,7 @@ import Carbon.HIToolbox
 /// nothing typed is read, kept or logged. Allowed for some apps only, it is shown no keys, and reserves its own (`HotKeys`).
 @MainActor
 final class KeyWatcher {
-    static let escKey: Int64 = 53
+    nonisolated static let escKey: Int64 = 53
     /// ⌥ alone could still become ⌥ with a letter. After this long it is the shortcut.
     static let aloneTime: TimeInterval = 0.15
     fileprivate static weak var current: KeyWatcher?
@@ -19,6 +19,8 @@ final class KeyWatcher {
     var onPick: ((Shortcut.Pick) -> Void)? { didSet { lone = nil; reserve() } }
     /// ⌃⌘V opens the clipboard. Nil while it is off: then the key belongs to the app in front.
     var onClipboard: (() -> Void)? { didSet { reserve() } }
+    /// Set while it listens by itself and somebody talks: then Esc drops that. Otherwise Esc belongs to the app in front.
+    var onEsc: (() -> Void)? { didSet { if (onEsc == nil) != (oldValue == nil) { reserve() } } }
     private let hotKeys = HotKeys()
     /// Nothing is reserved before `start`, so not in a test either.
     private var started = false
@@ -136,9 +138,9 @@ final class KeyWatcher {
             return escIsOurs
         }
         if isRepeat { return escIsOurs }
-        guard held.isEmpty || isOurs, machine.isListening else { return false } // held, the shortcut may be ⌥ itself
+        guard held.isEmpty || isOurs, machine.isListening || onEsc != nil else { return false } // held, the shortcut may be ⌥ itself
         escIsOurs = true
-        emit(machine.cancel())
+        if machine.isListening { emit(machine.cancel()) } else if let onEsc { DispatchQueue.main.async { onEsc() } }
         return true
     }
 
@@ -149,8 +151,8 @@ final class KeyWatcher {
         guard access == .someApps, onPick == nil else { return [:] }
         var keys: [HotKeys.Name: Shortcut] = [:]
         if canUse(shortcut) { keys[.talk] = shortcut }
-        if machine.isListening { keys[.esc] = Shortcut(key: Self.escKey) }
-        else if onClipboard != nil, let v = KeyLayout.key(for: "v") {
+        if machine.isListening || onEsc != nil { keys[.esc] = Shortcut(key: Self.escKey) }
+        if !machine.isListening, onClipboard != nil, let v = KeyLayout.key(for: "v") {
             let both = CGEventFlags([.maskControl, .maskCommand]).rawValue
             if shortcut.key != Int64(v) || shortcut.modifiers != both { keys[.clipboard] = Shortcut(key: Int64(v), modifiers: both) }
         }
@@ -173,7 +175,7 @@ final class KeyWatcher {
             guard isOurs else { return }
             isOurs = false
             emit(machine.up(at: time))
-        case .esc: if down { emit(machine.cancel()) }
+        case .esc: if down { if machine.isListening { emit(machine.cancel()) } else { onEsc?() } }
         case .clipboard: if down, !machine.isListening { onClipboard?() }
         }
     }

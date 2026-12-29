@@ -367,8 +367,9 @@ override itself. An older macOS asks for Accessibility once, for all apps. Holdi
 ## Privacy
 
 - **Sent to OpenAI:** the audio you dictate and its text, and the message when you tap Fix. Also the text that an
-  order ("Mic drop, …") is about. What else you type or swipe is not sent. When the keyboard opens, it makes an empty request to
-  OpenAI (no key, no text) so that dictation starts faster.
+  order ("Mic drop, …") is about, and on a Mac what MicDrop itself has just typed for you while you talk. What else you type
+  or swipe is not sent. When the keyboard opens, it makes an empty request to OpenAI (no key, no text) so that dictation starts
+  faster.
 - **Your key** is stored encrypted, in the iPhone's Keychain or with a key from Android's Keystore. Only MicDrop can read
   it, and it can't be moved to another device. On a Mac it is in the login keychain, which is part of the Mac's backups.
 - **Learned words and History** are kept on the phone, and are part of its normal backups. Android only puts them in a backup

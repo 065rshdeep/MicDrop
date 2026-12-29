@@ -43,14 +43,80 @@ The Mac app isn't a keyboard. It types into whatever app is in front, and shows 
 - In another box or app than the one it started in, typing stops, and all of it is copied. When the line breaks, the recording is
   used, as after a tap.
 
+## Listening by itself
+
+This and the whistle are in the card under **Advanced (have fun)**, which is closed until it is clicked, and closed again the
+next time. Both are off to begin with.
+
+- **Listen in every text box**: when it is on, the cursor coming into a box is enough. MicDrop listens, no key is pressed. A
+  second of silence, and what was said until then is written and typed, as after a tap. It goes on listening, so the next words
+  follow in the same way. What is typed while someone talks, see [below](#typing-while-you-talk).
+- Mochi is next to the arrow meanwhile, which stays, as this can take longer. There is no sound at the start. It is a mic drop
+  when the listening ends in the middle of words, and when the shortcut ends it.
+- Until someone talks nothing is sent, and nothing is kept in History. What is a voice, the Mac tells by itself, with the
+  sound classifier of macOS: a fan, music or keys aren't one, however loud they are. Whoever is much softer than the one who
+  talks, like a television in the back, doesn't keep a pause from being noticed. But people about as loud as you are written too.
+- It listens as long as the cursor is in a box. What should listen now is looked at three times a second, so it follows quickly
+  from box to box and from app to app, and nothing that is in the way for a moment keeps it off.
+- It stops when the cursor leaves the box, when something else is clicked, also in apps that leave the cursor in the box then,
+  while the card is open, and when nobody has said anything or touched the Mac for five minutes. What was being said is still
+  written. While somebody types it waits, until just after the last letter.
+- One press of the shortcut drops the mic, also when it is held, and what was said until then is written. It stays away then, in
+  every box and every app, and after a restart too. The next press in a box calls it back, and it listens by itself again, there
+  and in every box after it. The switch in the card also starts it anew.
+- Where it couldn't listen by itself, as without a box or in a call, the shortcut is for talking as always, and it stays dropped.
+- Esc drops what is being said, and the mic in the same way. While nobody talks, Esc is only for the app in front.
+- When the microphone gives nothing any more, for example because another one was plugged in, it is opened again.
+- Of a long quiet, only about the last 15 seconds go along with the words that follow.
+- Only in boxes that take text, never in a password box. Not while another app listens and plays at the same time, as in a
+  call.
+- The app in front is asked which box has the cursor, three times a second, and only while this or the whistle is on.
+
+## Typing while you talk
+
+Two switches below **Listen in every text box**, there while it is on. Both are on to begin with.
+
+- **Type while I talk**: what is said is typed along, in the language that everything is written in. Without **Always write in
+  English** it comes word by word, as it was said. With it, what is said in English comes word by word too, and what is said in
+  another language phrase by phrase: at the end of a sentence, at a comma after four words, after 0.7 seconds without a new
+  word, or after 14 words. A phrase has to be whole before it can be translated, as other languages have another order of words.
+- **Fix it when I pause**: after a second of silence the whole text is looked at once more, from the recording, with the same
+  rules as after a tap: filling words and dropped thoughts go, corrections are carried out, and **Shorten what I say** counts.
+  The result takes the place of what was typed along, but only the part that is different is typed again.
+- A pause to think doesn't end a sentence. What is said next is looked at together with what is there already: always when the
+  sentence wasn't over, and within 30 seconds when it was, up to about 600 letters. In History it is one entry.
+- Only what MicDrop typed itself is ever changed, and only when it still stands there letter by letter. When the cursor
+  goes somewhere else in the same box, it is put right where it stands, and the cursor stays where it went. When it was changed by
+  hand, or another box has the cursor, all of it is copied instead.
+- For 0.4 seconds after a click or a key nothing is typed or changed: nobody can tell where the cursor is by then.
+- Boxes that don't tell what stands before the cursor get their text after the pause, as without this.
+- An order isn't typed along. Esc takes away again what was typed along since the last pause.
+- Without **Fix it when I pause**, what was typed along stays as it is, and only the last words are added.
+- When only "um" or "hmm" was said, nothing is typed.
+- The sound goes to OpenAI twice: as a stream while someone talks, and as a recording at the pause. Together that costs about five
+  times as much as the recording alone. Nothing is streamed until a voice is heard.
+
+## Whistling
+
+- **Whistle to press Enter**: when it is on, a whistle presses Return in the box with the cursor, so what is in it is sent.
+  It works with or without listening by itself, and also while somebody types.
+- What was said just before the whistle is typed first. When that fails, or the cursor went somewhere else, nothing is pressed.
+- What is sent can't be taken back, so it has to be sure that it is a whistle. A soft one doesn't count, and a tune counts once.
+  After half a second without a whistle the next one counts, so whoever sends one message after the other can go on whistling.
+  Someone else's whistle, also one from the loudspeaker, does.
+- For this the microphone is on as long as the cursor is in a box, and the mic in the menu bar is filled. The sound stays on
+  this Mac and isn't kept. It is off in password boxes, in calls, after a click next to the box, once the listening was
+  dropped, and when nobody has said anything or touched the Mac for five minutes.
+
 ## Orders
 
 - What starts with "mic drop" is an order: "Mic drop, turn this into bullet points." It works on the selected text, or else
   on the whole box with the cursor, and puts the result in its place. ⌘Z brings the old text back.
 - "…and put it in my clipboard" copies it instead. So does a question, or text that can't be changed. With no text, it
   writes something new. "Mic drop, turn on English" changes a setting.
-- Text on the screen is only read after "mic drop" was heard, and never in a password box. The one exception is the letter
-  before the cursor, which tells whether a space goes first.
+- Text on the screen is only read after "mic drop" was heard, and never in a password box. There are two exceptions: the
+  letter before the cursor, which tells whether a space goes first, and what MicDrop has typed itself while someone talked, to see
+  whether it is still the same. Both are compared on the Mac, and not kept.
 - When the text changed meanwhile, it is left alone, and the result is copied.
 
 ## Mochi
