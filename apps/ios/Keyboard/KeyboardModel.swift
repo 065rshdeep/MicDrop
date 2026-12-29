@@ -1007,7 +1007,22 @@ final class KeyboardModel {
             let live = live
             let heard = await live?.finish()
             guard token == dictationToken else { return }
-            let outcome = await makePipeline(history, settings: settings).process(id, heard: heard)
+            let pipeline = makePipeline(history, settings: settings)
+            // Words that are in the box already can't be an order
+            var outcome = await pipeline.process(id, heard: heard, takesOrders: live?.typed.isEmpty ?? true)
+            if case .order(let said) = outcome {
+                guard token == dictationToken, !Task.isCancelled else { return }
+                let end = await carryOut(said, settings, in: documentID, stopSession, token)
+                guard token == dictationToken, !Task.isCancelled else { return }
+                guard end == .noOrder else {
+                    Self.claimed.remove(id)
+                    processingTask = nil
+                    currentRecordID = nil
+                    self.live = nil
+                    return ended(end, id, settings, isOpen: isActive(stopSession))
+                }
+                outcome = await pipeline.process(id)
+            }
             Self.claimed.remove(id)
 
             // Cancelled meanwhile: the record is already deleted and the strip is idle; insert nothing.
@@ -1062,6 +1077,7 @@ final class KeyboardModel {
                 say(Strings.Message.nothingHeard, for: 2)
             case .failed(let error):
                 say(error.chipText, for: 3)
+            case .order: break // not asked for the second time
             }
         }
     }
@@ -1099,6 +1115,99 @@ final class KeyboardModel {
         await ProxyCursor(proxy: proxy).settle()
         return TypingRules.restyleReplacement(before: proxy.documentContextBeforeInput, inserted: text,
                                               selected: proxy.selectedText) != nil
+    }
+
+    // MARK: - Orders
+
+    /// What came of "Mic drop, …".
+    private enum OrderEnd: Equatable {
+        /// This is in the box now.
+        case written(String)
+        case done
+        /// Nothing changed, and why.
+        case refused(String)
+        /// It couldn't be asked. Its words stay in History, as those of a dictation.
+        case failed(String)
+        /// The keyboard was closed meanwhile, or the user went to another box.
+        case left
+        /// Only a sentence that begins so: it is typed.
+        case noOrder
+    }
+
+    /// Does what was asked with the text in the box the order was said in. ✕ stops it, as long as nothing was changed.
+    private func carryOut(_ said: String, _ settings: AppSettings, in field: UUID?, _ startSession: Int, _ token: UUID) async -> OrderEnd {
+        func isStill() -> Bool { token == dictationToken && isActive(startSession) && proxy?.fieldID == field }
+        guard isStill() else { return .left }
+        guard !hasSelection else { return .refused(Strings.Message.deselectFirst) }
+        backspacePressEnded() // still held, it would delete what is being changed
+        switch SpokenOrder.known(in: said) {
+        case .undo: return await step(isBack: true)
+        case .redo: return await step(isBack: false)
+        case .nothing: return .refused(Strings.Message.orderEmpty)
+        case nil: break
+        }
+        // An address or a code is nothing to rewrite, and is never sent
+        guard fieldHoldsWriting else { return .refused(Strings.Message.orderNotHere) }
+        let message = await readMessage(), place = fieldPlace, original = TypedRun(message)
+        guard isStill() else { return .left }
+        do throws(DictationError) {
+            let result = try await Self.client.carryOut(said, on: original.core, writesIn: settings.writesIn, names: settings.names)
+            guard isStill() else { return .left }
+            switch result.place {
+            case .undo: return await step(isBack: true)
+            case .redo: return await step(isBack: false)
+            case .noText: return .refused(Strings.Message.nothingToChange)
+            case .cannot: return .refused(Strings.Message.orderCannot)
+            case .dictation: return .noOrder
+            case .replace: break
+            }
+            guard result.text != original.core else { return .refused(Strings.Message.looksGood) }
+            resetTypedRun() // what they typed is learned as they typed it
+            guard await replace(message, with: original.replacement(fixed: result.text), at: place, as: .whole(UUID())) != nil else {
+                return .refused(Strings.Message.changedCannotReplace)
+            }
+            settlesBy = Self.settles(after: message)
+            updateCanProofread()
+            return .written(result.text)
+        } catch {
+            return .failed(Self.proofreadErrorText(error))
+        }
+    }
+
+    /// The same as Undo and Redo behind the three dots.
+    private func step(isBack: Bool) async -> OrderEnd {
+        guard (isBack ? undoable : redoable) != nil else { return .refused(isBack ? Strings.Message.nothingToUndo : Strings.Message.nothingToRedo) }
+        await walk(isBack: isBack, isOrder: true)?.value
+        return .done
+    }
+
+    /// History keeps what an order wrote. One that changed nothing isn't worth keeping.
+    private func ended(_ end: OrderEnd, _ id: UUID, _ settings: AppSettings, isOpen: Bool) {
+        var message: String?
+        switch end {
+        case .written(let text):
+            if settings.keepsHistory, var record = history?.all().first(where: { $0.id == id }) {
+                record.cleaned = text
+                record.status = .done
+                try? history?.update(record)
+                try? history?.deleteAudio(for: id)
+            } else {
+                try? history?.delete(id: id)
+            }
+        case .done, .noOrder: try? history?.delete(id: id)
+        case .refused(let why):
+            try? history?.delete(id: id)
+            message = why
+        case .failed(let why): message = why
+        case .left: message = Strings.Message.savedToHistory
+        }
+        guard isOpen else {
+            mic = .idle
+            if let message { Self.sayOnceOpen(message, for: 3) }
+            return
+        }
+        if let message { showChip(message, for: 3) } else { mic = .idle }
+        updateAutoCapitalization()
     }
 
     // MARK: - Cancel
@@ -1895,13 +2004,13 @@ final class KeyboardModel {
     @discardableResult func undo() -> Task<Void, Never>? { walk(isBack: true) }
     @discardableResult func redo() -> Task<Void, Never>? { walk(isBack: false) }
 
-    /// One step after the other, so that quick taps are all done.
-    private func walk(isBack: Bool) -> Task<Void, Never>? {
+    /// One step after the other, so that quick taps are all done. `isOrder`: it was said, so the mic is still busy with that.
+    private func walk(isBack: Bool, isOrder: Bool = false) -> Task<Void, Never>? {
         keyFeedback()
         let earlier = undoTask, startSession = session
         undoTask = Task {
             await earlier?.value
-            guard isActive(startSession), canWalk, !isReadingMessage, !isWriting,
+            guard isActive(startSession), canWalk || isOrder, !isReadingMessage, !isWriting,
                   let step = isBack ? undoable : redoable else { return updateMenu() }
             let (old, new) = isBack ? (step.inserted, step.removed) : (step.removed, step.inserted)
             guard let place = await replace(old, with: new, at: fieldPlace, as: nil) else { return updateMenu() }

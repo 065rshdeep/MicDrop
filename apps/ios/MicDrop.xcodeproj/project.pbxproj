@@ -20,6 +20,7 @@
 		13774D3A3792D37C53125A72 /* Stage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC28CAB208B8DD757A8C441 /* Stage.swift */; };
 		13D39B46E5B21A52434F7853 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0AAB1B9F5549B70BA58E43 /* HistoryView.swift */; };
 		18FE9CCFDA8F9FC179CEECD6 /* SuggestionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 700DD5897B60352EFDBF4B08 /* SuggestionBar.swift */; };
+		1A96FB93558A9F230F914A5E /* SaidOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44CCE6158C463AF4774D0D36 /* SaidOrderTests.swift */; };
 		1C40D5E9E9ACA9C1627E6B38 /* EmojiPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12AEE0861BD5EE78E49DE63F /* EmojiPanelView.swift */; };
 		1DE8F50684BBFFCFC3EFEA84 /* Thud.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ECBFB3786B9B7CE671167A0 /* Thud.swift */; };
 		1F78AF9D14B82274530712BD /* ClipEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3513647FA2BECD7FF7A4831A /* ClipEditorView.swift */; };
@@ -163,6 +164,7 @@
 		3B82D5B2EA2D23F45132449C /* ClipEmpty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipEmpty.swift; sourceTree = "<group>"; };
 		3F12AADA4296F0EFDB2A02DF /* ClosedMeanwhileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClosedMeanwhileTests.swift; sourceTree = "<group>"; };
 		41C7D5D0F1DC20363A2E5FFA /* CaretView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaretView.swift; sourceTree = "<group>"; };
+		44CCE6158C463AF4774D0D36 /* SaidOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaidOrderTests.swift; sourceTree = "<group>"; };
 		4608523C55EDDB9F2F7038D8 /* LiveRawTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRawTests.swift; sourceTree = "<group>"; };
 		4DC28CAB208B8DD757A8C441 /* Stage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stage.swift; sourceTree = "<group>"; };
 		4EDC04EE54FFBACC046D006E /* KeyboardGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardGridView.swift; sourceTree = "<group>"; };
@@ -291,6 +293,7 @@
 				0D11A25F69F475E029ED5129 /* PicturesTests.swift */,
 				E9744741FAE96CF9C010B48F /* PretendBox.swift */,
 				57DDD854313019D7A66A5787 /* RecorderTests.swift */,
+				44CCE6158C463AF4774D0D36 /* SaidOrderTests.swift */,
 				285043618557CF371411349E /* StyleRowTests.swift */,
 				FF0F076D1ABFF265DD3D7F6C /* ThudTests.swift */,
 				137B13E4937E7D632E1EB177 /* TypingTests.swift */,
@@ -678,6 +681,7 @@
 				6B030B5CE3D758542D067495 /* PicturesTests.swift in Sources */,
 				05D38325B4CA28D8201C6EFB /* PretendBox.swift in Sources */,
 				A1A45E3A230776FA86849EC3 /* RecorderTests.swift in Sources */,
+				1A96FB93558A9F230F914A5E /* SaidOrderTests.swift in Sources */,
 				F50915E9CEED5CA6CEA44922 /* SilkWave.swift in Sources */,
 				A16CA6FD20DFE9E2D46C07B2 /* StyleRowTests.swift in Sources */,
 				00B53566375E5E057700676C /* StyleSwitch.swift in Sources */,
