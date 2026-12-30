@@ -8,7 +8,7 @@
   ],
   "app": ["setup", "setup-dark", "home", "home-dark", "history", "history-open", "history-empty", "history-off", "history-off-empty",
           "copies", "copies-off", "settings", "settings-names", "key-entry"],
-  "ios": ["home-large", "copies-asked", "copies-asked-empty"],
+  "ios": ["home-large", "copies-asked", "copies-asked-empty", "copies-named"],
   "android": ["languages"],
   "content": {
     "suggestions": ["meeting", "meet", "meetings"],

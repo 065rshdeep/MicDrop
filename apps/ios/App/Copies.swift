@@ -73,6 +73,9 @@ final class Copies {
     func goesToSettings() { access.openedSettings() }
 
     func setFavourite(_ clip: Clip, _ on: Bool) { change { $0.setFavourite(clip.id, on, now: Date()) } }
+    func setName(_ clip: Clip, _ name: String) { change { $0.setName(clip.id, name, now: Date()) } }
+    /// One that was written here, not copied. Also while copies aren't kept.
+    func save(_ text: String, name: String) { change { $0.save(text, name: name, now: Date()) } }
     func delete(_ clip: Clip) { change { $0.delete(clip.id) } }
     /// All but the favourites.
     func clear() {
