@@ -44,7 +44,7 @@ final class LiveRawTests: XCTestCase {
 
     func testWordsGoInWhileTheyAreSaid() {
         box.before = "Hi Ram."
-        XCTAssertEqual(say("um ", "so ", "let's"), ["Hi Ram. um", "Hi Ram. um so", "Hi Ram. um so let's"])
+        XCTAssertEqual(say("um ", "so ", "let's"), ["Hi Ram.", "Hi Ram. um so", "Hi Ram. um so let's"], "After um, it could still be an order")
         XCTAssertEqual(live.typed, " um so let's")
     }
 
@@ -76,16 +76,23 @@ final class LiveRawTests: XCTestCase {
         XCTAssertEqual(box.before, "Hi Ram. Um, so let's meet on Tuesday, no, Wednesday at six")
     }
 
+    /// Its first words wait until it is clear that they are none.
+    func testAnOrderIsNotTyped() {
+        XCTAssertEqual(say("Mic ", "drop, ", "translate ", "this "), ["", "", "", ""])
+        live = LiveTyping(line: line, field: box.documentIdentifier, box: { [box] in box })
+        XCTAssertEqual(say("Make ", "it ", "short "), ["", "Make it", "Make it short"])
+    }
+
     func testNothingIsTypedInAnotherBoxOrOverASelection() {
-        _ = say("um")
+        _ = say("um ", "so ")
         box.documentIdentifier = UUID()
-        line.onText?("um so")
-        XCTAssertEqual(box.before, "um")
+        line.onText?("um so let's")
+        XCTAssertEqual(box.before, "um so")
     }
 
     func testTheEndIsPutRight() async {
         // All of it was heard, the last words after the tap
-        _ = say("um ", "so")
+        _ = say("um ", "so ")
         let inserted = await model.settle(live, as: "um so let's meet")
         XCTAssertEqual(box.before, "um so let's meet")
         XCTAssertEqual(inserted, "um so let's meet")
@@ -93,7 +100,7 @@ final class LiveRawTests: XCTestCase {
 
     func testTheRecordingReplacesTheWordsOfABrokenLine() async {
         box.before = "Hi Ram."
-        _ = say("um ", "sew")
+        _ = say("um ", "sew ")
         line.end = ("um sew", false)
         let heard = await live.finish()
         XCTAssertNil(heard)
@@ -116,7 +123,7 @@ final class LiveRawTests: XCTestCase {
         for wait in [0, 15, 45, 80, 150] {
             box.before = "Hi Ram."
             live = LiveTyping(line: line, field: box.documentIdentifier, box: { [box] in box })
-            _ = say("um ", "sew")
+            _ = say("um ", "sew ")
             model.live = live
             model.mic = .processing
             let end = Task { await model.settle(live, as: "um so let's meet") }
@@ -145,7 +152,7 @@ final class LiveRawTests: XCTestCase {
     }
 
     func testWhatWasTypedBetweenIsLeftAlone() async {
-        _ = say("um ", "so")
+        _ = say("um ", "so ")
         box.before += "x"
         let inserted = await model.settle(live, as: "um so let's meet")
         XCTAssertNil(inserted)

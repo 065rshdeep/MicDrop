@@ -52,6 +52,33 @@ extension StubbedNetwork {
         if !rawMode { #expect(sent[1].contains("often says these names") && sent[1].contains(": Lumbini.")) }
     }
 
+    /// The keyboard carries it out. Until that is done its words are in History, so nothing is lost when the keyboard goes away.
+    @Test(arguments: [false, true]) func anOrderIsNotWritten(rawMode: Bool) async throws {
+        StubURLProtocol.reset(ok("x"), routes: [transcribePath: ok(#"{"text":"Mic drop, translate this in Nepali"}"#), cleanupPath: chat("WRONG")])
+        let (p, store, rec) = try setup(rawMode: rawMode)
+        #expect(await p.process(rec.id, takesOrders: true) == .order("Mic drop, translate this in Nepali"))
+        #expect(StubURLProtocol.requests.count == 1)
+        let r = try current(store, rec.id)
+        #expect(r.status == .rawOnly && r.raw == "Mic drop, translate this in Nepali" && r.processingUntil == nil && r.lastError == nil)
+    }
+
+    /// "Mic drop is a nice keyboard": OpenAI says it is no order, so it is written as any other dictation, without hearing it again.
+    @Test func whatIsNoOrderAfterAllIsWritten() async throws {
+        StubURLProtocol.reset(ok("x"), routes: [transcribePath: ok(#"{"text":"mic drop is nice"}"#), cleanupPath: chat("Mic drop is nice.")])
+        let (p, store, rec) = try setup()
+        #expect(await p.process(rec.id, takesOrders: true) == .order("mic drop is nice"))
+        #expect(await p.process(rec.id) == .insert("Mic drop is nice."))
+        #expect(StubURLProtocol.requests.count == 2)
+        #expect(try current(store, rec.id).status == .done)
+    }
+
+    /// In History there is no box it could be about.
+    @Test func withoutABoxAnOrderIsOnlyWords() async throws {
+        StubURLProtocol.reset(ok("x"), routes: [transcribePath: ok(#"{"text":"mic drop, undo"}"#), cleanupPath: chat("Mic drop, undo.")])
+        let (p, _, rec) = try setup()
+        #expect(await p.process(rec.id) == .insert("Mic drop, undo."))
+    }
+
     @Test func blankTranscriptReturnsNothingAndMakesNoCleanupCall() async throws {
         StubURLProtocol.reset(ok("x"), routes: [transcribePath: ok(#"{"text":"  \n"}"#)])
         let (p, store, rec) = try setup()

@@ -40,7 +40,8 @@ enum TryOut {
 
     /// What was "said", and how each style writes it.
     static func answer(to body: String, isAudio: Bool) -> String {
-        if isAudio { return spoken }
+        if isAudio { return said ?? spoken }
+        if body.contains("You carry out one spoken order") { return order(in: body) }
         if body.contains(spoken), let language = translated.keys.first(where: { body.contains("Output language: \($0),") }) { return translated[language] ?? "" }
         if body.contains("Output language: NEPALI") { return body.contains("You tidy up") ? "मलाई भोलि phone गर है।" : "भोलि phone गर" }
         if body.contains("Output language: ENGLISH"), text(in: body) == "malai bholi phone gara hai" { return body.contains("You tidy up") ? "Call me tomorrow, okay?" : "Give me a call tomorrow, okay?" }
@@ -56,6 +57,30 @@ enum TryOut {
         if body.contains("level: BALANCED") { return "And tell me which place you like, and I'll book it." }
         return "Tell me which place you like and I'll book it."
     }
+
+    /// What was "said" instead, to try an order: `xcrun simctl spawn booted defaults write <app group> tryOutSays "Mic drop, …"`.
+    nonisolated(unsafe) static var says: String?
+    private static var said: String? { says ?? UserDefaults.appGroup?.string(forKey: "tryOutSays") }
+
+    private static func order(in body: String) -> String {
+        let text = text(in: body), order = said?.lowercased() ?? ""
+        func answer(_ place: SpokenOrder.Place, _ text: String = "") -> String {
+            (try? JSONEncoder().encode(["place": place.rawValue, "text": text])).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        }
+        if order.contains("nice keyboard") { return answer(.dictation) }
+        if order.contains("go back") { return answer(.undo) }
+        if order.contains("bring it again") { return answer(.redo) }
+        if order.contains("something odd") { return "no answer to an order" }
+        if order.contains("send") { return answer(.cannot) }
+        if order.contains("write") { return answer(.replace, "Sorry, I'm busy today. How about tomorrow?") }
+        if text.isEmpty { return answer(.noText) }
+        if order.contains("english") { return answer(.replace, english[text] ?? "Call me tomorrow, okay?") }
+        if order.contains("formal") { return answer(.replace, formal[text] ?? polished(text)) }
+        return answer(.replace, polished(text))
+    }
+
+    private static let english = ["kal milte hain, 6 baje": "See you tomorrow at 6."]
+    private static let formal = ["hey can u send me the files": "Could you please send me the files?"]
 
     private static func text(in body: String) -> String {
         guard let end = body.range(of: "\n</text>", options: .backwards),
