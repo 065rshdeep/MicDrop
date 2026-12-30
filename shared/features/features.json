@@ -797,6 +797,31 @@
         "different": "It isn't a keyboard."
       }
     },
+    "typing.bare": {
+      "page": "typing.md",
+      "title": "Without keys",
+      "ios": {
+        "done": [
+          "WithoutKeysTests: testItIsOffUntilItIsTurnedOn",
+          "WithoutKeysTests: testEverythingHasRoomOnEveryiPhone",
+          "WithoutKeysTests: testAllTheKeysAreOneTapAway",
+          "WithoutKeysTests: testTheKeyboardGrowsForItsKeys",
+          "WithoutKeysTests: testReturnAndDelete",
+          "WithoutKeysTests: testItGrowsOnlyForWhatNeedsRoom",
+          "picture: bare-keys-light",
+          "picture: bare-keys-light-opened",
+          "picture: bare-voice-listening",
+          "picture: bare-voice-done",
+          "picture: bare-clipboard"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "different": "It isn't a keyboard."
+      }
+    },
     "typing.passwords": {
       "page": "typing.md",
       "title": "Boxes for passwords",
@@ -1722,6 +1747,22 @@
       },
       "mac": {
         "different": "The switch is with the list on the card."
+      }
+    },
+    "settings.advanced": {
+      "page": "settings.md",
+      "title": "Advanced",
+      "ios": {
+        "done": [
+          "HistoryStoreTests: settingsRoundTripAndDefaults",
+          "picture: settings-advanced"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "different": "It isn't a keyboard."
       }
     },
     "key.safe": {

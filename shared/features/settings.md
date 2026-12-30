@@ -56,4 +56,9 @@ On to begin with. See [Turned off](history.md#turned-off).
 Off to begin with. Clearing leaves the favourites. See `clipboard.md`. Both are in the menu of the
 [Clipboard tab](clipboard.md#clipboard-tab).
 
+## Advanced
+
+A row "Advanced (have fun)" that opens where it is, and is closed to begin with. In it is a switch, off to begin with: the
+[keyboard without keys](typing.md#without-keys).
+
 Every change counts from the next time the keyboard opens, at the latest.
