@@ -24,13 +24,22 @@ struct ClipNameTests {
     }
 
     /// Or it wouldn't be clear which one is meant.
-    @Test(arguments: ["Home address", "home address", "HOME  address", "Home-address"])
+    @Test(arguments: ["Home address", "home address", "HOME  address", "Home-address", "homeaddress"])
     func aNameIsOnOneText(again: String) throws {
         var list = list("old address", "new address")
         list.setName(try id("old address", in: list), "Home address", now: now)
         list.setName(try id("new address", in: list), again, now: now + 1)
         #expect(list.clips.first { $0.text == "old address" }?.name == nil)
         #expect(list.favourites.map(\.text) == ["new address", "old address"])
+    }
+
+    /// Only capitals, spaces and hyphens make no other name. No name goes without a word.
+    @Test(arguments: [("Work 🏠", "Work 💼"), ("C++", "C#"), ("Mom", "Mom ❤️"), ("🏠", "💼"), ("Bank (old)", "Bank (new)"), ("Rent?", "Rent!"), ("-", "+")])
+    func twoNamesThatDifferBothStay(first: String, second: String) throws {
+        var list = list("one", "two")
+        list.setName(try id("one", in: list), first, now: now)
+        list.setName(try id("two", in: list), second, now: now + 1)
+        #expect(list.favourites.map(\.name) == [second, first])
     }
 
     @Test func withoutItsNameItIsStillAFavourite() throws {
@@ -63,6 +72,18 @@ struct ClipNameTests {
         list.save(" ", name: "Nothing", now: now + 7)
         #expect(list.favourites.map(\.text) == ["one", "three"] && list.recent.map(\.text) == ["two"])
         #expect(list.favourites.map(\.name) == ["Number", nil])
+    }
+
+    /// A favourite doesn't count towards the recent ones, so writing one takes none of them away.
+    @Test func aTextWrittenInTheAppTakesNoCopyAway() {
+        var list = ClipList()
+        for i in 0..<ClipList.maxRecent { list.add("copy \(i)", now: now + Double(i)) }
+        list.save("sam@example.com", name: "Mail", now: now + 200)
+        list.save("no name", name: "", now: now + 201)
+        #expect(list.recent.count == ClipList.maxRecent && list.recent.last?.text == "copy 0")
+        #expect(list.favourites.map(\.text) == ["no name", "sam@example.com"])
+        list.save("copy 5", name: "", now: now + 202) // one that was copied leaves them, and nothing else does
+        #expect(list.recent.count == ClipList.maxRecent - 1 && list.recent.last?.text == "copy 0")
     }
 
     @Test func aNameIsNotALetter() throws {

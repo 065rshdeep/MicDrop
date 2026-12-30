@@ -1206,6 +1206,8 @@
         "done": [
           "ClipNameTests: oneWithANameStays",
           "ClipNameTests: aNameIsOnOneText",
+          "ClipNameTests: twoNamesThatDifferBothStay",
+          "ClipNameTests: aTextWrittenInTheAppTakesNoCopyAway",
           "ClipNameTests: withoutItsNameItIsStillAFavourite",
           "ClipNameTests: theNameStaysWhenTheTextChanges",
           "ClipNameTests: aTextWrittenInTheAppIsThereOnce",

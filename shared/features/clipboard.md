@@ -84,8 +84,9 @@ Text that was copied, to use again. Off until it is turned on.
 - Both ask in iOS's own alert. The field for a new text has one line, so iOS makes a space of a line break that is pasted there. One that
   was copied keeps its lines.
 - A text with a name is a favourite, and so is one that was written there: they stay until they are deleted. One that no longer is a
-  favourite loses its name.
-- A name is on one text. Given to another, it goes there. Capitals, spaces and hyphens make no other name. It has up to 40 characters.
+  favourite loses its name. Writing one never makes the oldest copy go.
+- A name is on one text. Given to another, it goes there. Capitals, spaces and hyphens make no other name; everything else does, so
+  "Work 🏠" and "Work 💼" are two. It has up to 40 characters.
 - The row and the card show the name, with the text below. A tap types or copies the text, never the name.
 - Editing the text keeps its name. When it becomes the same as another one, the name of either stays.
 - Names are kept with the texts, on the device, and never sent anywhere.

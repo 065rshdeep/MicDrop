@@ -41,12 +41,18 @@ public struct ClipList: Codable, Equatable, Sendable {
 
     public mutating func add(_ text: String, now: Date) {
         guard Self.isWorthKeeping(text) else { return }
+        _ = put(text, now: now)
+        prune(now: now)
+    }
+
+    /// Where it is now. The list may be too long after it.
+    private mutating func put(_ text: String, now: Date) -> Int {
         if let i = clips.firstIndex(where: { Self.same($0.text, text) }) {
             clips[i].copiedAt = now
-        } else {
-            clips.append(Clip(id: UUID(), text: text, copiedAt: now))
+            return i
         }
-        prune(now: now)
+        clips.append(Clip(id: UUID(), text: text, copiedAt: now))
+        return clips.count - 1
     }
 
     /// Nothing happens when the new text isn't worth keeping. Another one with the same text goes, and passes on that it was a favourite,
@@ -73,17 +79,18 @@ public struct ClipList: Codable, Equatable, Sendable {
         guard let i = clips.firstIndex(where: { $0.id == id }) else { return }
         let name = Self.cleanName(name)
         guard !name.isEmpty else { return clips[i].name = nil }
-        for j in clips.indices where clips[j].name.map({ Self.nameWords($0) == Self.nameWords(name) }) == true { clips[j].name = nil }
+        for j in clips.indices where clips[j].name.map({ Self.isSameName($0, name) }) == true { clips[j].name = nil }
         clips[i].name = name
         if !clips[i].isFavourite { clips[i].favouriteSince = now }
     }
 
-    /// A text that was written in the app, not copied: a favourite, with or without a name.
+    /// A text that was written in the app, not copied: a favourite, with or without a name. It is one before the list is cut, or the
+    /// oldest copy would make room for it.
     public mutating func save(_ text: String, name: String, now: Date) {
         guard Self.isWorthKeeping(text) else { return }
-        add(text, now: now)
-        guard let id = clips.first(where: { Self.same($0.text, text) })?.id else { return }
-        setFavourite(id, true, now: now)
+        let i = put(text, now: now), id = clips[i].id
+        if !clips[i].isFavourite { clips[i].favouriteSince = now }
+        prune(now: now)
         if !Self.cleanName(name).isEmpty { setName(id, name, now: now) }
     }
 
@@ -92,10 +99,13 @@ public struct ClipList: Codable, Equatable, Sendable {
         return name.prefix(longestName).trimmingCharacters(in: .whitespaces)
     }
 
-    /// "Home address" and "home-address" are the same name. One without letters is only itself.
-    private static func nameWords(_ name: String) -> [String] {
-        let words = name.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
-        return words.isEmpty ? [name] : words
+    /// "Home address" and "home-address" are the same name. "Work 🏠" and "Work 💼" are two, and so are "C++" and "C#".
+    static func isSameName(_ a: String, _ b: String) -> Bool {
+        func core(_ name: String) -> String {
+            let core = name.lowercased().filter { !$0.isWhitespace && !"-‐‑".contains($0) }
+            return core.isEmpty ? name : core
+        }
+        return core(a) == core(b)
     }
 
     public mutating func delete(_ id: UUID) { clips.removeAll { $0.id == id } }
