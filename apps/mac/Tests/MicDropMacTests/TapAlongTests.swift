@@ -41,7 +41,7 @@ import Testing
 
     final class Line: LiveLine, @unchecked Sendable {
         @MainActor var onText: (@MainActor (String) -> Void)?
-        @MainActor private(set) var all = ""
+        @MainActor var all = ""
         func open() {}
         func add(_ sound: Data) {}
         func finish() async -> (text: String, isWhole: Bool) { await (all, true) }
@@ -115,6 +115,84 @@ import Testing
         #expect(box.text == "Yes." && !box.writes.contains { $0.contains("Too late") })
     }
 
+    /// Return waits for the last words. What was put right at a pause isn't looked at again.
+    @Test func beforeReturnTheRestIsWrittenAndPutRight() async {
+        var asked: [String] = []
+        let writer = writer { said, _ in asked.append(said); return said.contains("bring") ? "Let's meet, and bring the plan." : "Let's meet." }
+        line.say("um let's meet ")
+        #expect(await wait { box.text == "Let's meet." })
+        line.say("and bring the")
+        line.all += " plan"
+        writer.release(sending: true)
+        #expect(await writer.writeRest(tidying: true))
+        #expect(box.text == "Let's meet, and bring the plan." && writer.written == box.text)
+        #expect(asked == ["um let's meet", "um let's meet and bring the plan"])
+    }
+
+    @Test func whatWasPutRightIsSentAsItIs() async {
+        var asked = 0
+        let writer = writer { _, _ in asked += 1; return "Yes." }
+        line.say("um yes ")
+        #expect(await wait { box.text == "Yes." })
+        let writes = box.writes.count
+        writer.release(sending: true)
+        #expect(await writer.writeRest(tidying: true))
+        #expect(asked == 1 && box.writes.count == writes && box.text == "Yes.")
+    }
+
+    /// Return in the middle of putting it right: that is waited for, not begun anew.
+    @Test func whatIsBeingPutRightIsWaitedFor() async {
+        var asked = 0
+        let writer = writer { _, _ in asked += 1; try? await Task.sleep(for: .milliseconds(300)); return "Yes." }
+        line.say("um yes ")
+        #expect(await wait { asked == 1 })
+        writer.release(sending: true)
+        #expect(await writer.writeRest(tidying: true))
+        #expect(asked == 1 && box.text == "Yes.")
+    }
+
+    @Test func withoutAnAnswerTheWordsAreSentAsTheyWereSaid() async {
+        let writer = writer { _, _ in nil }
+        line.say("um yes ")
+        #expect(await wait { box.text == "um yes" })
+        line.all += "we can"
+        writer.release(sending: true)
+        #expect(await writer.writeRest(tidying: true))
+        #expect(box.text == "um yes we can")
+    }
+
+    /// Whoever put a letter right by hand still sends it: nothing is missing in the box, and nothing of it is changed.
+    @Test func whatWasChangedByHandIsLeftAlone() async {
+        let writer = writer { _, _ in "Yes." }
+        line.say("um yes ")
+        #expect(await wait { box.text == "Yes." })
+        box.text = "Yess."; box.cursor.location = 5
+        writer.release(sending: true)
+        #expect(await writer.writeRest(tidying: true))
+        #expect(box.text == "Yess.")
+    }
+
+    /// Words that aren't in the box: then nothing is sent.
+    @Test func missingWordsAreNoticed() async {
+        let writer = writer { _, _ in "Yes." }
+        line.say("um yes ")
+        #expect(await wait { box.text == "Yes." })
+        box.isOurs = false; box.text = ""; box.cursor.location = 0
+        line.all += "and no"
+        writer.release(sending: true)
+        #expect(await !writer.writeRest(tidying: true))
+        #expect(box.text.isEmpty)
+    }
+
+    @Test func aLongTextIsPutRightFromTheRecording() async {
+        let writer = writer { _, _ in "Short." }
+        line.say(String(repeating: "word ", count: 3 * BoxText.long / 5 + 1))
+        #expect(await wait { box.text.hasSuffix("word") })
+        writer.release(sending: true)
+        #expect(await !writer.writeRest(tidying: true))
+        #expect(box.text != "Short.")
+    }
+
     @Test func escTakesAllOfItAway() async {
         box.text = "Hi."; box.cursor.location = 3
         let writer = writer { _, _ in "Yes." }
@@ -147,9 +225,9 @@ import Testing
     @Test func anOrderIsNotPutRight() async {
         var isAsked = false
         let writer = writer { _, _ in isAsked = true; return "Wrong." }
-        line.say("See you at six. Mic drop, make it polite ")
+        line.say("Mic drop, make it polite ")
         try? await Task.sleep(for: .seconds(1.6))
-        #expect(box.text == "See you at six." && !isAsked && writer.isOrder)
+        #expect(box.text.isEmpty && !isAsked && writer.isOrder)
         writer.leave()
     }
 

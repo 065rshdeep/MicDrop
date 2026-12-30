@@ -44,10 +44,13 @@ final class AppController: NSObject, NSApplicationDelegate {
     private var recording: DictationRecord?
     /// The microphone went away while the user talked, so the end may be missing.
     private var wasCut = false
-    /// Where the cursor was when the talking started.
+    /// Where the cursor was when the talking started, and in which app.
     private var start: Task<Place?, Never>?
     /// macOS shows none of our windows, not even new ones. Only another start helps then.
     private(set) var isUnseen = false
+    private var startApp: pid_t?
+    /// Return ended the talking, and waits until the words are written.
+    private var sending: Return?
     /// Listening by itself, when that is turned on: which box has the cursor, and what is said there.
     let boxes = BoxWatcher()
     let ear: BoxListener
@@ -119,6 +122,8 @@ final class AppController: NSObject, NSApplicationDelegate {
 
         watcher.onAction = { [weak self] in self?.handle($0) }
         choices.$shortcut.sink { [weak self] in self?.watcher.shortcut = $0 }.store(in: &following)
+        // Listening by itself, it goes on after a message is sent
+        choices.$listensInBoxes.sink { [weak self] in self?.watcher.onReturn = $0 ? nil : { self?.returnComes() ?? false } }.store(in: &following)
         clipboard.onChange = { [weak self] in if self?.card.model.isOpen == true { self?.showClips() } }
         choices.$keepsClipboard.sink { [weak self] in self?.keepClipboard($0) }.store(in: &following)
         note.model.$state.sink { [weak self] state in
@@ -357,6 +362,8 @@ final class AppController: NSObject, NSApplicationDelegate {
         let app = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let start = Task { () -> Place? in if let app { await ScreenReader.place(in: app) } else { nil } }
         self.start = start
+        startApp = app
+        sending = nil
         note.show(.starting)
         limit = Timer.scheduledTimer(withTimeInterval: Self.longest, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.watcher.timeUp() }
@@ -433,8 +440,9 @@ final class AppController: NSObject, NSApplicationDelegate {
         let held = live?.isHeld == true ? live : nil
         if let held { held.release() } else { stopLive() }
         live = nil
-        let along = tapped?.writer
-        if let (writer, sound) = tapped { writer.release { await sound.hush() } }
+        let along = tapped?.writer, sending = sending
+        self.sending = nil
+        if let (writer, sound) = tapped { writer.release(sending: sending != nil) { await sound.hush() } }
         tapped = nil
         // What was typed already stays
         let leave = { [weak self] in held?.stop(); if let along { along.leave(); self?.isPutRight() } }
@@ -448,7 +456,7 @@ final class AppController: NSObject, NSApplicationDelegate {
             guard let clip, clip.seconds >= 0.3 else {
                 try? self.history.delete(id: record.id)
                 leave()
-                self.settle(wasCut ? .message(MacText.Note.noMicrophone, good: false) : nil)
+                if let sending, !wasCut { self.inTurn(sending: sending) { Ending(isIn: true) } } else { self.settle(wasCut ? .message(MacText.Note.noMicrophone, good: false) : nil) }
                 return
             }
             if !MochiPointer.drops { self.play("Pop") } // else it is heard when it lands
@@ -457,9 +465,28 @@ final class AppController: NSObject, NSApplicationDelegate {
                 record.duration = clip.seconds
                 record.status = .pending
                 try self.history.update(record)
-                if let held { self.end(held, record, for: target, wasCut) } else if let along { self.end(along, record, for: target, wasCut) } else { self.write(record.id, for: target, wasCut) }
+                if let held { self.end(held, record, for: target, wasCut, sending) } else if let along { self.end(along, record, for: target, wasCut, sending) } else { self.write(record.id, for: target, wasCut, sending) }
             } catch { leave(); self.settle(.message(MacText.Note.cannotSave, good: false)) }
         }
+    }
+
+    /// Return, pressed while it listened: in which box, and when.
+    private struct Return { let place: Task<Place, Never>, at: TimeInterval }
+
+    /// True when it waits until the words are in the box, as it would send the message without them. In another app than the one they are
+    /// for, it has nothing to wait for.
+    private func returnComes() -> Bool {
+        guard recording != nil, let app = startApp, app == NSWorkspace.shared.frontmostApplication?.processIdentifier else { return false }
+        sending = Return(place: Task { await ScreenReader.glance(at: app, wakes: false) }, at: ProcessInfo.processInfo.systemUptime)
+        return true
+    }
+
+    /// Now it can be pressed, unless it would do something else by now. `isWritten`: the label of a box can change with its first words.
+    private func press(_ sending: Return, isWritten: Bool) async {
+        let place = await sending.place.value, now = await ScreenReader.glance(at: place.app, wakes: false)
+        if let old = place.focus, let new = now.focus { guard CFEqual(old, new), isWritten || place.label == now.label else { return } }
+        guard isOpen(place), watcher.typedAt <= sending.at else { return }
+        watcher.pressReturn()
     }
 
     /// The box it started in. When it started outside any box, the one that has the cursor when the talking stops, in the same app.
@@ -503,7 +530,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     /// nothing that is in the way for a moment keeps it off, and it can't stay on where it shouldn't be.
     private func keepUp() {
         let now = ProcessInfo.processInfo.systemUptime
-        let isLeft = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!) > Self.patience && now - ear.heardAt > Self.patience
+        let isLeft = recording == nil && CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!) > Self.patience && now - ear.heardAt > Self.patience
         // Not in our own card, not in a password box, and nowhere once it was dropped
         let box = card.model.isOpen || IsSecureEventInputEnabled() || isLeft || choices.isDropped ? nil : boxes.box
         // While the shortcut is in use, that one listens: for as long as you like
@@ -581,30 +608,34 @@ final class AppController: NSObject, NSApplicationDelegate {
     }
 
     /// After a tap: most of it is written already.
-    private func end(_ writer: BoxWriter, _ record: DictationRecord, for target: Task<Place?, Never>, _ wasCut: Bool) {
-        inTurn(wasCut: wasCut) { [self] in
+    private func end(_ writer: BoxWriter, _ record: DictationRecord, for target: Task<Place?, Never>, _ wasCut: Bool, _ sending: Return?) {
+        inTurn(wasCut: wasCut, sending: sending) { [self] in
             defer { boxText = nil; isPutRight() } // what is said next is another text
             boxText = nil
-            return await end(writer, record, for: target)
+            return await end(writer, record, for: target, isQuick: sending != nil)
         }
     }
 
-    private func end(_ writer: BoxWriter, _ record: DictationRecord, for place: Task<Place?, Never>) async -> Ending {
+    /// `isQuick`: Return waits for it, so the recording isn't sent when what is missing was heard already.
+    private func end(_ writer: BoxWriter, _ record: DictationRecord, for place: Task<Place?, Never>, isQuick: Bool = false) async -> Ending {
+        let tidies = choices.fixesAtPause
         // Only the last words are missing
-        if !choices.fixesAtPause, await writer.writeRest() {
+        if isQuick || !tidies, await writer.writeRest(tidying: tidies) {
             var record = record
             record.raw = await writer.everything()
-            record.status = record.raw?.isBlank ?? true ? .empty : .done
+            if tidies { record.cleaned = writer.written }
+            record.status = (record.cleaned ?? record.raw)?.isBlank ?? true ? .empty : .done
             try? history.update(record)
             try? choices.savesHistory && record.status == .done ? history.deleteAudio(for: record.id) : history.delete(id: record.id)
-            return record.status == .done ? Ending() : Ending(message: .message(MacText.Note.nothingHeard, good: false))
+            return record.status == .done ? Ending(isIn: isQuick) : Ending(message: .message(MacText.Note.nothingHeard, good: false))
         }
         return await run(record.id, for: place.value, along: writer)
     }
 
     /// Presses Return in the box with the cursor. What was said just before is typed first; when that fails, nothing is sent.
+    /// After a tap it ends the talking too, like the key.
     private func whistled() {
-        guard let box = boxes.box, recording == nil else { return }
+        guard let box = boxes.box, !watcher.enter(), recording == nil else { return }
         let before = notLanded
         // As the box is now: in many chats its label changes with the first message
         let place = Task { await ScreenReader.glance(at: box.app, wakes: false) }
@@ -651,21 +682,30 @@ final class AppController: NSObject, NSApplicationDelegate {
     private struct Ending {
         var message: TalkModel.State?
         var seconds: Double = 4
+        /// The app has put them in already. Otherwise it needs a moment before the next key.
+        var isIn = false
         /// The words are at the cursor, and nothing is left for the user to do.
         @MainActor var isTyped: Bool { message == nil || message == AppController.alsoCopied.message }
+        /// Nobody said anything, so nothing is missing either.
+        @MainActor var isNothing: Bool { message == .message(MacText.Note.nothingHeard, good: false) }
         /// Also those that an order wrote over others.
         @MainActor var isLanded: Bool { isTyped || message == .message(MacText.Note.done, good: true) }
     }
 
     /// One after the other, so two quick dictations land in the order they were said.
-    /// `wasCut`: once the words are typed, a note says to check the end.
-    private func inTurn(wasCut: Bool = false, _ work: @escaping @MainActor () async -> Ending) {
+    /// `wasCut`: once the words are typed, a note says to check the end. `sending`: then Return is pressed, but never when some of
+    /// them are missing.
+    private func inTurn(wasCut: Bool = false, sending: Return? = nil, _ work: @escaping @MainActor () async -> Ending) {
         jobs += 1
         let before = lastJob
         lastJob = Task {
             await before?.value // which may have changed a setting
             var end = await work()
             if !end.isLanded { notLanded += 1 }
+            if let sending, !wasCut, end.isLanded || end.isNothing {
+                if end.isLanded, !end.isIn { try? await Task.sleep(for: .milliseconds(250)) }
+                await press(sending, isWritten: !end.isNothing)
+            }
             if wasCut, end.isTyped { end = Ending(message: .message(MacText.Note.microphoneStopped, good: false), seconds: 6) }
             jobs -= 1
             settle(end.message, seconds: end.seconds)
@@ -674,8 +714,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     }
 
     /// After holding: the words are typed already, but for the last ones. They stay as they were said.
-    private func end(_ held: LiveTyping, _ record: DictationRecord, for target: Task<Place?, Never>, _ wasCut: Bool) {
-        inTurn(wasCut: wasCut) { [self] in
+    private func end(_ held: LiveTyping, _ record: DictationRecord, for target: Task<Place?, Never>, _ wasCut: Bool, _ sending: Return?) {
+        inTurn(wasCut: wasCut, sending: sending) { [self] in
             @MainActor func keep(_ text: String) {
                 var record = record
                 record.raw = text
@@ -696,8 +736,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     }
 
     /// `byItself`: nobody pressed a key, so a cough that has no words is nothing to talk about.
-    private func write(_ id: UUID, for target: Task<Place?, Never>?, _ wasCut: Bool = false, byItself: Bool = false) {
-        inTurn(wasCut: wasCut) { [self] in
+    private func write(_ id: UUID, for target: Task<Place?, Never>?, _ wasCut: Bool = false, _ sending: Return? = nil, byItself: Bool = false) {
+        inTurn(wasCut: wasCut, sending: sending) { [self] in
             let end = await run(id, for: target?.value)
             return byItself && end.message == .message(MacText.Note.nothingHeard, good: false) ? Ending() : end
         }

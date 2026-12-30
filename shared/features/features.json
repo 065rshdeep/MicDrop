@@ -2025,6 +2025,32 @@
         "byHand": "Start talking, click into a password box, and click the mic in the menu bar: it stops."
       }
     },
+    "mac.return": {
+      "page": "mac.md",
+      "title": "Return ends the talking",
+      "ios": {
+        "different": "Only the Mac app has this."
+      },
+      "android": {
+        "different": "Only the Mac app has this."
+      },
+      "mac": {
+        "done": [
+          "MicDropMacTests: returnEndsTheTalking",
+          "MicDropMacTests: itOnlyKnowsWhenSomebodyTyped",
+          "SomeAppsTests: returnIsOnlyReservedWhileItListens",
+          "SomeAppsTests: aWhistleEndsTheTalkingToo",
+          "TapAlongTests: beforeReturnTheRestIsWrittenAndPutRight",
+          "TapAlongTests: whatWasPutRightIsSentAsItIs",
+          "TapAlongTests: whatIsBeingPutRightIsWaitedFor",
+          "TapAlongTests: withoutAnAnswerTheWordsAreSentAsTheyWereSaid",
+          "TapAlongTests: whatWasChangedByHandIsLeftAlone",
+          "TapAlongTests: missingWordsAreNoticed",
+          "TapAlongTests: aLongTextIsPutRightFromTheRecording"
+        ],
+        "byHand": "./selftest.sh along presses it in a window. In a chat: tap the shortcut, talk, and press Return: the message is sent whole, and MicDrop is off."
+      }
+    },
     "mac.place": {
       "page": "mac.md",
       "title": "Where the words go",

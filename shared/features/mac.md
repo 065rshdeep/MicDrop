@@ -14,10 +14,26 @@ The Mac app isn't a keyboard. It types into whatever app is in front, and shows 
   a note to check the end.
 - It does nothing in a password box: macOS keeps the keys from every app there. The card says so.
 - Since macOS 27.3 MicDrop can be allowed for some apps only. Then macOS shows it no keys, so it reserves the shortcut, and
-  Esc while it listens. It sees no other key. ⌥, ⌘ or ⌃ alone can't be reserved: that needs access to all apps, and the
+  Esc and Return while it listens. It sees no other key. ⌥, ⌘ or ⌃ alone can't be reserved: that needs access to all apps, and the
   card says so.
 - While it listens, a click on the mic in the menu bar ends the talking too. That also works when a password box has the
   cursor by then.
+
+## Return ends the talking
+
+- While **Listen in every text box** is off, Return and Enter end the talking, after a tap and while the shortcut is held. With it
+  on, Return is only for the app in front, and MicDrop goes on listening.
+- MicDrop stops listening at once. When something of what was said isn't in the box yet, Return waits for that: a message is never sent
+  without its last words. Then MicDrop presses it, once.
+- What was typed along is there already, so only the last words are added. With **Fix it when I pause** on, what came after the last pause is put
+  right from the words that were heard, which is quicker than from the recording. Above 1,800 letters the recording is used.
+- When the words couldn't be written, Return isn't pressed, and the note next to the pointer says where they are. When nothing
+  was said, it is pressed.
+- It isn't pressed either when another box or app has the cursor by then, or when somebody typed meanwhile. A second Return isn't
+  held back.
+- In another app than the one the talking started in, Return is for that app, at once.
+- With **Whistle to press Enter** on, a [whistle](#whistling) does the same as the key.
+- With ⇧, ⌥, ⌃ or ⌘ it doesn't end the talking: ⇧ Return is a new line in most chats.
 
 ## Where the words go
 
@@ -108,12 +124,13 @@ typed once, when the talking ends or at the pause. **Fix it when I pause** is on
 - **Whistle to press Enter**: when it is on, a whistle presses Return in the box with the cursor, so what is in it is sent.
   It works with or without listening by itself, and also while somebody types.
 - What was said just before the whistle is typed first. When that fails, or the cursor went somewhere else, nothing is pressed.
+- After a tap on the shortcut, and while it is held, a whistle [ends the talking](#return-ends-the-talking), as Return does.
 - What is sent can't be taken back, so it has to be sure that it is a whistle. A soft one doesn't count, and a tune counts once.
   After half a second without a whistle the next one counts, so whoever sends one message after the other can go on whistling.
   Someone else's whistle, also one from the loudspeaker, does.
 - For this the microphone is on as long as the cursor is in a box, and the mic in the menu bar is filled. The sound stays on
   this Mac and isn't kept. It is off in password boxes, in calls, after a click next to the box, once the listening was
-  dropped, and when nobody has said anything or touched the Mac for five minutes.
+  dropped, and when nobody has said anything or touched the Mac for five minutes. While somebody dictates with the shortcut, it stays on.
 
 ## Orders
 

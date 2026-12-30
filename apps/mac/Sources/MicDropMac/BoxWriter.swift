@@ -21,7 +21,9 @@ final class BoxWriter {
     typealias Tidy = (_ said: String, _ written: String) async -> String?
     private let tidy: Tidy?
     private var tidied = 0          // so much of what was heard was looked at in a pause
+    private var right = 0           // and so much of it was put right
     private var isTidying = false
+    private var isSending = false   // Return waits for the end
     /// What was heard, once it can't be written along.
     private let shows: (String) -> Void
     /// What may be gone on with. Asked when the first words are there.
@@ -104,7 +106,7 @@ final class BoxWriter {
         working = Task {
             let whole = await tidy(said, written)
             isTidying = false
-            if !ended, let whole, !whole.isBlank { _ = await change(to: whole) }
+            if !ended || isSending, let whole, !whole.isBlank, await change(to: whole) { right = tidied }
             working = nil
             if !ended { work(); again(after: Self.stands) }
         }
@@ -131,16 +133,18 @@ final class BoxWriter {
     // MARK: Once it is said
 
     /// The pause, or the shortcut: the line gets no more sound, and tells its last words. `last`: the end of the sound still comes.
-    func release(after last: @escaping @MainActor () async -> Void = {}) {
+    /// `sending`: Return, which waits for `writeRest`. What is looked at right now isn't too late for that.
+    func release(sending: Bool = false, after last: @escaping @MainActor () async -> Void = {}) {
+        isSending = sending
         end()
         finishing = Task { [line] in await last(); return await line.finish() }
     }
 
     /// What is still looked at would come too late.
-    private func end() { ended = true; later?.cancel(); if isTidying { working?.cancel() } }
+    private func end() { ended = true; later?.cancel(); if isTidying, !isSending { working?.cancel() } }
 
     /// Nothing more is written. What is there stays.
-    func leave() { end(); line.close() }
+    func leave() { isSending = false; end(); line.close() }
 
     /// Esc, or it was said for somebody else: what was written along goes away again.
     @discardableResult func drop() -> Task<Void, Never> {
@@ -164,16 +168,28 @@ final class BoxWriter {
     }
 
     /// What was said and isn't in the box yet. False when the line lost some of it, or the cursor is somewhere else.
-    func writeRest() async -> Bool {
+    /// `tidying`: what wasn't put right at a pause is now, from the words that were heard. That is quicker than from the recording,
+    /// and somebody waits for it. Not for a long text.
+    func writeRest(tidying: Bool = false) async -> Bool {
         await working?.value
         guard let (all, isWhole) = await finishing?.value, isWhole, !isOrder else { return false }
+        if tidying, tidy == nil || all.count > 3 * BoxText.long { return false }
         // The last answer may have other letters than the ones before it, so words are counted
         let known = heard.prefix(phrases.used).split(whereSeparator: \.isWhitespace).count
         let rest = all.split(whereSeparator: \.isWhitespace).dropFirst(known).joined(separator: " ")
+        let isRight = rest.isEmpty && phrases.used == right
         phrases = Phrases(english: phrases.english)
         while let piece = phrases.next(rest, stands: true) { guard await write(piece, of: rest, atTheEnd: true) else { return false } }
+        // Without an answer it stays as it was said. Nothing is left of it when it was only "um"
+        if tidying, !isRight, hasWritten, let whole = await tidy?(all, written), !whole.isBlank || all.split(whereSeparator: \.isWhitespace).count < 6 {
+            _ = await change(to: whole, fromAfar: true)
+        }
+        if isSending, !isRight { _ = await stand() } // the app has put it in, or it was changed by hand
         return true
     }
+
+    /// Letter by letter as it was written in the box.
+    var written: String { text?.written ?? "" }
 
     /// Everything that was heard, for History.
     func everything() async -> String { await finishing?.value.text ?? heard }

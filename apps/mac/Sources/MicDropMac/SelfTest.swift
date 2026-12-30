@@ -587,8 +587,58 @@ struct SelfTest {
         await tap()
         note("and all of it then", await wait(6) { text.string == words }, text.string)
         await pause(Typer.pasteTime + 0.3)
+        await tryReturn(app, text, note)
         app.choices.fixesAtPause = false
         text.string = ""
+    }
+
+    /// Return ends the talking, and comes after the last words. In a text view it is a new line.
+    private func tryReturn(_ app: AppController, _ text: NSTextView, _ note: @MainActor (String, Bool, String) -> Void) async {
+        let words = "Let's meet on Wednesday at 6."
+        func tap() async { press(119, down: true); await pause(0.08); press(119, down: false) }
+        func enter(_ flags: CGEventFlags = []) { press(36, down: true, flags: flags); press(36, down: false, flags: flags) }
+        func isOver() -> Bool { !app.watcher.machine.isListening && app.note.model.state == .hidden }
+        text.string = ""
+        await tap(); await pause(1)
+        enter(); await pause(0.1)
+        note("Return ends the talking at once", !app.watcher.machine.isListening && !app.pointer.isOnScreen || app.note.model.state == .writing, state(app))
+        note("and comes once, after the words", await wait(6) { text.string == words + "\n" && isOver() }, text.string)
+        await pause(Typer.pasteTime + 0.3)
+        app.choices.typesAlong = true
+        text.string = "Hi."; text.setSelectedRange(NSRange(location: 3, length: 0)); try? app.history.clear()
+        await tap()
+        _ = await wait(4) { text.string.hasPrefix("Hi. um so let's") }
+        enter()
+        note("while the words are typed along, the last ones come before it", await wait(6) { text.string == "Hi. " + words + "\n" && isOver() }, text.string)
+        note("and what was said is in History once", app.history.all().count == 1 && app.history.all().first?.cleaned == words, "\(app.history.all().count)")
+        await pause(Typer.pasteTime + 0.3)
+        text.string = ""
+        await tap()
+        _ = await wait(8) { text.string == words }
+        await pause(0.5)
+        let pressed = Date()
+        enter()
+        let came = await wait(4) { text.string == words + "\n" }
+        note("after a pause it goes through right away", came, String(format: "%.2f s", Date().timeIntervalSince(pressed)))
+        await pause(Typer.pasteTime + 0.3)
+        text.string = ""
+        app.choices.typesAlong = false
+        await tap(); await pause(0.7)
+        enter(.maskShift); await pause(0.2)
+        note("with ⇧ it is a new line, and the talking goes on", app.watcher.machine.isListening && !text.string.isEmpty, state(app))
+        esc(app); await pause(Typer.pasteTime + 0.3)
+        text.string = ""
+        enter(); await pause(0.2)
+        note("when nobody talks, Return is only Return", text.string == "\n" && app.note.model.state != .writing, state(app))
+        text.string = ""
+        app.choices.whistleSends = true
+        _ = await wait(3) { app.whistler.isOn }
+        await tap(); await pause(1)
+        await whistle()
+        note("a whistle ends the talking too", !app.watcher.machine.isListening, state(app))
+        note("and presses Return once, after the words", await wait(6) { text.string == words + "\n" && isOver() }, text.string)
+        app.choices.whistleSends = false
+        await pause(Typer.pasteTime + 0.3)
     }
 
     /// What is said is written along, and put right at the pause. In our own window, where words are pasted.
@@ -932,7 +982,7 @@ struct SelfTest {
 
     private func press(_ key: CGKeyCode, down: Bool, flags: CGEventFlags = []) {
         if down { guard gate.isOpen() else { return }; gate.held.insert(key) } else { guard gate.held.remove(key) != nil else { return } }
-        if let watcher = gate.reserved, let name = [119: HotKeys.Name.talk, 53: .esc][key], flags.isEmpty, watcher.wanted[name] != nil || !down {
+        if let watcher = gate.reserved, let name = [119: HotKeys.Name.talk, 53: .esc, 36: .enter][key], flags.isEmpty, watcher.wanted[name] != nil || !down {
             if !IsSecureEventInputEnabled() || !down { watcher.pressed(name, down: down, at: ProcessInfo.processInfo.systemUptime) }
             return
         }
