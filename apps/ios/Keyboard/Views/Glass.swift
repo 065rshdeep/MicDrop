@@ -51,21 +51,21 @@ struct GlassTransition: Transition {
 }
 
 /// Around the shape, not under it: glass shows what is behind it. Nothing of it is above the shape.
-private struct DownShadow<S: Shape>: View, Animatable {
+///
+/// Made of layers, which iOS draws outside of the keyboard. In a `Canvas` the keyboard draws it itself: that took 17 to 24 MB for
+/// a moment on an iPhone 15, and iOS stopped it for that, with its own keyboard in its place. The same goes for glass in a shape
+/// of our own (`StyleSwitch`). The simulator doesn't show it.
+struct DownShadow<S: Shape>: View {
     private static var room: CGFloat { 19 }
-    var shape: S
-    nonisolated var animatableData: S.AnimatableData { get { shape.animatableData } set { shape.animatableData = newValue } }
+    let shape: S
 
     var body: some View {
-        Canvas { context, size in
-            let place = CGRect(x: Self.room, y: 0, width: size.width - 2 * Self.room, height: size.height - Self.room)
-            let path = shape.path(in: place)
-            var around = Path(CGRect(origin: .zero, size: size))
-            around.addPath(path)
-            context.clip(to: around, style: FillStyle(eoFill: true))
-            context.addFilter(.blur(radius: 5))
-            context.fill(path.offsetBy(dx: 0, dy: 5), with: .color(Design.Color.glassShadow.color))
+        ZStack {
+            shape.fill(Design.Color.glassShadow.color).offset(y: 5).blur(radius: 5)
+            shape.fill(.black).blendMode(.destinationOut)
         }
+        .padding([.horizontal, .bottom], Self.room)
+        .compositingGroup()
         .mask(alignment: .top) {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 14)
