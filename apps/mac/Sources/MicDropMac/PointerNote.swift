@@ -33,15 +33,20 @@ final class PointerNote: NSObject {
     static let size = NSSize(width: 480, height: 146), pointer: CGFloat = 60
 
     let model = TalkModel()
-    private let panel: NSPanel
+    private var panel: NSPanel
     private var link: CADisplayLink?
     private var hide: DispatchWorkItem?
     private var away: DispatchWorkItem?
     private var label = CGSize.zero
 
     override init() {
-        panel = NSPanel(contentRect: NSRect(origin: .zero, size: Self.size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        panel = Self.window()
         super.init()
+        panel.contentView = NSHostingView(rootView: NoteView(model: model) { [weak self] in self?.label = $0; self?.follow() })
+    }
+
+    private static func window() -> NSPanel {
+        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: Self.size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
@@ -51,7 +56,17 @@ final class PointerNote: NSObject {
         panel.canHide = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = NSWindow.everywhere
-        panel.contentView = NSHostingView(rootView: NoteView(model: model) { [weak self] in self?.label = $0; self?.follow() })
+        return panel
+    }
+
+    /// The same words in a new window, because macOS doesn't show the old one any more.
+    func renew() {
+        let old = panel
+        panel = Self.window()
+        panel.contentView = old.moveContentOut()
+        old.orderOut(nil)
+        link?.invalidate(); link = nil
+        if model.speaks { appear() }
     }
 
     func show(_ state: TalkModel.State, for seconds: Double? = nil) {

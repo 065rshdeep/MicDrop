@@ -20,7 +20,7 @@ final class MochiPointer: NSObject {
     static var drops: Bool { !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     /// It is on the floor now, and touches it again so many seconds later.
     var lands: ((Double) -> Void)?
-    private let panel: NSPanel
+    private var panel: NSPanel
     private let mochi = MochiLayer()
     private var motion = WaveMotion()
     private var link: CADisplayLink?
@@ -37,12 +37,30 @@ final class MochiPointer: NSObject {
     private let behind: Bool
     /// The microphone really listens now: Mochi wakes up.
     var hears = false
+    /// macOS didn't show it, so it has a new window now. The others of this app need one too.
+    var onRenew: () -> Void = {}
+    /// That one isn't shown either.
+    var onUnseen: () -> Void = {}
+    private var watch: WindowWatch?
 
-    init(behind: Bool = false) {
+    /// `isSeen`: whether macOS shows this window, for tests.
+    init(behind: Bool = false, isSeen: @escaping (NSWindow) -> Bool = { $0.isReallyOnScreen }) {
         self.behind = behind
         let side = MochiLayer.side
-        panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: side, height: side), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        panel = Self.window(behind)
         super.init()
+        watch = WindowWatch(isSeen: { [weak self] in self.map { isSeen($0.panel) } ?? true },
+                            renew: { [weak self] in self?.renew(); self?.onRenew() }, giveUp: { [weak self] in self?.onUnseen() })
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: side, height: side))
+        view.wantsLayer = true
+        mochi.position = CGPoint(x: side / 2, y: side / 2)
+        view.layer?.addSublayer(mochi)
+        panel.contentView = view
+        DispatchQueue.global(qos: .utility).async { _ = MochiPainter.shared } // ready before the first press
+    }
+
+    private static func window(_ behind: Bool) -> NSPanel {
+        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: MochiLayer.side, height: MochiLayer.side), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
@@ -52,12 +70,7 @@ final class MochiPointer: NSObject {
         panel.canHide = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = NSWindow.everywhere
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: side, height: side))
-        view.wantsLayer = true
-        mochi.position = CGPoint(x: side / 2, y: side / 2)
-        view.layer?.addSublayer(mochi)
-        panel.contentView = view
-        DispatchQueue.global(qos: .utility).async { _ = MochiPainter.shared } // ready before the first press
+        return panel
     }
 
     private var still: Bool { !Self.drops }
@@ -69,16 +82,32 @@ final class MochiPointer: NSObject {
         level = 0; goneAt = nil; last = nil; swing = Swing(); eyes = .zero; awake = 0; motion = WaveMotion()
         shownAt = CACurrentMediaTime()
         tick()
+        appear()
+        watch?.start()
+    }
+
+    private func appear() {
         if behind { panel.orderBack(nil) } else { panel.orderFrontRegardless() }
         link?.invalidate()
         link = panel.contentView?.displayLink(target: self, selector: #selector(tick))
         link?.add(to: .main, forMode: .common)
     }
 
+    /// The same Mochi in a new window.
+    func renew() {
+        let old = panel
+        panel = Self.window(behind)
+        panel.setFrameOrigin(old.frame.origin)
+        panel.contentView = old.moveContentOut()
+        old.orderOut(nil)
+        if isShown { appear() } else { stop() }
+    }
+
     /// The arrow is back at once, and Mochi falls down behind it. The floor is a little below, or the edge of the screen.
     func hide() {
         guard isShown else { return }
         isShown = false
+        watch?.stop()
         if hidden { CGDisplayShowCursor(CGMainDisplayID()); hidden = false }
         level = 0; hears = false
         if still { stop(); return }
