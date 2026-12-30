@@ -330,7 +330,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         switch action {
         case .none: break
         case .start: if ear.isOn { watcher.abort(); turnOff() } else if callBack() { watcher.abort() } else { begin() }
-        case .keepListening: note.model.locked = true; stopLive() // a tap: the words come at the end
+        case .keepListening: note.model.locked = true; writeAlong() // a tap
         case .finish: finish()
         case .drop: throwAway()
         }
@@ -372,6 +372,7 @@ final class AppController: NSObject, NSApplicationDelegate {
                 self.recording = nil
                 try? self.history.delete(id: record.id)
                 self.stopLive()
+                self.leaveAlong()
                 self.watcher.abort()
                 self.limit?.invalidate()
                 self.note.show(.message(MacText.Note.noMicrophone, good: false), for: 4)
@@ -385,7 +386,8 @@ final class AppController: NSObject, NSApplicationDelegate {
         setIcon()
     }
 
-    /// While the shortcut is held, the words are typed as they are said. After a tap nothing is sent until it is over.
+    /// While the shortcut is held, the words are typed as they are said. After a tap nothing is sent until it is over, unless
+    /// "Type while I talk" is on (`writeAlong`).
     private func startLive(_ mine: Int, _ start: Task<Place?, Never>) {
         let words = LiveWords(secrets: secrets, words: names.names,
                               server: test?.server ?? URL(string: "https://api.openai.com/v1")!, testAudio: test?.audio)
@@ -398,11 +400,44 @@ final class AppController: NSObject, NSApplicationDelegate {
 
     private func stopLive() { live?.stop(); live = nil }
 
+    /// After a tap: who writes along, and where the sound for that comes from.
+    private var tapped: (writer: BoxWriter, sound: LiveTyping)?
+    /// Taps that are written along and not put right yet. Until then `boxes` says when a finger moves the cursor.
+    private var alongs = 0
+
+    /// A tap: the words come at the end, or while they are said when that is turned on.
+    private func writeAlong() {
+        guard let live, let start, let writer = writer(for: start, afterTap: true) else { stopLive(); return }
+        self.live = nil
+        tapped = (writer, live)
+        alongs += 1
+        boxes.start()
+        live.pass(to: writer.sink)
+    }
+
+    private func isPutRight() {
+        alongs -= 1
+        if alongs == 0, !choices.listensInBoxes, !choices.whistleSends { boxes.stop() }
+    }
+
+    /// Nothing more comes of it. What was written along stays, or goes away again.
+    private func leaveAlong(dropping: Bool = false) {
+        guard let (writer, sound) = tapped else { return }
+        tapped = nil
+        sound.stop()
+        if dropping { Task { await writer.drop().value; isPutRight() } } else { writer.leave(); isPutRight() }
+    }
+
     private func finish() {
         limit?.invalidate()
         let held = live?.isHeld == true ? live : nil
         if let held { held.release() } else { stopLive() }
         live = nil
+        let along = tapped?.writer
+        if let (writer, sound) = tapped { writer.release { await sound.hush() } }
+        tapped = nil
+        // What was typed already stays
+        let leave = { [weak self] in held?.stop(); if let along { along.leave(); self?.isPutRight() } }
         setIcon()
         let target = whereItGoes()
         note.show(.writing)
@@ -412,18 +447,18 @@ final class AppController: NSObject, NSApplicationDelegate {
             guard let self, var record = recording else { return }
             guard let clip, clip.seconds >= 0.3 else {
                 try? self.history.delete(id: record.id)
-                held?.stop()
+                leave()
                 self.settle(wasCut ? .message(MacText.Note.noMicrophone, good: false) : nil)
                 return
             }
             if !MochiPointer.drops { self.play("Pop") } // else it is heard when it lands
-            guard clip.peak > -55 else { try? self.history.delete(id: record.id); held?.stop(); self.settle(.message(MacText.Note.silent, good: false)); return }
+            guard clip.peak > -55 else { try? self.history.delete(id: record.id); leave(); self.settle(.message(MacText.Note.silent, good: false)); return }
             do {
                 record.duration = clip.seconds
                 record.status = .pending
                 try self.history.update(record)
-                if let held { self.end(held, record, for: target, wasCut) } else { self.write(record.id, for: target, wasCut) }
-            } catch { held?.stop(); self.settle(.message(MacText.Note.cannotSave, good: false)) }
+                if let held { self.end(held, record, for: target, wasCut) } else if let along { self.end(along, record, for: target, wasCut) } else { self.write(record.id, for: target, wasCut) }
+            } catch { leave(); self.settle(.message(MacText.Note.cannotSave, good: false)) }
         }
     }
 
@@ -440,6 +475,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         limit?.invalidate()
         let typed = live?.hasTyped == true
         stopLive()
+        leaveAlong(dropping: true)
         setIcon()
         let dropped = recording?.id
         recording = nil
@@ -455,7 +491,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         if !words { ear.stop() }
         if !whistles { whistler.turn(on: false); setIcon() }
         trouble = (0, false)
-        guard words || whistles else { boxes.stop(); return }
+        guard words || whistles else { if alongs == 0 { boxes.stop() }; return }
         SpeechEar.wake()
         boxes.start()
     }
@@ -522,11 +558,15 @@ final class AppController: NSObject, NSApplicationDelegate {
     }
 
     /// Who writes along while somebody talks to this box. The words of an order are for MicDrop, so those wait for the end.
-    private func writer(for place: Task<Place?, Never>) -> BoxWriter? {
+    /// `afterTap`: it is a text of its own, and goes on after a pause.
+    private func writer(for place: Task<Place?, Never>, afterTap: Bool = false) -> BoxWriter? {
         guard choices.typesAlong else { return nil }
         let names = names.names, client = client
+        let pipeline = MacPipeline(client: client, history: history, commands: commands, words: names, choices: choices.now, material: { Material() })
+        let tidy: BoxWriter.Tidy? = afterTap && choices.fixesAtPause ? { await pipeline.tryToClean($0, written: $1) } : nil
         let line = OpenAILiveLine(secrets: secrets, names: names, server: test?.server ?? URL(string: "https://api.openai.com/v1")!)
-        return BoxWriter(line: line, place: place, typer: typer, english: choices.now.english, before: { [weak self] in self?.boxText }, isFree: { [weak self] in self?.jobs == 0 }, touchedAt: { [weak self] in self?.boxes.touchedAt ?? 0 }) {
+        return BoxWriter(line: line, place: place, hands: RealHands(typer: typer), english: choices.now.english, before: { [weak self] in afterTap ? nil : self?.boxText }, isFree: { [weak self] in self?.jobs == 0 }, touchedAt: { [weak self] in self?.boxes.touchedAt ?? 0 },
+                         shows: { [weak self] in if afterTap { self?.note.hear($0) } }, tidy: tidy) {
             try? await client.cleanup(transcript: $0, systemPrompt: MacPrompt.phrase(words: names, after: $1, written: $2))
         }
     }
@@ -535,18 +575,31 @@ final class AppController: NSObject, NSApplicationDelegate {
     private func write(_ said: BoxListener.Said, wasCut: Bool) {
         guard let writer = said.writer else { write(said.record.id, for: said.place, wasCut, byItself: true); return }
         inTurn(wasCut: wasCut) { [self] in
-            // Only the last words are missing
-            if !choices.fixesAtPause, await writer.writeRest() {
-                var record = said.record
-                record.raw = await writer.everything()
-                record.status = record.raw?.isBlank ?? true ? .empty : .done
-                try? history.update(record)
-                try? choices.savesHistory && record.status == .done ? history.deleteAudio(for: record.id) : history.delete(id: record.id)
-                return Ending()
-            }
-            let end = await run(said.record.id, for: said.place.value, along: writer)
+            let end = await end(writer, said.record, for: said.place)
             return end.message == .message(MacText.Note.nothingHeard, good: false) ? Ending() : end
         }
+    }
+
+    /// After a tap: most of it is written already.
+    private func end(_ writer: BoxWriter, _ record: DictationRecord, for target: Task<Place?, Never>, _ wasCut: Bool) {
+        inTurn(wasCut: wasCut) { [self] in
+            defer { boxText = nil; isPutRight() } // what is said next is another text
+            boxText = nil
+            return await end(writer, record, for: target)
+        }
+    }
+
+    private func end(_ writer: BoxWriter, _ record: DictationRecord, for place: Task<Place?, Never>) async -> Ending {
+        // Only the last words are missing
+        if !choices.fixesAtPause, await writer.writeRest() {
+            var record = record
+            record.raw = await writer.everything()
+            record.status = record.raw?.isBlank ?? true ? .empty : .done
+            try? history.update(record)
+            try? choices.savesHistory && record.status == .done ? history.deleteAudio(for: record.id) : history.delete(id: record.id)
+            return record.status == .done ? Ending() : Ending(message: .message(MacText.Note.nothingHeard, good: false))
+        }
+        return await run(record.id, for: place.value, along: writer)
     }
 
     /// Presses Return in the box with the cursor. What was said just before is typed first; when that fails, nothing is sent.

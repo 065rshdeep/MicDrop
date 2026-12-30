@@ -225,8 +225,11 @@ Text you copy, ready to use again. It is behind the three dots above the keys an
 you turn it on.
 
 - **Tap** a text to type it. **Hold** it to edit it, delete it or make it a favourite.
+- **By voice:** on an iPhone, make your address a favourite, and *"Mic drop, enter my address"* types it. Phone numbers, emails, links
+  and more are recognised too. Names are optional: hold a text in the app under Clipboard to give it one.
 - **Favourites** stay at the top until you remove them. The rest goes after 30 days, or when there are more than 100.
-- It stays on your phone, and is never sent to OpenAI.
+- It stays on your phone, and is never sent to OpenAI. With an order ("Mic drop, …"), only names and
+  what your favourites are ("Address") can go there.
 - **iPhone** only lets a keyboard look when it is open, so only the last thing you copied before that is kept. Set *Paste
   from Other Apps* to *Allow* in Settings > Apps > MicDrop, or it asks each time.
 - **Android** keeps every copy while MicDrop is your keyboard, except what an app marks as secret.
@@ -352,7 +355,7 @@ override itself. An older macOS asks for Accessibility once, for all apps. Holdi
 35. **Mac, Settings: from the keyboard.** It isn't a keyboard. Settings are on the card.
 36. **Mac, Settings: cleanup.** Off, Light, Medium and Strong say how much is cut. There is no custom prompt.
 37. **Mac, Settings: longest recording.** Always ten minutes.
-38. **Mac, Settings: raw while you speak switch.** Holding the shortcut always types while it is said, and a tap never does.
+38. **Mac, Settings: raw while you speak switch.** Holding the shortcut always types while it is said. After a tap, Type while I talk does that when it is on.
 39. **Mac, Settings: always write in.** A switch, for English only.
 40. **Mac, Settings: dictionary.** On the card, in the place of the settings.
 41. **Mac, Settings: swipe typing switch.** It isn't a keyboard.

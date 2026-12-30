@@ -69,7 +69,8 @@ final class ChoiceStore: ObservableObject {
     @Published var listensInBoxes: Bool { didSet { if listensInBoxes != oldValue { defaults?.set(listensInBoxes, forKey: "listensInBoxes"); isDropped = false } } }
     /// Whoever drops the mic then wants it gone: it listens in no box until the shortcut calls it back, also after a restart.
     @Published var isDropped: Bool { didSet { if isDropped != oldValue { defaults?.set(isDropped, forKey: "isDropped") } } }
-    /// While it listens by itself: what is said is written along, phrase by phrase, and put right at every pause (`BoxWriter`).
+    /// After a tap, and while it listens by itself: what is said is written along, phrase by phrase, and put right at every pause
+    /// (`BoxWriter`). Switches of their own, so listening by itself doesn't turn them on.
     @Published var typesAlong: Bool { didSet { if typesAlong != oldValue { defaults?.set(typesAlong, forKey: "typesAlong") } } }
     @Published var fixesAtPause: Bool { didSet { if fixesAtPause != oldValue { defaults?.set(fixesAtPause, forKey: "fixesAtPause") } } }
     /// On: a whistle presses Return while the cursor is in a text box (`Whistler`).
@@ -85,8 +86,8 @@ final class ChoiceStore: ObservableObject {
         listensInBoxes = defaults?.bool(forKey: "listensInBoxes") ?? false
         isDropped = defaults?.bool(forKey: "isDropped") ?? false
         whistleSends = defaults?.bool(forKey: "whistleSends") ?? false
-        typesAlong = defaults?.object(forKey: "typesAlong") as? Bool ?? true
-        fixesAtPause = defaults?.object(forKey: "fixesAtPause") as? Bool ?? true
+        typesAlong = defaults?.bool(forKey: "typesAlong") ?? false
+        fixesAtPause = defaults?.bool(forKey: "fixesAtPause") ?? false
         now = Choices(english: defaults?.bool(forKey: "alwaysEnglish") ?? false,
                       shortening: defaults?.string(forKey: "shortening").flatMap(Shortening.init) ?? .off)
     }

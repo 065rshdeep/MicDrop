@@ -102,7 +102,7 @@ struct MacPipeline: Sendable {
     }
 
     /// Nil when it didn't work. Empty when nothing is left of it.
-    private func tryToClean(_ raw: String, written: String = "") async -> String? {
+    func tryToClean(_ raw: String, written: String = "") async -> String? {
         guard var text = try? await client.cleanup(transcript: raw, systemPrompt: MacPrompt.text(words: words, choices: choices, written: written)) else { return nil }
         if EnglishLetters.missing(in: text), let again = try? await client.cleanup(transcript: text, systemPrompt: MacPrompt.respell), !again.isEmpty {
             text = again

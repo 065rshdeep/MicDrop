@@ -1815,7 +1815,7 @@
         ]
       },
       "mac": {
-        "different": "Holding the shortcut always types while it is said, and a tap never does."
+        "different": "Holding the shortcut always types while it is said. After a tap, Type while I talk does that when it is on."
       }
     },
     "settings.alwaysIn": {
@@ -2114,7 +2114,15 @@
           "BoxWriterTests: onlyWhatIsDifferentIsWrittenAgain",
           "BoxWriterTests: theLastMomentGoesAlong",
           "BoxWriterTests: whatIsWrittenAlreadyGoesAlong",
-          "BoxWriterTests: bothAreOnToBeginWith"
+          "BoxWriterTests: bothAreOffUntilTheyAreTurnedOn",
+          "TapAlongTests: theWordsAreWrittenWhileTheyAreSaid",
+          "TapAlongTests: atAPauseItIsPutRightAndGoesOn",
+          "TapAlongTests: withoutTheFixItStaysAsItWasSaid",
+          "TapAlongTests: whatComesTooLateChangesNothing",
+          "TapAlongTests: escTakesAllOfItAway",
+          "TapAlongTests: elsewhereTheWordsAreShown",
+          "TapAlongTests: anOrderIsNotPutRight",
+          "TapAlongTests: theFirstWordIsHeardAfterATap"
         ],
         "byHand": "./selftest.sh along shows it in a window and in Chrome. With your own voice: think aloud in a chat, pause, and go on with the same sentence."
       }

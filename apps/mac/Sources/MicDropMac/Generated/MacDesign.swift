@@ -82,9 +82,9 @@ enum MacText {
         static let boxesHint = "Click into a box and talk. Pause for a second, and it is typed."
         static func boxesDropped(key: String) -> String { "Dropped. Tap \(key) in a text box to call it back." }
         static let along = "Type while I talk"
-        static let alongHint = "In the language you write in. Costs about 5 times as much."
+        static let alongHint = "Writes as you speak. Costs about 5 times as much."
         static let fix = "Fix it when I pause"
-        static let fixHint = "Takes out the thinking words, and carries out corrections."
+        static let fixHint = "Cleans up what was typed while you talked."
         static let whistle = "Whistle to press Enter"
         static let whistleHint = "Whistle while the cursor is in a box, and what is in it is sent."
         static let names = "Dictionary"

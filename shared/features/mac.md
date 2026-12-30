@@ -45,8 +45,8 @@ The Mac app isn't a keyboard. It types into whatever app is in front, and shows 
 
 ## Listening by itself
 
-This and the whistle are in the card under **Advanced (have fun)**, which is closed until it is clicked, and closed again the
-next time. Both are off to begin with.
+This, the whistle and [typing while you talk](#typing-while-you-talk) are in the card under **Advanced (have fun)**, which is
+closed until it is clicked, and closed again the next time. All of them are off to begin with.
 
 - **Listen in every text box**: when it is on, the cursor coming into a box is enough. MicDrop listens, no key is pressed. A
   second of silence, and what was said until then is written and typed, as after a tap. It goes on listening, so the next words
@@ -70,11 +70,14 @@ next time. Both are off to begin with.
 - Of a long quiet, only about the last 15 seconds go along with the words that follow.
 - Only in boxes that take text, never in a password box. Not while another app listens and plays at the same time, as in a
   call.
-- The app in front is asked which box has the cursor, three times a second, and only while this or the whistle is on.
+- The app in front is asked which box has the cursor, three times a second, and only while this or the whistle is on, or
+  while words are typed along after a tap.
 
 ## Typing while you talk
 
-Two switches below **Listen in every text box**, there while it is on. Both are on to begin with.
+Two switches of their own under **Advanced (have fun)**. Both are off to begin with, and turning on **Listen in every text box**
+leaves them as they are. They count after a tap on the shortcut, and while MicDrop listens by itself. With both off, what was said is
+typed once, when the talking ends or at the pause. **Fix it when I pause** is only there while **Type while I talk** is on, as it puts right what that one typed.
 
 - **Type while I talk**: what is said is typed along, in the language that everything is written in. Without **Always write in
   English** it comes word by word, as it was said. With it, what is said in English comes word by word too, and what is said in
@@ -83,18 +86,22 @@ Two switches below **Listen in every text box**, there while it is on. Both are 
 - **Fix it when I pause**: after a second of silence the whole text is looked at once more, from the recording, with the same
   rules as after a tap: filling words and dropped thoughts go, corrections are carried out, and **Shorten what I say** counts.
   The result takes the place of what was typed along, but only the part that is different is typed again.
-- A pause to think doesn't end a sentence. What is said next is looked at together with what is there already: always when the
+- After a tap, a pause doesn't end the talking. What is there is put right from the words that were heard, up to about 1,800
+  letters, and once more from the recording when the shortcut is pressed again. Esc takes all of it away again. Each tap is a text of its own.
+- After a tap where nothing can be typed along, as outside a box, the words show next to the pointer, and are typed at the end.
+- While MicDrop listens by itself, a pause to think doesn't end a sentence. What is said next is looked at together with what is there already: always when the
   sentence wasn't over, and within 30 seconds when it was, up to about 600 letters. In History it is one entry.
 - Only what MicDrop typed itself is ever changed, and only when it still stands there letter by letter. When the cursor
   goes somewhere else in the same box, it is put right where it stands, and the cursor stays where it went. When it was changed by
   hand, or another box has the cursor, all of it is copied instead.
 - For 0.4 seconds after a click or a key nothing is typed or changed: nobody can tell where the cursor is by then.
 - Boxes that don't tell what stands before the cursor get their text after the pause, as without this.
-- An order isn't typed along. Esc takes away again what was typed along since the last pause.
+- An order isn't typed along. While it listens by itself, Esc takes away again what was typed along since the last pause.
 - Without **Fix it when I pause**, what was typed along stays as it is, and only the last words are added.
 - When only "um" or "hmm" was said, nothing is typed.
 - The sound goes to OpenAI twice: as a stream while someone talks, and as a recording at the pause. Together that costs about five
-  times as much as the recording alone. Nothing is streamed until a voice is heard.
+  times as much as the recording alone. While it listens by itself, nothing is streamed until a voice is heard. After a tap it is
+  streamed from the tap to the next one.
 
 ## Whistling
 

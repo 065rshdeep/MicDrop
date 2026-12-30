@@ -121,8 +121,17 @@ struct FixPromptTests {
         #expect(!MacPrompt.phrase(after: "", written: "").contains("<written>"))
     }
 
-    @MainActor @Test func bothAreOnToBeginWith() {
-        let choices = ChoiceStore(defaults: nil)
-        #expect(!choices.listensInBoxes && choices.typesAlong && choices.fixesAtPause)
+    @MainActor @Test func bothAreOffUntilTheyAreTurnedOn() throws {
+        let name = "micdrop-test-" + UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let choices = ChoiceStore(defaults: defaults)
+        #expect(!choices.listensInBoxes && !choices.typesAlong && !choices.fixesAtPause)
+        choices.listensInBoxes = true // doesn't bring them along
+        #expect(!choices.typesAlong && !choices.fixesAtPause)
+        choices.typesAlong = true
+        #expect(!choices.fixesAtPause)
+        choices.fixesAtPause = true
+        let next = ChoiceStore(defaults: defaults)
+        #expect(next.typesAlong && next.fixesAtPause)
     }
 }

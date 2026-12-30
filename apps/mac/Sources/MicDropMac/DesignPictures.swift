@@ -63,6 +63,9 @@ final class DesignPictures: NSObject, NSApplicationDelegate {
             await shoot("4-card-advanced")
             choices.listensInBoxes = true
             await shoot("4-card-advanced-listens")
+            choices.typesAlong = true
+            await shoot("4-card-advanced-along")
+            choices.typesAlong = false
             choices.isDropped = true
             await shoot("4-card-advanced-dropped")
             choices.listensInBoxes = false

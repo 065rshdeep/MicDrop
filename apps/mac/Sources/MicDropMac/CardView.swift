@@ -215,11 +215,9 @@ struct CardView: View {
         if model.showsAdvanced {
             VStack(alignment: .leading, spacing: 14) {
                 explained(MacText.Settings.boxes, choices.isDropped ? MacText.Settings.boxesDropped(key: choices.shortcut.name) : MacText.Settings.boxesHint, $choices.listensInBoxes)
-                if choices.listensInBoxes {
-                    explained(MacText.Settings.along, MacText.Settings.alongHint, $choices.typesAlong)
-                    if choices.typesAlong { explained(MacText.Settings.fix, MacText.Settings.fixHint, $choices.fixesAtPause) }
-                }
                 explained(MacText.Settings.whistle, MacText.Settings.whistleHint, $choices.whistleSends)
+                explained(MacText.Settings.along, MacText.Settings.alongHint, $choices.typesAlong)
+                if choices.typesAlong { explained(MacText.Settings.fix, MacText.Settings.fixHint, $choices.fixesAtPause) }
             }
             .transition(.opacity)
         }

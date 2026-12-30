@@ -166,6 +166,7 @@ struct SelfTest {
             gate.watch(besides: browser)
             if app.watcher.isRunning, NSApp.isActive {
                 if onlyAlong {
+                    await tryAlongAfterTap(app, text, note)
                     await tryAlong(app, text, note)
                     if let browser, gate.isOpen() { await tryAlong(in: browser, app, note) }
                     app.choices.listensInBoxes = false
@@ -275,7 +276,7 @@ struct SelfTest {
                 if !onlyBrowser {
                 if !gate.stopped { bringToFront(ProcessInfo.processInfo.processIdentifier); window.makeKeyAndOrderFront(nil); _ = await wait(2) { NSApp.isActive } }
                 note("test window is in front again", NSApp.isActive && window.isKeyWindow)
-                if server != nil, !onlyPassword, !onlyClipboard { await tryShortcuts(app, text, note); await tryBoxes(app, text, note); await tryAlong(app, text, note); app.choices.listensInBoxes = false }
+                if server != nil, !onlyPassword, !onlyClipboard { await tryShortcuts(app, text, note); await tryBoxes(app, text, note); await tryAlongAfterTap(app, text, note); await tryAlong(app, text, note); app.choices.listensInBoxes = false }
                 app.openCard(); await pause(0.6)
                 note("the card opens", app.card.model.isOpen && app.card.frame.height > 150, "\(app.card.frame.size)")
                 note("and leaves the keyboard with the app in front", window.isKeyWindow)
@@ -555,6 +556,41 @@ struct SelfTest {
         press(100, down: true); press(100, down: false); await pause(0.5)
     }
 
+    /// The shortcut is tapped, with "Type while I talk" on and listening by itself off.
+    private func tryAlongAfterTap(_ app: AppController, _ text: NSTextView, _ note: @MainActor (String, Bool, String) -> Void) async {
+        let words = "Let's meet on Wednesday at 6."
+        func tap() async { press(119, down: true); await pause(0.08); press(119, down: false) }
+        func end() { text.setSelectedRange(NSRange(location: text.string.utf16.count, length: 0)) }
+        BoxWatcher.looksAtItself = true
+        app.choices.listensInBoxes = false
+        app.choices.typesAlong = true
+        app.choices.fixesAtPause = true
+        text.string = "Hi."; end()
+        try? app.history.clear()
+        await tap()
+        note("after a tap the words are written while they are said", await wait(4) { text.string.hasPrefix("Hi. um so let's") } && app.note.model.state == .listening, text.string)
+        note("at a pause they are put right, and it goes on listening", await wait(5) { text.string == "Hi. " + words } && app.watcher.machine.isListening, text.string)
+        await tap()
+        note("the next tap ends it", await wait(6) { app.note.model.state == .hidden } && text.string == "Hi. " + words && !app.watcher.machine.isListening, text.string)
+        note("and it is one entry in History", app.history.all().count == 1 && app.history.all().first?.cleaned == words, "\(app.history.all().count)")
+        await pause(Typer.pasteTime + 0.3)
+        text.string = "Hi."; end(); let kept = app.history.all().count
+        await tap()
+        _ = await wait(4) { text.string.contains("um so") }
+        esc(app)
+        note("Esc takes it away again", await wait(3) { text.string.trimmingCharacters(in: .whitespaces) == "Hi." } && app.history.all().count == kept, text.string)
+        await pause(Typer.pasteTime + 0.3)
+        app.choices.typesAlong = false
+        text.string = ""
+        await tap(); await pause(1.5)
+        note("with the switch off, a tap writes nothing until it is over", text.string.isEmpty && app.watcher.machine.isListening, text.string)
+        await tap()
+        note("and all of it then", await wait(6) { text.string == words }, text.string)
+        await pause(Typer.pasteTime + 0.3)
+        app.choices.fixesAtPause = false
+        text.string = ""
+    }
+
     /// What is said is written along, and put right at the pause. In our own window, where words are pasted.
     private func tryAlong(_ app: AppController, _ text: NSTextView, _ note: @MainActor (String, Bool, String) -> Void) async {
         let words = "Let's meet on Wednesday at 6.", said = "um so let's meet on Tuesday, no, Wednesday at six"
@@ -565,6 +601,7 @@ struct SelfTest {
         press(100, down: true); press(100, down: false) // nobody may have touched the Mac for five minutes, and then it is off
         BoxWatcher.looksAtItself = true
         app.choices.typesAlong = true
+        app.choices.fixesAtPause = true
         app.choices.listensInBoxes = true
         _ = await wait(3) { app.ear.state == .quiet }
         voice.isTalking = true
@@ -654,6 +691,7 @@ struct SelfTest {
         }
         gate.pid = pid
         app.choices.typesAlong = true
+        app.choices.fixesAtPause = true
         app.choices.listensInBoxes = true
         for name in ["plain", "styled"] {
             await next(name)
