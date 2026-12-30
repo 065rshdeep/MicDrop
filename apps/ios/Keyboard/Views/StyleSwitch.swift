@@ -29,6 +29,7 @@ struct StyleSwitch: View {
         let isRolledUp = form == .none && isBehindStar && !reduceMotion
         let width = isRolledUp || form == .back ? Design.Size.stripMic : isOpen ? places.width : places.closedWidth(shown)
         let moved = isOpen ? 0 : places.closedOffset(shown)
+        let drops = Drops(parted: isOpen && !isRolledUp ? 1 : 0, cuts: places.cuts(moved: moved))
         ZStack(alignment: .leading) {
             ZStack(alignment: .leading) {
                 words(places, state, .keyboardText)
@@ -55,7 +56,9 @@ struct StyleSwitch: View {
                 .opacity(form == .back ? 1 : 0)
         }
         .frame(width: width, height: Design.Size.stripMic, alignment: .leading)
-        .barGlass(Drops(parted: isOpen && !isRolledUp ? 1 : 0, cuts: places.cuts(moved: moved)))
+        .background { Pieces(places: isOpen && !isRolledUp ? places.pieces : Array(repeating: 0...width, count: places.pieces.count)) }
+        .clipShape(drops)
+        .background { DownShadow(shape: drops) }
         .accessibilityHidden(true)
         .frame(height: Design.Size.touchTarget)
         .overlay(alignment: .leading) { taps(places, width: width) }
@@ -233,6 +236,8 @@ private struct Places {
     func closedWidth(_ way: WritingStyle) -> CGFloat { Self.spark + (Self.titles[way] ?? 0) + Self.end }
     /// How far the words are moved, so that this one is after the small star.
     func closedOffset(_ way: WritingStyle) -> CGFloat { Self.spark - word(way) }
+    /// The cross and the words, each from its left end to its right one.
+    var pieces: [ClosedRange<CGFloat>] { [0...Design.Size.stripMic] + WritingStyle.allCases.map { chip($0).minX...chip($0).maxX } }
     /// Between the buttons. The one after the cross stays there, the others go along with the words.
     func cuts(moved: CGFloat) -> [CGFloat] {
         [Design.Size.stripMic + Self.gap / 2] + [.raw, .balanced].map { chip($0).maxX + Self.gap / 2 + moved }
@@ -240,6 +245,26 @@ private struct Places {
 
     private static func wide(_ text: String, _ font: UIFont) -> CGFloat {
         (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+    }
+}
+
+/// The glass of the row: one piece for each button, all in the same place while it is closed. In shapes of iOS, which draws them outside
+/// of the keyboard: see `DownShadow`.
+private struct Pieces: View {
+    let places: [ClosedRange<CGFloat>]
+
+    var body: some View {
+        GlassEffectContainer(spacing: 0) {
+            ZStack(alignment: .leading) {
+                ForEach(Array(places.enumerated()), id: \.offset) { _, place in
+                    Color.clear
+                        .frame(width: place.upperBound - place.lowerBound, height: Design.Size.stripMic)
+                        .glassEffect(.regular, in: .capsule)
+                        .offset(x: place.lowerBound)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
