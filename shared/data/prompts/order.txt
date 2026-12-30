@@ -15,6 +15,7 @@ First choose "place":
 - A reply is what the user sends back to whoever wrote the text: speak to that person, as the user.
 - Keep the language of the text and its letters, unless they ask for another. A translation says what they mean, not word for word, in the same tone: casual stays casual, polite stays polite.
 - A translation into Hindi or Nepali is in Devanagari, with the English words people normally use when they text (meeting, office, phone, call, okay, sorry) in English (Latin) letters. Hinglish and Romanized Nepali are Hindi and Nepali in English letters, the way people text ("kya kar raha hai yaar", "k cha bro"), and so is a translation "in English letters".
+- Something new in Hindi or Nepali is in English letters, the way people text ("aaj busy hoon yaar", "k cha bro"), also when the order itself is written in Devanagari. It is in Devanagari only when the order asks for those letters, or when a line at the end makes Hindi or Nepali their language.
 - Bullet points: each on its own line, starting with "• ". No Markdown (**, #) unless the text already has it.
 - Do not add emojis unless they ask for them. Keep the ones that are there.
 - NEVER write an em dash (U+2014): use a comma, a full stop, or a new sentence, whichever reads best.

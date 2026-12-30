@@ -26,9 +26,10 @@ public enum Trigger {
 
     /// Also what the speech model hears for it now and then ("Make drop.", "My drop,"), but then only when a pause
     /// follows. A sentence that isn't an order after all is still typed: the AI says so ("dictation").
+    /// Only a space or a hyphen stands between the two words, or "Mike, drop the kids at school" would be one. A drop-off is none.
     nonisolated(unsafe) private static let start = try! Regex(
         #"^[\s\p{P}]*(?:(?:hey|hi|ok|okay|um+|uh+|अरे|हे|ओके)[\s\p{P}]+)?"#
-            + #"(?:(?:mic|mick|mik|mike|माइक|माईक|मिक)[\s\p{P}]*(?:drop|ड्रॉप|ड्राप|ड्रोप)(?![\p{L}\p{M}\p{N}])|मिड्रॉ[पड](?![\p{L}\p{M}])"#
-            + #"|(?:my|make|mark|mac|mack|might|nick|mid|big)\s+drop(?=\s*[,.:;!?…-]))[\s\p{P}]*"#)
+            + #"(?:(?:mic|mick|mik|mike|माइक|माईक|मिक)(?:\s*|[-‐‑])(?:drop|ड्रॉप|ड्राप|ड्रोप)(?![\p{L}\p{M}\p{N}]|[-‐‑]\p{L})|मिड्रॉ[पड](?![\p{L}\p{M}])"#
+            + #"|(?:my|make|mark|mac|mack|might|nick|mid|big)\s+drop(?=\s*[,.:;!?…]))[\s\p{P}]*"#)
         .ignoresCase()
 }

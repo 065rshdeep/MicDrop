@@ -98,7 +98,8 @@ import XCTest
         message = try await say("Mic drop, undo")
         XCTAssertEqual(message, Strings.Message.nothingToUndo)
         XCTAssertEqual(box.before, "hey can u send me the files")
-        XCTAssertEqual(kept.map(\.cleaned), ["Could you please send me the files?"], "One that wrote nothing isn't kept")
+        XCTAssertEqual(kept.compactMap(\.cleaned), ["Could you please send me the files?"])
+        XCTAssertEqual(kept.filter { $0.cleaned == nil }.map(\.raw), ["Mic drop, undo"], "Only the one that couldn't be done: an undo that worked isn't kept")
     }
 
     func testUndoTakesBackADictation() async throws {
@@ -125,12 +126,62 @@ import XCTest
             let message = try await say(words)
             XCTAssertEqual(message, why)
         }
-        MadeUpAnswers.isOffline = false
         box.selectedText = "there"
         let message = try await say("Mic drop, make this formal")
         XCTAssertEqual(message, Strings.Message.deselectFirst)
         XCTAssertEqual(box.before, "see you there")
-        XCTAssertEqual(kept, [])
+        XCTAssertEqual(Set(kept.map(\.raw)), ["Mic drop, send it to Ram", "Mic drop.", "Mic drop, make this formal"], "What was said is never lost")
+        XCTAssertEqual(Set(kept.map(\.status)), [.rawOnly])
+    }
+
+    /// Mike is somebody they know. That is typed, also over selected text, and never asked about as an order.
+    func testASentenceToMikeIsTyped() async throws {
+        for words in ["Hey Mike, drop that please", "Mike, drop the kids at school at 8", "My drop-off is at 5"] {
+            box.before = ""
+            let message = try await say(words)
+            XCTAssertNil(message, words)
+            XCTAssertEqual(box.before, "And tell me which place you like, and I'll book it.", "As every dictation is written here")
+            XCTAssertFalse(MadeUpAnswers.question.contains("You carry out one spoken order"), words)
+        }
+        XCTAssertEqual(Set(kept.map(\.status)), [.done])
+    }
+
+    /// An order reads the whole text. What changes nothing leaves the cursor where it was.
+    func testTheCursorStaysWhereItWas() async throws {
+        for (words, why) in [("Mic drop, send it to Ram", Strings.Message.orderCannot), ("Mic drop, fix it", Strings.Message.looksGood),
+                             ("Mic drop, go back to how it was", Strings.Message.nothingToUndo)] {
+            (box.before, box.after) = ("Hi Ram. ", "See you soon.")
+            let message = try await say(words)
+            XCTAssertEqual(message, why)
+            XCTAssertEqual([box.before, box.after], ["Hi Ram. ", "See you soon."], words)
+        }
+        let message = try await say("Mic drop, say something odd")
+        XCTAssertEqual(message, DictationError.emptyResponse.chipText)
+        XCTAssertEqual([box.before, box.after], ["Hi Ram. ", "See you soon."], "The answer was none")
+    }
+
+    /// "Mic drop is a nice keyboard", said in the middle of a text, goes there.
+    func testASentenceThatOnlyBeginsSoIsTypedAtTheCursor() async throws {
+        (box.before, box.after) = ("Hi Ram. ", "See you soon.")
+        try await say("Mic drop is a nice keyboard")
+        XCTAssertEqual([box.before, box.after], ["Hi Ram. And tell me which place you like, and I'll book it.", "See you soon."])
+    }
+
+    /// A dictation in the middle is taken back too, in other words or plainly, and comes again.
+    func testUndoInTheMiddleOfAText() async throws {
+        let said = "And tell me which place you like, and I'll book it."
+        (box.before, box.after) = ("Hi Ram. ", "See you soon.")
+        try await say("um and tell me like which place you like and ill book it")
+        XCTAssertEqual([box.before, box.after], ["Hi Ram. " + said, "See you soon."])
+        var message = try await say("Mic drop, go back to how it was")
+        XCTAssertNil(message)
+        XCTAssertEqual([box.before, box.after], ["Hi Ram. ", "See you soon."])
+        message = try await say("Mic drop, bring it again")
+        XCTAssertNil(message)
+        XCTAssertEqual([box.before, box.after], ["Hi Ram. " + said, "See you soon."])
+        message = try await say("Mic drop, undo")
+        XCTAssertNil(message)
+        XCTAssertEqual([box.before, box.after], ["Hi Ram. ", "See you soon."])
     }
 
     /// The box of an address or a code is never read.

@@ -69,6 +69,8 @@ enum TryOut {
         }
         if order.contains("nice keyboard") { return answer(.dictation) }
         if order.contains("go back") { return answer(.undo) }
+        if order.contains("bring it again") { return answer(.redo) }
+        if order.contains("something odd") { return "no answer to an order" }
         if order.contains("send") { return answer(.cannot) }
         if order.contains("write") { return answer(.replace, "Sorry, I'm busy today. How about tomorrow?") }
         if text.isEmpty { return answer(.noText) }

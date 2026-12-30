@@ -1148,10 +1148,18 @@ final class KeyboardModel {
         }
         // An address or a code is nothing to rewrite, and is never sent
         guard fieldHoldsWriting else { return .refused(Strings.Message.orderNotHere) }
-        let message = await readMessage(), place = fieldPlace, original = TypedRun(message)
-        guard isStill() else { return .left }
+        let start = fieldPlace, (message, moved) = await readMovingCursor(), place = fieldPlace, original = TypedRun(message)
+        /// Reading left the cursor at the end. Whatever doesn't take the place of the text finds it where it was.
+        func returnCursor() async {
+            if isActive(startSession), fieldPlace == place { await moveCursor(by: -moved, to: start) }
+        }
+        guard isStill() else {
+            await returnCursor()
+            return .left
+        }
         do throws(DictationError) {
             let result = try await Self.client.carryOut(said, on: original.core, writesIn: settings.writesIn, names: settings.names)
+            if !isStill() || result.place != .replace || result.text == original.core { await returnCursor() }
             guard isStill() else { return .left }
             switch result.place {
             case .undo: return await step(isBack: true)
@@ -1170,6 +1178,7 @@ final class KeyboardModel {
             updateCanProofread()
             return .written(result.text)
         } catch {
+            await returnCursor()
             return .failed(Self.proofreadErrorText(error))
         }
     }
@@ -1181,7 +1190,7 @@ final class KeyboardModel {
         return .done
     }
 
-    /// History keeps what an order wrote. One that changed nothing isn't worth keeping.
+    /// History keeps what an order wrote, and the words of one that couldn't be carried out: they may have been no order at all.
     private func ended(_ end: OrderEnd, _ id: UUID, _ settings: AppSettings, isOpen: Bool) {
         var message: String?
         switch end {
@@ -1195,10 +1204,7 @@ final class KeyboardModel {
                 try? history?.delete(id: id)
             }
         case .done, .noOrder: try? history?.delete(id: id)
-        case .refused(let why):
-            try? history?.delete(id: id)
-            message = why
-        case .failed(let why): message = why
+        case .refused(let why), .failed(let why): message = why
         case .left: message = Strings.Message.savedToHistory
         }
         guard isOpen else {
@@ -1869,16 +1875,35 @@ final class KeyboardModel {
     private var hasSelection: Bool { !(proxy?.selectedText?.isEmpty ?? true) }
 
     /// The whole message, with the cursor left at its end; or, where the app doesn't allow that, what is shown.
-    private func readMessage() async -> String {
-        guard let proxy else { return "" }
+    private func readMessage() async -> String { await readMovingCursor().message }
+
+    /// `moved`: how far the cursor is from where it was.
+    private func readMovingCursor() async -> (message: String, moved: Int) {
+        guard let proxy else { return ("", 0) }
         isReplacing = true
         isReadingMessage = true
-        let message = await MessageToFix.read(ProxyCursor(proxy: proxy))
+        let cursor = CountingCursor(ProxyCursor(proxy: proxy))
+        let message = await MessageToFix.read(cursor)
         isReplacing = false
         isReadingMessage = false
         // The cursor may have moved off the typed run.
         if !typedRun.text.isEmpty, !typedRunStillMatches() { resetTypedRun(stillTyping: true) }
-        return message ?? MessageToFix.visiblePart(proxy.documentContextBeforeInput ?? "")
+        return (message ?? MessageToFix.visiblePart(proxy.documentContextBeforeInput ?? ""), cursor.moved)
+    }
+
+    /// Puts the cursor back to `place`, which is `offset` away.
+    private func moveCursor(by offset: Int, to place: FieldPlace) async {
+        guard offset != 0, let proxy, !hasSelection else { return }
+        isReplacing = true
+        isReadingMessage = true
+        let cursor = ProxyCursor(proxy: proxy)
+        _ = await cursor.move(by: offset)
+        // An app's own box counts 🙂 as two and a web page as one, so there it can be a few letters too far
+        var steps = 0
+        while fieldPlace != place, steps < 12, await cursor.move(by: 1) { steps += 1 }
+        if fieldPlace != place, steps > 0 { _ = await cursor.move(by: -steps) }
+        isReplacing = false
+        isReadingMessage = false
     }
 
     /// When a slow app has caught up with a new text for this one: later with more to replace.
@@ -2075,6 +2100,23 @@ final class KeyboardModel {
                 if steady >= (now == old ? 12 : steadyFor) { break }
             }
             return last != old
+        }
+    }
+
+    /// Knows how far it has moved the cursor.
+    @MainActor private final class CountingCursor: FieldCursor {
+        private let cursor: ProxyCursor
+        private(set) var moved = 0
+
+        init(_ cursor: ProxyCursor) { self.cursor = cursor }
+
+        var before: String? { cursor.before }
+        var after: String? { cursor.after }
+
+        func move(by offset: Int) async -> Bool {
+            let hasMoved = await cursor.move(by: offset)
+            if hasMoved { moved += offset }
+            return hasMoved
         }
     }
 

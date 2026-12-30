@@ -477,6 +477,10 @@
           "LiveRawTests: testAnOrderIsNotTyped",
           "SaidOrderTests: testASentenceThatOnlyBeginsSoIsTyped",
           "SaidOrderTests: testWhatItCannotDoChangesNothing",
+          "SaidOrderTests: testASentenceToMikeIsTyped",
+          "SaidOrderTests: testASentenceThatOnlyBeginsSoIsTypedAtTheCursor",
+          "SpokenOrderTests: aSentenceAboutADropIsNoOrder",
+          "SpokenOrderTests: itsNameStillCallsIt",
           "SaidOrderTests: testTheCrossStopsIt"
         ]
       },
@@ -498,6 +502,7 @@
           "SaidOrderTests: testItTranslatesWhatIsWritten",
           "SaidOrderTests: testItWritesInAnEmptyBox",
           "SaidOrderTests: testABoxForAnAddressIsNotSent",
+          "SaidOrderTests: testTheCursorStaysWhereItWas",
           "SaidOrderTests: testTextThatChangedMeanwhileIsLeftAlone",
           "SaidOrderTests: testAnotherBoxIsLeftAlone",
           "OrderRequestTests: anAnswerThatIsNoneIsRefused",
@@ -520,7 +525,8 @@
           "SpokenOrderTests: redoIsKnown",
           "SpokenOrderTests: theRestIsNot",
           "SaidOrderTests: testUndoAndRedoAreDoneWithoutAskingAnybody",
-          "SaidOrderTests: testUndoTakesBackADictation"
+          "SaidOrderTests: testUndoTakesBackADictation",
+          "SaidOrderTests: testUndoInTheMiddleOfAText"
         ]
       },
       "android": {
