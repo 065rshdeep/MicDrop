@@ -1,0 +1,1 @@
+They always write in {language}. So something new that you write for them is in {language}, unless the order asks for another language. A text that is already there keeps its own.

@@ -1,6 +1,10 @@
 import Foundation
 
-public enum PipelineOutcome: Equatable, Sendable { case insert(String), nothing, failed(DictationError) }
+public enum PipelineOutcome: Equatable, Sendable {
+    case insert(String), nothing, failed(DictationError)
+    /// "Mic drop, …": the whole sentence. The keyboard carries it out, see `SpokenOrder`.
+    case order(String)
+}
 
 public struct DictationPipeline: Sendable {
     private let client: OpenAIClient
@@ -19,8 +23,9 @@ public struct DictationPipeline: Sendable {
     /// Transcribe -> (cleanup) for a stored record. Safe to call again on `.transcribeFailed`, `.rawOnly` or `.pending`
     /// records; returns `.nothing` without any request for `.done`/`.empty` records and for records another process
     /// (keyboard or app) holds an unexpired lease on. A `.rawOnly` record that has its raw transcript only re-runs
-    /// cleanup. `heard`: what was heard while it was said, so the recording isn't sent as well.
-    public func process(_ id: UUID, heard: String? = nil) async -> PipelineOutcome {
+    /// cleanup. `heard`: what was heard while it was said, so the recording isn't sent as well. `takesOrders`: there is a box that an order
+    /// can be about. Without one, or when it is processed again, it is written like everything else that was said.
+    public func process(_ id: UUID, heard: String? = nil, takesOrders: Bool = false) async -> PipelineOutcome {
         let audio = history.audioURL(for: id)
         let audioBytes = (try? audio.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
         let lease = OpenAIClient.transcriptionTimeout(audioBytes: audioBytes) + Self.leaseMargin
@@ -61,6 +66,13 @@ public struct DictationPipeline: Sendable {
             return .nothing
         }
         record.raw = raw
+        if takesOrders, Trigger.command(in: raw) != nil {
+            // Only its words, for as long as it isn't carried out
+            record.status = .rawOnly
+            record.processingUntil = nil
+            try? history.update(record)
+            return .order(raw)
+        }
         // "… in Nepali" at the end picks the script; the command itself is never typed.
         let command = LanguageCommand.parse(raw)
 

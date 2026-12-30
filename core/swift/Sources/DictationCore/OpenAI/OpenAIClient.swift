@@ -103,24 +103,37 @@ public struct OpenAIClient: Sendable {
                        user: PolishPrompt.userMessage(for: text), length: text.count, timeout: timeout)
     }
 
+    /// Carries out an order (see `SpokenOrder`). `heard`: the whole sentence, with "mic drop", so that an ordinary one can be told from an
+    /// order. `text`: everything in the box.
+    public func carryOut(_ heard: String, on text: String, writesIn: WritingLanguage? = nil, names: [String] = [],
+                         timeout: TimeInterval? = nil) async throws(DictationError) -> SpokenOrder.Result {
+        // Something new can be much longer than the order
+        let reply = try await chat(system: SpokenOrder.system(writesIn: writesIn, names: names), user: SpokenOrder.user(heard, on: text),
+                                   length: max(Self.shortestOrder, heard.count + text.count), timeout: timeout, form: SpokenOrder.Form())
+        guard let result = SpokenOrder.result(in: reply) else { throw .emptyResponse }
+        return result
+    }
+
+    private static let shortestOrder = 1500
+
     /// `length`: characters in the message itself. The reply is about as long, so its limit and the wait grow with it. The limit
     /// is twice that: a letter of Punjabi or Kannada can take more than one token, and a translation can be longer.
     private func chat(system: String, user: String, length: Int,
-                      timeout: TimeInterval?) async throws(DictationError) -> String {
+                      timeout: TimeInterval?, form: SpokenOrder.Form? = nil) async throws(DictationError) -> String {
         var request = try makeRequest(path: "chat/completions", method: "POST",
                                       timeout: timeout ?? Self.chatTimeout(length: length))
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: Data
-        do { body = try Self.chatBody(model: cleanupModel, system: system, user: user, length: 2 * length) }
+        do { body = try Self.chatBody(model: cleanupModel, system: system, user: user, length: 2 * length, form: form) }
         catch { throw .network(error.localizedDescription) }
         guard let reply = Self.reply(in: try await send(request, body: body)) else { throw .emptyResponse }
         return reply
     }
 
-    static func chatBody(model: String, system: String, user: String, length: Int) throws -> Data {
+    static func chatBody(model: String, system: String, user: String, length: Int, form: SpokenOrder.Form? = nil) throws -> Data {
         try JSONEncoder().encode(ChatRequest(
             model: model, messages: [.init(role: "system", content: system), .init(role: "user", content: user)],
-            maxCompletionTokens: max(400, length)))
+            maxCompletionTokens: max(400, length), responseFormat: form))
     }
 
     /// Nil when there is none, or when it was cut off: a whole text is never replaced with part of one.
@@ -203,10 +216,13 @@ public struct OpenAIClient: Sendable {
         let verbosity = "low"
         let store = false
         let maxCompletionTokens: Int
+        /// Left out when it is nil.
+        let responseFormat: SpokenOrder.Form?
         enum CodingKeys: String, CodingKey {
             case model, messages, verbosity, store
             case reasoningEffort = "reasoning_effort"
             case maxCompletionTokens = "max_completion_tokens"
+            case responseFormat = "response_format"
         }
     }
     private struct ChatResponse: Decodable {

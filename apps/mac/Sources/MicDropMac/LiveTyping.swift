@@ -1,4 +1,5 @@
 import AppKit
+import DictationCore
 
 /// Cuts what is heard into pieces that can be typed for good. Nothing that was typed is ever taken back, so a word goes out
 /// when it is whole: at the next space, at a pause, or at the end.

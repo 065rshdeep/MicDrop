@@ -14,6 +14,8 @@ final class LiveTyping {
     let field: UUID?
     /// iOS paused the sound: words can be missing.
     private var hasGap = false
+    /// "Mic drop, …" is an order: nothing of it is typed. Until it can't be one any more, the first words wait.
+    private var beginning = Trigger.Beginning.maybe
     private let box: () -> (any UITextDocumentProxy)?
     private let onTyped: (String, UUID) -> Void
 
@@ -43,7 +45,8 @@ final class LiveTyping {
     }
 
     func hear(_ all: String) {
-        guard let next = next(in: Self.ready(all)), let box = box(), box.fieldID == field, box.selectedText?.isEmpty ?? true else { return }
+        if beginning == .maybe { beginning = Trigger.beginning(of: all, whole: false) }
+        guard beginning == .words, let next = next(in: Self.ready(all)), let box = box(), box.fieldID == field, box.selectedText?.isEmpty ?? true else { return }
         let more = typed.isEmpty ? TypingRules.textToInsert(dictated: next, before: box.documentContextBeforeInput) : next
         box.insertText(more)
         typed += more

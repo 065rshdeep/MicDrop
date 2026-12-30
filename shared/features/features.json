@@ -464,6 +464,78 @@
         "different": "Say it instead: “Mic drop, make this shorter.”"
       }
     },
+    "orders.say": {
+      "page": "orders.md",
+      "title": "Say it",
+      "ios": {
+        "done": [
+          "SpokenOrderTests: nothingWasAsked",
+          "OrderRequestTests: theWholeSentenceAndTheTextAreSent",
+          "DictationPipelineTests: anOrderIsNotWritten",
+          "DictationPipelineTests: whatIsNoOrderAfterAllIsWritten",
+          "DictationPipelineTests: withoutABoxAnOrderIsOnlyWords",
+          "LiveRawTests: testAnOrderIsNotTyped",
+          "SaidOrderTests: testASentenceThatOnlyBeginsSoIsTyped",
+          "SaidOrderTests: testWhatItCannotDoChangesNothing",
+          "SaidOrderTests: testASentenceToMikeIsTyped",
+          "SaidOrderTests: testASentenceThatOnlyBeginsSoIsTypedAtTheCursor",
+          "SpokenOrderTests: aSentenceAboutADropIsNoOrder",
+          "SpokenOrderTests: itsNameStillCallsIt",
+          "SaidOrderTests: testTheCrossStopsIt"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "done": [
+          "MicDropMacTests: micDropAtTheStartIsAnOrder",
+          "MicDropMacTests: everythingElseIsTyped"
+        ]
+      }
+    },
+    "orders.change": {
+      "page": "orders.md",
+      "title": "Change the text",
+      "ios": {
+        "done": [
+          "SaidOrderTests: testItTranslatesWhatIsWritten",
+          "SaidOrderTests: testItWritesInAnEmptyBox",
+          "SaidOrderTests: testABoxForAnAddressIsNotSent",
+          "SaidOrderTests: testTheCursorStaysWhereItWas",
+          "SaidOrderTests: testTextThatChangedMeanwhileIsLeftAlone",
+          "SaidOrderTests: testAnotherBoxIsLeftAlone",
+          "OrderRequestTests: anAnswerThatIsNoneIsRefused",
+          "SpokenOrderTests: theLanguageOfNewTextIsTheChosenOne"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "different": "The selected text too, and it can copy the result: see Orders of the Mac."
+      }
+    },
+    "orders.undo": {
+      "page": "orders.md",
+      "title": "Undo by voice",
+      "ios": {
+        "done": [
+          "SpokenOrderTests: undoIsKnown",
+          "SpokenOrderTests: redoIsKnown",
+          "SpokenOrderTests: theRestIsNot",
+          "SaidOrderTests: testUndoAndRedoAreDoneWithoutAskingAnybody",
+          "SaidOrderTests: testUndoTakesBackADictation",
+          "SaidOrderTests: testUndoInTheMiddleOfAText"
+        ]
+      },
+      "android": {
+        "missing": "A test on the iPhone first."
+      },
+      "mac": {
+        "different": "⌘Z brings the old text back."
+      }
+    },
     "fix.button": {
       "page": "fix.md",
       "title": "Button",
