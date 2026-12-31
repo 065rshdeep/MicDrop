@@ -12,7 +12,7 @@ final class Card {
     static let panelSize = NSSize(width: 460, height: 640)
 
     let model = CardModel()
-    private let panel: GlassPanel
+    private var panel: GlassPanel
     private var follow: Timer?
     private var outside: Any?
     private var away: DispatchWorkItem?
@@ -20,9 +20,20 @@ final class Card {
     private(set) var closedAt = Date.distantPast
     var onOpen: () -> Void = {}
     var onClose: () -> Void = {}
+    /// As with Mochi: macOS didn't show it, so it has a new window, and that one isn't shown either.
+    var onRenew: () -> Void = {}, onUnseen: () -> Void = {}
+    private var watch: WindowWatch?
 
     init(choices: ChoiceStore, setup: SetupModel) {
-        panel = GlassPanel(contentRect: NSRect(origin: .zero, size: Self.panelSize), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        panel = Self.window()
+        panel.contentView = NSHostingView(rootView: CardWindow(model: model, choices: choices, setup: setup) { [weak self] in self?.size = $0 })
+        model.takeKeyboard = { [weak self] in self?.panel.makeKey() }
+        watch = WindowWatch(isSeen: { [weak self] in self?.isOnScreen ?? true },
+                            renew: { [weak self] in self?.renew(); self?.onRenew() }, giveUp: { [weak self] in self?.onUnseen() })
+    }
+
+    private static func window() -> GlassPanel {
+        let panel = GlassPanel(contentRect: NSRect(origin: .zero, size: Self.panelSize), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
@@ -34,8 +45,17 @@ final class Card {
         panel.isReleasedWhenClosed = false
         panel.title = Strings.App.name
         panel.collectionBehavior = NSWindow.everywhere
-        panel.contentView = NSHostingView(rootView: CardWindow(model: model, choices: choices, setup: setup) { [weak self] in self?.size = $0 })
-        model.takeKeyboard = { [weak self] in self?.panel.makeKey() }
+        return panel
+    }
+
+    /// The same card in a new window.
+    func renew() {
+        let old = panel
+        panel = Self.window()
+        panel.setFrame(old.frame, display: false)
+        panel.contentView = old.moveContentOut()
+        old.orderOut(nil)
+        if model.isOpen { panel.orderFrontRegardless() }
     }
 
     /// Under the mic in the menu bar when that is on the screen you are on, or else at the bottom of the screen.
@@ -47,6 +67,7 @@ final class Card {
         onOpen()
         panel.orderFrontRegardless()
         model.isOpen = true
+        watch?.start()
         // The window is larger than the card: clicks next to the card belong to the app below
         follow = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -61,6 +82,7 @@ final class Card {
     func close() {
         guard model.isOpen else { return }
         follow?.invalidate(); follow = nil
+        watch?.stop()
         if let outside { NSEvent.removeMonitor(outside) }
         outside = nil
         panel.ignoresMouseEvents = true

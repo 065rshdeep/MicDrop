@@ -60,6 +60,10 @@ The Mac app isn't a keyboard. It types into whatever app is in front, and shows 
 - When the talking ends, it is a mic drop: Mochi falls, bounces with a soft thud and fades. The arrow is back, with
   "Writing..." next to it until the words are typed.
 - With "Reduce motion" on it only fades, with a "pop".
+- MicDrop never listens unseen. macOS can stop showing the windows of an app that thinks they are there, so while it listens
+  MicDrop looks whether Mochi really is on the screen. When it isn't, Mochi gets a new window within a second. When that isn't
+  shown either, MicDrop stops listening and writes what was said, as after another tap. Then it starts itself again once nothing
+  is being written, at most once an hour. The card gets a new window in the same way.
 
 ## Card
 

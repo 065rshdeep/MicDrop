@@ -46,6 +46,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     private var wasCut = false
     /// Where the cursor was when the talking started.
     private var start: Task<Place?, Never>?
+    /// macOS shows none of our windows, not even new ones. Only another start helps then.
+    private(set) var isUnseen = false
 
     init(test: TestSetup?) {
         self.test = test
@@ -63,6 +65,10 @@ final class AppController: NSObject, NSApplicationDelegate {
         wasReady = setup.isReady
         super.init()
         pointer.lands = { [weak self] again in if self?.test == nil { Thud.play(again: again) } }
+        pointer.onRenew = { [weak self] in self?.note.renew(); self?.card.renew() }
+        card.onRenew = { [weak self] in self?.note.renew(); self?.pointer.renew() }
+        pointer.onUnseen = { [weak self] in self?.isUnseen = true; self?.watcher.timeUp() } // nobody would know that it still listens
+        card.onUnseen = { [weak self] in self?.isUnseen = true }
     }
 
     /// What was said stays on this Mac, so it is left out of backups.
@@ -98,6 +104,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         choices.$keepsClipboard.sink { [weak self] in self?.keepClipboard($0) }.store(in: &following)
         note.model.$state.sink { [weak self] state in
             guard state == .starting || state == .listening else { self?.pointer.hide(); return }
+            if self?.pointer.isShown == false { self?.isUnseen = false } // it may be over since the last time
             self?.pointer.show()
             self?.pointer.hears = state == .listening
         }.store(in: &following)
@@ -111,7 +118,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         card.onClose = { [weak self] in self?.stopPicking() }
         permissionsChanged()
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.permissionsChanged() }
+            MainActor.assumeIsolated { self?.permissionsChanged(); self?.restartUnseen() }
         }
         if let test { test.run(self); return }
         if !setup.isReady { openCard(); return }
@@ -120,6 +127,25 @@ final class AppController: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) { pointer.hide(); recorder.close() }
+
+    /// Not while something is said or written, and not again and again when it doesn't help.
+    nonisolated static func mayRestart(isBusy: Bool, last: Date?, now: Date = Date()) -> Bool {
+        !isBusy && last.map { now.timeIntervalSince($0) > 3600 } ?? true
+    }
+
+    /// It never listens unseen for long: it starts itself again, which is over in a second.
+    private func restartUnseen() {
+        guard isUnseen, test == nil else { return }
+        let isBusy = watcher.machine.isListening || recording != nil || jobs > 0 || card.hasKeyboard
+        guard Self.mayRestart(isBusy: isBusy, last: UserDefaults.standard.object(forKey: "restartedUnseen") as? Date) else { return }
+        // The shell waits until this one has quit, as there can't be two of it
+        let again = Process()
+        again.executableURL = URL(fileURLWithPath: "/bin/sh")
+        again.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; exec open -g \"$2\"", "sh", String(getpid()), Bundle.main.bundlePath]
+        guard (try? again.run()) != nil else { return }
+        UserDefaults.standard.set(Date(), forKey: "restartedUnseen")
+        NSApp.terminate(nil)
+    }
 
     /// Opening the app again, from anywhere, opens the card.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { NSApp.hide(nil); openCard(); return false }

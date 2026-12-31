@@ -299,6 +299,85 @@ struct MochiTests {
     }
 }
 
+/// macOS stopped showing every window of MicDrop on 30 December 2026, and it went on listening for minutes without Mochi.
+@MainActor
+struct SeenTests {
+    @Test func aMomentIsNoReason() {
+        var sight = Sight()
+        #expect(sight.look(isSeen: true) == .wait && sight.look(isSeen: false) == .wait && sight.look(isSeen: true) == .wait)
+        #expect(sight.look(isSeen: false) == .wait && sight.look(isSeen: false) == .renew)
+    }
+
+    @Test func aNewWindowFirstAndThenItGivesUpOnce() {
+        var sight = Sight()
+        #expect((0..<8).map { _ in sight.look(isSeen: false) } == [.wait, .renew, .wait, .giveUp, .wait, .wait, .wait, .wait])
+    }
+
+    @Test func seenAgainItBeginsAnew() {
+        var sight = Sight()
+        #expect([false, false, true, false, false].map { sight.look(isSeen: $0) } == [.wait, .renew, .wait, .wait, .renew])
+    }
+
+    /// Behind all windows, so nobody notices it.
+    @Test func mochiGetsAWindowThatIsShown() async {
+        var first: Int?, renewed = 0, gaveUp = 0
+        let pointer = MochiPointer(behind: true) { window in
+            if first == nil { first = window.windowNumber }
+            return window.windowNumber != first
+        }
+        pointer.onRenew = { renewed += 1 }
+        pointer.onUnseen = { gaveUp += 1 }
+        pointer.show()
+        let old = pointer.window
+        try? await Task.sleep(for: .seconds(5 * WindowWatch.pause))
+        #expect(first == old && pointer.window != old && pointer.isShown && renewed == 1 && gaveUp == 0)
+        pointer.hide()
+    }
+
+    @Test func itSaysWhenNoWindowIsShown() async {
+        var renewed = 0, gaveUp = 0
+        let pointer = MochiPointer(behind: true) { _ in false }
+        pointer.onRenew = { renewed += 1 }
+        pointer.onUnseen = { gaveUp += 1 }
+        pointer.show()
+        try? await Task.sleep(for: .seconds(7 * WindowWatch.pause))
+        #expect(renewed == 1 && gaveUp == 1)
+        pointer.hide()
+        try? await Task.sleep(for: .seconds(3 * WindowWatch.pause))
+        #expect(renewed == 1 && gaveUp == 1) // nobody looks while it doesn't listen
+    }
+
+    /// Nobody would know that it still listens: what was said is written, as after another tap.
+    @Test func itStopsListeningWhenMochiCannotBeShown() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("micdrop-unseen-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = AppController(test: TestSetup(folder: folder, audio: folder, server: nil, fakeKey: SelfTest.FakeKey(), run: { _ in }))
+        var actions: [PressMachine.Action] = []
+        app.watcher.onAction = { actions.append($0) }
+        app.pointer.onUnseen()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(actions.isEmpty) // it didn't listen
+        app.watcher.shortcut = .end
+        for down in [true, false] {
+            let key = try #require(CGEvent(keyboardEventSource: CGEventSource(stateID: .privateState), virtualKey: CGKeyCode(Shortcut.end.key), keyDown: down))
+            key.flags = []
+            _ = app.watcher.handle(down ? .keyDown : .keyUp, key)
+        }
+        #expect(app.watcher.machine.isListening)
+        app.pointer.onUnseen()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!app.watcher.machine.isListening && actions == [.start, .keepListening, .finish] && app.isUnseen)
+    }
+
+    @Test func itStartsAgainOnlyWhenNothingIsLostAndNotTwiceInARow() {
+        let now = Date()
+        #expect(AppController.mayRestart(isBusy: false, last: nil, now: now))
+        #expect(!AppController.mayRestart(isBusy: true, last: nil, now: now))
+        #expect(!AppController.mayRestart(isBusy: false, last: now.addingTimeInterval(-600), now: now))
+        #expect(AppController.mayRestart(isBusy: false, last: now.addingTimeInterval(-3700), now: now))
+    }
+}
+
 struct FallTests {
     /// Down to the floor and never through it, without a jump, and then it lies still.
     @Test(arguments: [Fall.deepest, 1.2, 0.15, 0]) func itLandsOnTheFloor(floor: Double) {
