@@ -347,6 +347,28 @@ struct SeenTests {
         #expect(renewed == 1 && gaveUp == 1) // nobody looks while it doesn't listen
     }
 
+    /// Nobody would know that it still listens: what was said is written, as after another tap.
+    @Test func itStopsListeningWhenMochiCannotBeShown() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("micdrop-unseen-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = AppController(test: TestSetup(folder: folder, audio: folder, server: nil, fakeKey: SelfTest.FakeKey(), run: { _ in }))
+        var actions: [PressMachine.Action] = []
+        app.watcher.onAction = { actions.append($0) }
+        app.pointer.onUnseen()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(actions.isEmpty) // it didn't listen
+        app.watcher.shortcut = .end
+        for down in [true, false] {
+            let key = try #require(CGEvent(keyboardEventSource: CGEventSource(stateID: .privateState), virtualKey: CGKeyCode(Shortcut.end.key), keyDown: down))
+            key.flags = []
+            _ = app.watcher.handle(down ? .keyDown : .keyUp, key)
+        }
+        #expect(app.watcher.machine.isListening)
+        app.pointer.onUnseen()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!app.watcher.machine.isListening && actions == [.start, .keepListening, .finish] && app.isUnseen)
+    }
+
     @Test func itStartsAgainOnlyWhenNothingIsLostAndNotTwiceInARow() {
         let now = Date()
         #expect(AppController.mayRestart(isBusy: false, last: nil, now: now))

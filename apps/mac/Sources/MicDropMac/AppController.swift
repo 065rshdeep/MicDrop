@@ -67,7 +67,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         pointer.lands = { [weak self] again in if self?.test == nil { Thud.play(again: again) } }
         pointer.onRenew = { [weak self] in self?.note.renew(); self?.card.renew() }
         card.onRenew = { [weak self] in self?.note.renew(); self?.pointer.renew() }
-        pointer.onUnseen = { [weak self] in self?.isUnseen = true }
+        pointer.onUnseen = { [weak self] in self?.isUnseen = true; self?.watcher.timeUp() } // nobody would know that it still listens
         card.onUnseen = { [weak self] in self?.isUnseen = true }
     }
 
