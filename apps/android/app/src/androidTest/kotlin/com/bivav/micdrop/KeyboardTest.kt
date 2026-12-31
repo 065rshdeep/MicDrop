@@ -4,7 +4,6 @@ import android.animation.ValueAnimator
 import android.app.UiAutomation
 import android.media.MediaExtractor
 import android.media.MediaFormat
-import android.os.Build
 import android.os.SystemClock
 import com.bivav.micdrop.TryActivity.Box
 import com.bivav.micdrop.core.DictationRecord
@@ -67,6 +66,27 @@ class KeyboardTest {
         phone.assertText("so um hello there")
         phone.type("a") // the keys never left
         phone.eventually({ "typed “${phone.text(Box.MESSAGE)}”" }) { phone.text(Box.MESSAGE).startsWith("so um hello there") && phone.text(Box.MESSAGE).endsWith("a") }
+    }
+
+    /** Whether it is an order is a rule in Android's own words for patterns, not the computer's that runs the other tests. */
+    @Test fun changesTheTextWhenAsked() {
+        phone.open(Box.MESSAGE)
+        phone.type("kal milte hain")
+        fun say(words: String, answer: String) {
+            PretendOpenAI.transcript = words
+            PretendOpenAI.answer = answer
+            phone.tap(Strings.Voice.dictate)
+            SystemClock.sleep(1500)
+            phone.tap(Strings.Voice.finish)
+        }
+        say("Um, Mic drop, translate what's written here into English.", """{\"place\":\"replace\",\"text\":\"See you tomorrow.\"}""")
+        phone.assertText("See you tomorrow.")
+        phone.find(Strings.Voice.dictate)
+        say("माइक ड्रॉप, undo", "never asked")
+        phone.assertText("Kal milte hain")
+        phone.find(Strings.Voice.dictate)
+        say("Mike, drop the kids at school", " Mike, drop the kids.")
+        phone.assertText("Kal milte hain Mike, drop the kids.")
     }
 
     /** The second tap comes late, as when the phone is busy. */
@@ -320,8 +340,8 @@ class KeyboardTest {
         assertKept("Hello")
         SystemClock.sleep(2000)
         assertEquals(emptyList(), phone.messages.filter { "clipboard" in it })
-        // Android 12 and later would have said so: it does when another app pastes.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        // Android would have said so: it does when another app pastes. The one made for tests has nothing that shows messages.
+        if (phone.shell("pidof com.android.systemui").isBlank()) return
         phone.copyAndWait("more")
         phone.pasteInOtherApp()
         phone.eventually({ "Android only said ${phone.messages}" }) { phone.messages.any { "clipboard" in it } }
@@ -380,6 +400,15 @@ class KeyboardTest {
         phone.assertText("one two")
         phone.tap(Strings.Clipboard.close)
         phone.find("space")
+    }
+
+    /** The name says which one it is. Only the text is typed. */
+    @Test fun typesATextWithAName() {
+        app.clipStore.change(1) { it.saving("12 Lake Road\nPokhara", "Home address", System.currentTimeMillis()) }
+        phone.open(Box.MESSAGE)
+        phone.openClipboard()
+        phone.tap("Home address, 12 Lake Road\nPokhara")
+        phone.assertText("12 Lake Road\nPokhara")
     }
 
     /** All the keys stay, and the keyboard is one row taller. */
