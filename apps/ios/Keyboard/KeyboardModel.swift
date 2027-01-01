@@ -148,6 +148,13 @@ final class KeyboardModel {
     private(set) var style = WritingStyle.default
     /// What every dictation is written in: chosen behind the three dots or in Settings. Nil: in the language it is said in.
     private(set) var writesIn: WritingLanguage?
+    /// The keyboard opens as only its bar, with Return and Delete in it. For who only talks.
+    private(set) var isWithoutKeys = false
+    /// Its first button brought all the keys, until it is tapped again or the keyboard closes.
+    private(set) var hasKeysOpen = false
+    /// Only the bar is there.
+    var isBare: Bool { isWithoutKeys && !hasKeysOpen }
+    @ObservationIgnored var onKeysOpen: (@MainActor () -> Void)?
     @ObservationIgnored private var swipeTyping = true
 
     // Key state is not observed by SwiftUI: the UIKit key grid redraws from `onKeyStateChange`, which fires
@@ -157,7 +164,8 @@ final class KeyboardModel {
     @ObservationIgnored private(set) var page = 0
     /// Nil until the keyboard has opened in a field.
     @ObservationIgnored private var fieldIsNumeric: Bool?
-    @ObservationIgnored private(set) var showsGlobe = true
+    /// Observed, unlike the others: without keys it is in the bar.
+    private(set) var showsGlobe = true
     @ObservationIgnored private(set) var returnLabel = Strings.Key.returnKey
     /// Called synchronously after any key-state value above changes.
     @ObservationIgnored var onKeyStateChange: (@MainActor () -> Void)?
@@ -311,6 +319,7 @@ final class KeyboardModel {
         style = loaded.style
         writesIn = loaded.writesIn
         swipeTyping = loaded.swipeTyping
+        if isWithoutKeys != loaded.withoutKeys { isWithoutKeys = loaded.withoutKeys }
     }
 
     func didAppear() {
@@ -333,6 +342,7 @@ final class KeyboardModel {
         mode = .letters // always reopen on the keys
         clips.closed()
         closeMenu()
+        hasKeysOpen = false
         clearRestyle()
         resetTypedRun()
         edits = EditHistory()
@@ -668,6 +678,26 @@ final class KeyboardModel {
         insertEmoji(emojiHistory.preferred(base))
     }
 
+    // MARK: - Without keys
+
+    /// The bar has the button for them. The clipboard has its own way back in that place.
+    var offersKeys: Bool { isWithoutKeys && (mode == .letters || mode == .emoji) && draft == nil }
+
+    /// The first button of a keyboard without keys. With the emoji open it puts those away too.
+    func tapKeys() {
+        guard offersKeys else { return }
+        keyFeedback(click: true)
+        closeMenu()
+        guard mode == .emoji else { return showKeys(!hasKeysOpen) }
+        hasKeysOpen = false // first, so that the emoji go down with the bar, and not back to the letters
+        showLetters()
+    }
+
+    private func showKeys(_ shows: Bool) {
+        hasKeysOpen = shows
+        onKeysOpen?()
+    }
+
     // MARK: - Clipboard
 
     /// In the menu of the strip and in the bar of the emoji panel.
@@ -690,6 +720,7 @@ final class KeyboardModel {
 
     func editClip(_ id: UUID) {
         guard mode == .clipboard, let text = clips.text(of: id) else { return }
+        if isBare { showKeys(true) }
         draft = ClipDraft(id: id, text: text)
         mode = .clipEdit
         typingTargetChanged()
@@ -1559,7 +1590,7 @@ final class KeyboardModel {
 
     /// The strip shows suggestions: something is typed, and no message or row needs the space.
     var showsSuggestions: Bool {
-        guard isTyping, mode == .letters, !isStarting, restyle == nil else { return false }
+        guard isTyping, !isBare, mode == .letters, !isStarting, restyle == nil else { return false }
         return switch mic {
         case .idle, .needsSetup: true
         case .recording, .processing, .error: false
@@ -2210,6 +2241,8 @@ extension KeyboardModel {
 
     /// Puts the keyboard into a scene of `shared/pictures/scenes.json`, without a text field, recorder, clipboard or network.
     func stage(_ scene: String, _ content: SceneContent) {
+        (isWithoutKeys, hasKeysOpen) = (scene.hasPrefix("bare-"), scene.hasSuffix("-opened"))
+        let scene = scene.replacingOccurrences(of: "bare-", with: "").replacingOccurrences(of: "-opened", with: "")
         chipTask?.cancel()
         mic = .idle
         isStarting = false

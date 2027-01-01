@@ -45,6 +45,21 @@ new line.
 
 A box for numbers opens on the numbers, and the next one for writing on the letters. Where the user goes from there stays.
 
+## Without keys
+
+A switch under [Advanced](settings.md#advanced), off to begin with. The keyboard is only its bar then, 56 high: for who hardly types.
+
+- In it, from the left: the keyboard button, the style, the star, the three dots, Return, Delete and the mic. While somebody talks,
+  only what is needed for that.
+- The keyboard button opens all the keys, until it is tapped again or the keyboard closes. With the emoji open it puts those away too.
+- The bar stays where it is, and the keyboard only grows for what needs the room: the three dots open upwards, and the clipboard is as
+  tall as ever. A text on the clipboard is edited with all the keys.
+- The row to change the style leaves room for only one of Return and Delete on most phones: Delete stays.
+- A phone too narrow for all of them has no style in the bar: it is still in that row, and with all the keys. The same goes for an iPhone
+  with a home button, which has the button for the next keyboard in that place.
+- Mochi has no keys to land on. It falls out of the keyboard.
+- A box for passwords has all the keys on Android, and no button for them: the mic is off there. The iPhone shows its own keyboard.
+
 ## Boxes for passwords
 
 Plain typing only. The mic is off, also when a dictation or a message ends while the user is in one.

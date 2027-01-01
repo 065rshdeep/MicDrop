@@ -29,8 +29,8 @@ class StyleDrop(private val look: Look, private val changed: () -> Unit) {
     /** What it comes out of, and goes back to. */
     enum class Closed { PILL, STAR }
 
-    /** Where those are, from the left end of the row, and where the word on the pill begins. */
-    class Places(val pillWidth: Float, val pillWord: Float, val star: Float)
+    /** Where those are, from the left end of the row, and where the word on the pill begins. [isShort]: that has only the word. */
+    class Places(val pillWidth: Float, val pillWord: Float, val star: Float, val pill: Float = 0f, val isShort: Boolean = false)
 
     /** A number on its way. It sets out when it is drawn next, so a slow first picture takes nothing away from the movement. */
     private class Moving(now: Float = 0f) {
@@ -78,7 +78,9 @@ class StyleDrop(private val look: Look, private val changed: () -> Unit) {
     }
 
     private val gap = look.round(Design.Size.chipGap).toFloat()
-    private val beside = look.round(11f).toFloat()
+    /** There is hardly room for the row, so the words come closer to each other. */
+    var isTight = false
+    private val beside get() = look.round(if (isTight) 7.5f else 11f).toFloat()
     private val high = look.round(Design.Size.stripMic).toFloat()
     private val softEnd = look.px(5f)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
@@ -131,6 +133,9 @@ class StyleDrop(private val look: Look, private val changed: () -> Unit) {
 
     /** Of the open row, when nothing moves. */
     val width get() = high + words.sumOf { (gap + it.width.goal).toDouble() }.toFloat()
+
+    /** Of the open row, not tight, when every word has its number. */
+    val roomyWidth get() = high + words.sumOf { (gap + ceil(it.length + ink.measureText(raised(2))) + 2 * look.round(11f)).toDouble() }.toFloat()
 
     fun widthOf(style: WritingStyle) = words[style.ordinal].width.goal.toInt()
 
@@ -226,7 +231,7 @@ class StyleDrop(private val look: Look, private val changed: () -> Unit) {
         val part = open.now
         fun between(a: Float, b: Float) = a + (b - a) * part
         val wide = between(if (isPill) places.pillWidth else high, high + words.sumOf { (gap + it.width.now).toDouble() }.toFloat())
-        left = if (isPill) 0f else places.star * (1 - part)
+        left = (if (isPill) places.pill else places.star) * (1 - part)
         val lefts = FloatArray(words.size)
         var x = high
         for ((i, word) in words.withIndex()) {
@@ -240,7 +245,7 @@ class StyleDrop(private val look: Look, private val changed: () -> Unit) {
         glassAt(edgeShape, wide, cuts, edge.strokeWidth / 2)
         // Words come and go under the sign on the left, and at the end of the glass
         val rests = part == 1f && !open.isMoving
-        val from = if (isPill) between(look.px(24f), high) else high
+        val from = if (isPill) between(look.px(if (places.isShort) 6f else 24f), high) else high
         val to = if (rests) Float.MAX_VALUE else wide
 
         val isFaded = fade < 1
@@ -263,7 +268,8 @@ class StyleDrop(private val look: Look, private val changed: () -> Unit) {
             spark.draw(
                 this, x = between(if (isPill) look.px(18f) else high / 2, high / 2), y = high / 2, cross = part.coerceIn(0f, 1f),
                 size = if (isPill) 1f else between(Spark.IN_THE_STAR, 1f),
-                color = ColorUtils.blendARGB(look.color(Design.Color.text), look.color(Design.Color.secondaryText), part.coerceIn(0f, 1f)),
+                color = ColorUtils.blendARGB(look.color(Design.Color.text), look.color(Design.Color.secondaryText), part.coerceIn(0f, 1f))
+                    .let { if (isPill && places.isShort) Look.faded(it, part.coerceIn(0f, 1f)) else it },
             )
         }
         if (isFaded) canvas.restore()

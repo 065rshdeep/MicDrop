@@ -74,6 +74,8 @@ public object Design {
     public object Size {
         /** The row with suggestions and the mic. */
         public const val strip: Float = 45f
+        /** The whole keyboard without keys: its bar, with as much room above as below. */
+        public const val bareKeyboard: Float = 56f
         /** From one row of keys to the next. */
         public const val keyRow: Float = 58f
         public const val keyRows: Float = 4f

@@ -4,10 +4,12 @@
     "keys-light", "keys-dark", "keys-shift", "symbols", "symbols-more", "suggestions", "fix-offered", "fix-undo",
     "restyle", "error", "voice-starting", "voice-listening", "voice-listening-dark", "voice-writing", "voice-done",
     "emoji-panel", "emoji-search", "emoji-search-empty",
-    "clipboard", "clipboard-dark", "clipboard-hold", "clipboard-edit", "clipboard-off", "clipboard-empty"
+    "clipboard", "clipboard-dark", "clipboard-hold", "clipboard-edit", "clipboard-off", "clipboard-empty",
+    "bare-keys-light", "bare-keys-dark", "bare-voice-listening", "bare-voice-writing", "bare-voice-done", "bare-error", "bare-fix-offered", "bare-clipboard",
+    "bare-keys-light-opened", "bare-suggestions-opened"
   ],
   "app": ["setup", "setup-dark", "home", "home-dark", "history", "history-open", "history-empty", "history-off", "history-off-empty",
-          "copies", "copies-named", "copies-add", "copies-off", "settings", "settings-names", "key-entry"],
+          "copies", "copies-named", "copies-add", "copies-off", "settings", "settings-names", "settings-advanced", "key-entry"],
   "ios": ["home-large", "copies-asked", "copies-asked-empty"],
   "android": ["languages"],
   "content": {

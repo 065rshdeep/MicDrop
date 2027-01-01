@@ -32,6 +32,14 @@ class StoredFilesTest {
         assertEquals(WritingStyle.BALANCED, SettingsStore(folder).load().style)
     }
 
+    @Test fun theKeysAreThereUntilTheyAreTurnedOff() {
+        // A file from before there was a switch.
+        File(folder, "settings.json").writeText("""{"swipeTyping":false}""")
+        assertEquals(AppSettings(swipeTyping = false, withoutKeys = false), SettingsStore(folder).load())
+        SettingsStore(folder).update { it.copy(withoutKeys = true) }
+        assertEquals(AppSettings(swipeTyping = false, withoutKeys = true), SettingsStore(folder).load())
+    }
+
     @Test fun theClipboardIsOffUntilItIsTurnedOn() {
         // A file from before there was one.
         File(folder, "settings.json").writeText("""{"swipeTyping":false}""")

@@ -44,6 +44,8 @@ enum KeyboardTheme {
     static let rowHeight: CGFloat = 54 // not in shared/design: as on Apple's keyboard
     static let keysHeight = Design.Size.keyRows * rowHeight
     static let totalHeight = stripHeight + keysHeight
+    /// Without keys: as much below the buttons as above them.
+    static let bareHeight = Design.Size.bareKeyboard
     static let keyCornerRadius: CGFloat = 8.5 // not in shared/design: as on Apple's keyboard
     static let horizontalGap: CGFloat = 6 // not in shared/design: as on Apple's keyboard
     static let verticalGap: CGFloat = 11 // not in shared/design: as on Apple's keyboard

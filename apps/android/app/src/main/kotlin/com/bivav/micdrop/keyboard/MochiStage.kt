@@ -1,6 +1,7 @@
 package com.bivav.micdrop.keyboard
 
 import android.view.Choreographer
+import android.view.View
 import com.bivav.micdrop.core.generated.Design
 import com.bivav.micdrop.mochi.MochiDrop
 import com.bivav.micdrop.mochi.MochiSeat
@@ -59,6 +60,9 @@ class MochiStage(
     private var beganAt = 0.0
     private var last = 0.0
     private var landed = 0
+
+    /** The seat as it was when it came. */
+    private var satAt = 0.0
     private var awake = 0.0
 
 
@@ -96,7 +100,7 @@ class MochiStage(
                 val drop = drop(x, y, lean)
                 begin(Way.DROPS, drop)
                 mochi?.translationZ = 1f // in front of the keys
-                grid.shake(drop, beganAt)
+                if (!state.isBare) grid.shake(drop, beganAt)
             }
         }
     }
@@ -115,20 +119,32 @@ class MochiStage(
 
     private fun dp(px: Float) = (px / look.px(1f)).toDouble()
     private val seatX get() = MochiSeat.x(dp(mic.right.toFloat()))
-    private val seatY get() = MochiSeat.y(dp(mic.top + mic.height / 2f))
+    private val seatY get() = MochiSeat.y(dp((mic.parent as View).y + mic.top + mic.height / 2f))
 
-    /** From where it is onto the lowest row. In dp, from the top left of the keyboard. */
+    /**
+     * From where it is onto the lowest row. In dp, from the top left of the keyboard. Without keys there is nothing to land on: it
+     * falls out of the keyboard, and is heard below.
+     */
     private fun drop(x: Double, y: Double, lean: Double): MochiDrop {
+        val up = dp(mochi?.translationY ?: 0f) // the bar has moved since it came, and it with that
+        if (state.isBare) return MochiDrop(x, y, x - 34, dp(keyboard.height.toFloat()) + 60 - up, hop = 110.0, firstLean = lean)
         val row = grid.height / Design.Size.keyRows
-        return MochiDrop(x, y, dp(keyboard.width * 0.6f), dp(grid.bottom - row / 2) + 4, firstLean = lean)
+        return MochiDrop(x, y, dp(keyboard.width * 0.6f), dp(grid.bottom - row / 2) + 4 - up, firstLean = lean)
     }
 
     private fun come() {
-        begin(Way.COMES, MochiSeat.fall(seatX, seatY))
+        mochi?.translationY = 0f
+        satAt = seatY
+        begin(Way.COMES, MochiSeat.fall(seatX, satAt))
         cameAt = beganAt
         awake = 0.0
         mochi?.translationZ = 0f
         mic.showsSign(false)
+    }
+
+    /** The bar has moved: the keys of a keyboard without keys come or go. Its picture goes along at once, not with the next one. */
+    fun barMoved() {
+        if (way == Way.COMES) mochi?.translationY = look.px((seatY - satAt).toFloat())
     }
 
     private fun begin(way: Way, path: MochiDrop?) {
@@ -195,7 +211,7 @@ class MochiStage(
         if (phase == Phase.LISTENING) awake = if (isStill) 1.0 else min(1.0, awake + passed / WAKES)
         val path = path
         if (path == null || isStill) {
-            place(seatX, seatY, MochiSeat.LEAN)
+            place(seatX, satAt, MochiSeat.LEAN)
             draw(mochi, MochiLook(time = 1f, awake = awake.toFloat()), Design.Size.mochiSeat.toDouble()) { 0.0 }
             return
         }

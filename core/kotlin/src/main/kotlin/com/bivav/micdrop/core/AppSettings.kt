@@ -31,6 +31,8 @@ public data class AppSettings(
     val writesIn: WritingLanguage? = null,
     /** Names a dictation should spell right, see [SpokenNames]. */
     val names: List<String> = emptyList(),
+    /** The keyboard opens as only its bar, for who hardly types. */
+    val withoutKeys: Boolean = false,
 ) {
     public val hasCustomPrompt: Boolean get() = customPrompt.isNotBlank()
 

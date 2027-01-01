@@ -73,6 +73,8 @@ public enum Design {
     public enum Size {
         /// The row with suggestions and the mic.
         public static let strip: CGFloat = 45
+        /// The whole keyboard without keys: its bar, with as much room above as below.
+        public static let bareKeyboard: CGFloat = 56
         /// From one row of keys to the next.
         public static let keyRow: CGFloat = 58
         public static let keyRows: CGFloat = 4

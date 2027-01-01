@@ -274,6 +274,10 @@ struct SettingsTests {
         }
         AppSettings().save(to: d)
         #expect(AppSettings.load(from: d).writesIn == nil)
+        #expect(!defaults.withoutKeys && !loaded.withoutKeys)
+        AppSettings(withoutKeys: true).save(to: d)
+        #expect(AppSettings.load(from: d).withoutKeys)
+        #expect(AppSettings().taking(from: AppSettings(), to: AppSettings(withoutKeys: true)).withoutKeys)
     }
 
     /// It costs about four times as much, so nothing is sent while you speak unless it was turned on. Balanced and Polish never do.

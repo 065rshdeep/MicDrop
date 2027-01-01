@@ -40,10 +40,19 @@ class KeyboardState {
     /** The same for this moment. 0 while nobody listens. */
     val voice: Float get() = if (status.value.mic is Mic.Recording) levels.value.takeLast(2).average().toFloat() else 0f
 
+    val withoutKeys = Observed(WithoutKeys())
+
+    /** Only the bar is there. In a password box the mic is off, so that one has the keys. */
+    val isBare: Boolean get() = withoutKeys.value.run { isOn && !hasKeysOpen } && !status.value.isPassword
+
+    /** The bar has the button that brings all the keys, or puts them away. The clipboard has its own way back in that place. */
+    val offersKeys: Boolean
+        get() = withoutKeys.value.isOn && !status.value.isPassword && (screen.value == Screen.KEYS || screen.value == Screen.EMOJI) && draft.value == null
+
     /** The strip shows suggestions: something is typed, and no message or row needs the space. */
     val showsSuggestions: Boolean
         get() = with(status.value) {
-            isTyping && row == null && !isStarting && (mic == Mic.Idle || mic is Mic.NeedsSetup) && screen.value == Screen.KEYS
+            isTyping && !isBare && row == null && !isStarting && (mic == Mic.Idle || mic is Mic.NeedsSetup) && screen.value == Screen.KEYS
         }
 
     /**
@@ -67,6 +76,13 @@ class KeyboardState {
  * those. While editing, the emoji panel can stand in for the letters.
  */
 enum class Screen { KEYS, EMOJI, EMOJI_SEARCH, CLIPBOARD, CLIPBOARD_EDIT }
+
+/** A keyboard without keys, for who hardly types. */
+data class WithoutKeys(
+    val isOn: Boolean = false,
+    /** Its first button brought all of them, until it is tapped again or the keyboard closes. */
+    val hasKeysOpen: Boolean = false,
+)
 
 data class Keys(
     /** 0 letters, 1 symbols, 2 more symbols. */

@@ -150,6 +150,9 @@ class PressButton(
 
     override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 
+    /** It goes away under the finger. */
+    fun end() = presses.end()
+
     @SuppressLint("ClickableViewAccessibility") // Presses calls performClick
     override fun onTouchEvent(event: MotionEvent) = presses.onTouch(event)
 

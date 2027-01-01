@@ -22,6 +22,7 @@ import com.bivav.micdrop.keyboard.KeyboardView
 import com.bivav.micdrop.keyboard.Mic
 import com.bivav.micdrop.keyboard.MicRecorder
 import com.bivav.micdrop.keyboard.Status
+import com.bivav.micdrop.keyboard.WithoutKeys
 import com.bivav.micdrop.mochi.MochiView
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -209,6 +210,33 @@ class MochiSeatTest {
         assertEquals(0f, look().keys)
         show(Status())
         eventually({ "the mic isn't back" }) { look().dark > 10 }
+    }
+
+    /** There is nothing to land on. */
+    @Test fun withoutKeysItFallsOutOfTheKeyboard() {
+        onScreen { controller.state.withoutKeys.value = WithoutKeys(isOn = true) }
+        SystemClock.sleep(300)
+        listens()
+        waitUntilItSits()
+        show(Status(mic = Mic.Processing))
+        eventually({ "it lies there" }) { look().run { seat < 1 && keys < 1 } && isThere }
+        eventually({ "it stays" }) { !isThere }
+        show(Status())
+        eventually({ "the mic isn't back" }) { look().dark > 10 }
+    }
+
+    /** The bar moves with its button when the keys of a keyboard without keys come, and when they go. */
+    @Test fun itGoesAlongWhenTheKeysComeAndGo() {
+        onScreen { controller.state.withoutKeys.value = WithoutKeys(isOn = true) }
+        SystemClock.sleep(300)
+        listens()
+        waitUntilItSits()
+        val before = look().seat
+        repeat(2) {
+            onScreen { controller.tapKeys() }
+            SystemClock.sleep(900)
+            look().run { assertTrue(abs(seat - before) < MOCHI / 4 && keys < 1, "$seat of $before dp² in the button, $keys below") }
+        }
     }
 
     @Test fun cancelTakesItAway() {

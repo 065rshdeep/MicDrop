@@ -142,6 +142,7 @@ class Clips(
     // Editing
 
     fun edit(clip: Clip) {
+        if (state.isBare) state.withoutKeys.value = state.withoutKeys.value.copy(hasKeysOpen = true)
         state.draft.value = Draft(clip.id, clip.text)
         go(Screen.CLIPBOARD_EDIT)
         typing.targetChanged()

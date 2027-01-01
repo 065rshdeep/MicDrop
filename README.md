@@ -307,9 +307,9 @@ override itself. An older macOS asks for Accessibility once, for all apps. Holdi
 | [History](shared/features/history.md) | ✓ | ✓ | ✓<sup>17</sup> <sup>18</sup> <sup>19</sup> |
 | [Clipboard](shared/features/clipboard.md) | ✓ | ✓<sup>20</sup> | Partly<sup>21</sup> <sup>22</sup> <sup>23</sup> <sup>24</sup> <sup>25</sup> <sup>26</sup> <sup>27</sup> <sup>28</sup> |
 | [Setup](shared/features/setup.md) | ✓ | ✓ | ✓<sup>29</sup> <sup>30</sup> |
-| [Settings](shared/features/settings.md) | ✓ | ✓ | ✓<sup>31</sup> <sup>32</sup> <sup>33</sup> <sup>34</sup> <sup>35</sup> <sup>36</sup> <sup>37</sup> <sup>38</sup> |
-| [The OpenAI key](shared/features/key-storage.md) | ✓ | ✓ | ✓<sup>39</sup> |
-| [Only on a Mac](shared/features/mac.md) | Different<sup>40</sup> | Different<sup>41</sup> | ✓ |
+| [Settings](shared/features/settings.md) | ✓ | ✓ | ✓<sup>31</sup> <sup>32</sup> <sup>33</sup> <sup>34</sup> <sup>35</sup> <sup>36</sup> <sup>37</sup> <sup>38</sup> <sup>39</sup> |
+| [The OpenAI key](shared/features/key-storage.md) | ✓ | ✓ | ✓<sup>40</sup> |
+| [Only on a Mac](shared/features/mac.md) | Different<sup>41</sup> | Different<sup>42</sup> | ✓ |
 | [Icons](shared/features/icons.md) | ✓ | ✓ | ✓ |
 
 1. **Mac, Dictation: start and finish.** A key starts and ends it, and the pointer shows that it listens. There is no voice screen, and a second tap always ends it.
@@ -350,9 +350,10 @@ override itself. An older macOS asks for Accessibility once, for all apps. Holdi
 36. **Mac, Settings: swipe typing switch.** It isn't a keyboard.
 37. **Mac, Settings: history switch.** The switch is with the list on the card.
 38. **Mac, Settings: clipboard switch.** The switch is with the list on the card.
-39. **Mac, The OpenAI key: keep it safe.** It is in the login keychain, which is part of the Mac's own backups.
-40. **iPhone, Only on a Mac.** Only the Mac app has this.
-41. **Android, Only on a Mac.** Only the Mac app has this.
+39. **Mac, Settings: advanced.** It isn't a keyboard.
+40. **Mac, The OpenAI key: keep it safe.** It is in the login keychain, which is part of the Mac's own backups.
+41. **iPhone, Only on a Mac.** Only the Mac app has this.
+42. **Android, Only on a Mac.** Only the Mac app has this.
 <!-- /features -->
 
 ## Privacy

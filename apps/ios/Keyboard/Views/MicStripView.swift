@@ -6,6 +6,9 @@ import SwiftUI
 /// listens: only the mic grows, to have room for the wave, with ✕ beside it. Over the clipboard panel: the way back, its
 /// name, the bin and the mic.
 ///
+/// Without keys it is the whole keyboard: Return and Delete are in it too, beside the mic, while nothing is said. Its first button
+/// brings all the keys, and stays there to put them away again.
+///
 /// The controls are Liquid Glass, the keys are not. Every round button is 44 wide around a circle of 40, so the first
 /// and last of them end where the first and last key do. Nothing is swapped for something else: glass moves and changes
 /// its shape, and what is on it moves along.
@@ -18,11 +21,15 @@ struct MicStripView: View {
         HStack(spacing: Self.gap) {
             left
             right
+            if showsReturn { returnKey.transition(.glass(from: .trailing, isStill: reduceMotion)) }
+            if showsDelete { DeleteKey(model: model).transition(.glass(from: .trailing, isStill: reduceMotion)) }
             MicButton(model: model)
         }
         .overlay {
             GeometryReader { bar in
-                StyleSwitch(model: model, form: form, star: starHome(in: bar.size.width))
+                StyleSwitch(model: model, form: form, star: starHome(in: bar.size.width), start: showsKeysButton ? Self.place : 0, isShort: isShort)
+                    .opacity(model.isBare && model.isMenuOpen ? 0 : 1) // as the star: without keys the menu lies over it
+                    .animation(.easeOut(duration: 0.15), value: model.isMenuOpen)
                 star(in: bar.size.width)
             }
         }
@@ -36,6 +43,8 @@ struct MicStripView: View {
     /// Around everything in the bar, so all of it is 8 apart.
     static let air: CGFloat = 2 // not in shared/design: only the iPhone has it
     static let gap: CGFloat = 4 // not in shared/design: only the iPhone has it
+    /// From one round button to the next.
+    private static let place = Design.Size.touchTarget + gap
 
     // MARK: - What it shows
 
@@ -43,11 +52,11 @@ struct MicStripView: View {
 
     /// What moves the glass when it changes.
     private struct Look: Equatable {
-        var left: Left, isOpen: Bool, dots: Bool, star: RowStar.Place, cancel: Bool
+        var left: Left, isOpen: Bool, dots: Bool, star: RowStar.Place, cancel: Bool, returns: Bool, deletes: Bool, keys: Bool
     }
 
     private var look: Look {
-        Look(left: shown, isOpen: isOpen, dots: showsDots, star: starPlace, cancel: model.canCancel)
+        Look(left: shown, isOpen: isOpen, dots: showsDots, star: starPlace, cancel: model.canCancel, returns: showsReturn, deletes: showsDelete, keys: showsKeysButton)
     }
 
     private var shown: Left {
@@ -63,7 +72,7 @@ struct MicStripView: View {
 
     private var form: StyleSwitch.Form {
         switch shown {
-        case .style: isOpen ? .row : .pill
+        case .style: isOpen ? .row : showsPill ? .pill : .none
         case .clipboard: .back
         case .suggestions, .message: .none
         }
@@ -71,8 +80,10 @@ struct MicStripView: View {
 
     /// `StyleSwitch` lies over it.
     @ViewBuilder private var left: some View {
+        if showsKeysButton { keysButton.transition(.glass(from: .leading, isStill: reduceMotion)) }
         switch shown {
         case .style:
+            if showsGlobe { GlobeKey(model: model) }
             Spacer(minLength: 0)
         case .suggestions:
             SuggestionBar(model: model).frame(height: Design.Size.touchTarget).transition(under)
@@ -141,15 +152,52 @@ struct MicStripView: View {
         .accessibilityLabel(Strings.Clipboard.clear)
     }
 
+    // MARK: - Without keys
+
+    /// Room in the bar for so many round buttons beside something this wide.
+    private func fits(_ buttons: CGFloat, beside other: CGFloat) -> Bool {
+        other + 2 * Self.air + buttons * Self.place <= width - 2 * (KeyboardTheme.sideMargin - Self.air)
+    }
+
+    private var showsDelete: Bool { model.isBare && !model.canCancel && !isInClipboard }
+
+    /// The row for what was said leaves room for one of the two on most iPhones.
+    private var showsReturn: Bool { showsDelete && (!isOpen || fits(3, beside: StyleSwitch.width(of: model.restyle))) }
+
+    /// iPhones with a home button have none below the keyboard. It is in the place of the level then, which is also in the row.
+    private var showsGlobe: Bool { model.isBare && model.showsGlobe && shown == .style && !isOpen && !model.canCancel }
+
+    /// All three of them fit, or none is there: it stays when a tap changes the word.
+    private var showsPill: Bool { !model.isBare || !model.showsGlobe && fits(6, beside: StyleSwitch.width(of: .balanced, isShort: true)) }
+
+    /// Without the small star before the word.
+    private var isShort: Bool { model.isBare && !fits(6, beside: StyleSwitch.width(of: .balanced, isShort: false)) }
+
+    /// The row and the clipboard begin in its place.
+    private var showsKeysButton: Bool { model.offersKeys && !isOpen && !isInClipboard }
+
+    private var keysButton: some View {
+        Button { model.tapKeys() } label: { Image(line: .keyboard, isChosen: model.hasKeysOpen).glassCircle() }
+            .buttonStyle(AsDrawn())
+            .accessibilityLabel(Strings.Key.allKeys)
+            .accessibilityAddTraits(model.hasKeysOpen ? .isSelected : [])
+    }
+
+    private var returnKey: some View {
+        GlassButton(label: model.returnLabel) {
+            model.keyFeedback(click: true)
+            model.returnKey()
+        } icon: { Image(line: .cornerDownLeft) }
+    }
+
     // MARK: - The three dots
 
     /// Also while something went wrong, so that nothing else moves. Beside the row and the mic there is no room for them on a
     /// small iPhone with a larger display.
     private var showsDots: Bool {
         guard model.offersMenu || model.hasClipboard && hasError && shown == .message else { return false }
-        guard isOpen else { return true }
-        let inside = width - 2 * (KeyboardTheme.sideMargin - Self.air)
-        return StyleSwitch.width(of: model.restyle) + 2 * Self.air + 2 * (Design.Size.touchTarget + Self.gap) <= inside
+        if model.isBare, shown == .message { return false } // the words need the room
+        return !isOpen || fits(model.isBare ? 4 : 2, beside: StyleSwitch.width(of: model.restyle))
     }
 
     /// `BarMenu` is in their place while it is open. Light runs along them while Fix, which is in there, corrects.
@@ -184,12 +232,13 @@ struct MicStripView: View {
         if isOpen { return .row }
         if model.canCancel || isInClipboard { return .away }
         if case .needsSetup = model.mic, !model.showsSuggestions { return .away }
+        if model.isBare, shown == .message || !fits(model.showsGlobe ? 7 : 6, beside: 0) { return .away }
         return .bar
     }
 
     /// The middle of it.
     private func starHome(in width: CGFloat) -> CGFloat {
-        width - Design.Size.touchTarget / 2 - (model.offersMenu || showsDots ? 2 : 1) * (Design.Size.touchTarget + Self.gap)
+        width - Design.Size.touchTarget / 2 - ((model.offersMenu || showsDots ? 2 : 1) + (model.isBare ? 2 : 0)) * Self.place
     }
 
     private func star(in width: CGFloat) -> some View {
@@ -213,6 +262,49 @@ private struct MessageText: View {
             .lineLimit(2)
             .minimumScaleFactor(0.8)
             .padding(.leading, 6) // not in shared/design: only the iPhone has it
+    }
+}
+
+/// Deletes as the key does: at once, and on and on while it is held.
+private struct DeleteKey: View {
+    let model: KeyboardModel
+    /// Resets on its own when the touch ends or is cancelled.
+    @GestureState private var isPressing = false
+
+    var body: some View {
+        Image(line: .delete).glassCircle()
+            .givesIn(isPressing)
+            .gesture(DragGesture(minimumDistance: 0).updating($isPressing) { _, pressing, _ in pressing = true })
+            .onChange(of: isPressing) { _, pressing in
+                guard pressing else { return model.backspacePressEnded() }
+                model.keyFeedback(click: true)
+                model.backspacePressBegan()
+            }
+            .onDisappear { model.backspacePressEnded() }
+            .accessibilityElement()
+            .accessibilityLabel(Strings.Key.delete)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { model.backspace() }
+    }
+}
+
+/// The system's own button: held, it shows the list of keyboards.
+private struct GlobeKey: View {
+    let model: KeyboardModel
+
+    var body: some View {
+        Image(line: .globe).glassCircle().accessibilityHidden(true).overlay { Touches(model: model) }
+    }
+
+    private struct Touches: UIViewRepresentable {
+        let model: KeyboardModel
+        func makeUIView(context: Context) -> UIButton {
+            let button = UIButton(type: .custom)
+            button.accessibilityLabel = Strings.Key.nextKeyboard
+            model.attachGlobe(button)
+            return button
+        }
+        func updateUIView(_ button: UIButton, context: Context) {}
     }
 }
 

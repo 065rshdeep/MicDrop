@@ -103,8 +103,12 @@ final class MochiStage: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    /// Without keys there is nothing to land on: it falls out of the keyboard, and is heard below.
     private func drop(from place: CGPoint, lean: Double) -> MochiDrop {
-        MochiDrop(from: place, floor: CGPoint(x: bounds.width * 0.6, y: bounds.height - KeyboardTheme.rowHeight / 2 + 4), leans: (lean, MochiDrop.lying))
+        if model.isBare {
+            return MochiDrop(from: place, floor: CGPoint(x: place.x - 34, y: bounds.height + 60), hop: 110, leans: (lean, MochiDrop.lying)) // not in shared/design: how it falls, as in Android's MochiStage.kt
+        }
+        return MochiDrop(from: place, floor: CGPoint(x: bounds.width * 0.6, y: bounds.height - KeyboardTheme.rowHeight / 2 + 4), leans: (lean, MochiDrop.lying))
     }
 
     /// Runs again when something it reads in the model changes.

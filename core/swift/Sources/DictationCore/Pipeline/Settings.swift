@@ -20,6 +20,7 @@ public struct AppSettings: Sendable, Equatable {
     private static let liveKey = "typesRawLive"
     private static let writesInKey = "writesIn"
     private static let namesKey = "names"
+    private static let withoutKeysKey = "keyboardWithoutKeys"
 
     /// How the next dictation is written: chosen on the keyboard or in the app.
     public var style: WritingStyle
@@ -38,10 +39,12 @@ public struct AppSettings: Sendable, Equatable {
     public var writesIn: WritingLanguage?
     /// Names a dictation should spell right, see `SpokenNames`.
     public var names: [String]
+    /// The keyboard is only its bar: the mic and a few buttons.
+    public var withoutKeys: Bool
 
     public init(style: WritingStyle = .default, customCleanupPrompt: String = "", maxRecordingSeconds: Int = 120,
                 swipeTyping: Bool = true, keepsClipboard: Bool = false, keepsHistory: Bool = true, typesRawLive: Bool = false,
-                writesIn: WritingLanguage? = nil, names: [String] = []) {
+                writesIn: WritingLanguage? = nil, names: [String] = [], withoutKeys: Bool = false) {
         self.style = style
         self.customCleanupPrompt = customCleanupPrompt
         self.maxRecordingSeconds = maxRecordingSeconds
@@ -51,6 +54,7 @@ public struct AppSettings: Sendable, Equatable {
         self.typesRawLive = typesRawLive
         self.writesIn = writesIn
         self.names = names
+        self.withoutKeys = withoutKeys
     }
 
     /// Whether the sound goes to OpenAI while it is said. If not, the recording goes there at the end: also when it is written in
@@ -96,7 +100,8 @@ public struct AppSettings: Sendable, Equatable {
                               keepsHistory: defaults.object(forKey: historyKey) as? Bool ?? true,
                               typesRawLive: defaults.bool(forKey: liveKey),
                               writesIn: defaults.string(forKey: writesInKey).flatMap(WritingLanguage.init(rawValue:)),
-                              names: defaults.stringArray(forKey: namesKey) ?? [])
+                              names: defaults.stringArray(forKey: namesKey) ?? [],
+                              withoutKeys: defaults.bool(forKey: withoutKeysKey))
         // Before there were three, a custom prompt wrote every dictation. Now it is Polish's
         all.style = defaults.string(forKey: styleKey).flatMap(WritingStyle.init(stored:))
             ?? (defaults.bool(forKey: oldRawKey) ? .raw : all.hasCustomPrompt ? .polish : .default)
@@ -118,6 +123,7 @@ public struct AppSettings: Sendable, Equatable {
         take(\.typesRawLive)
         take(\.writesIn)
         take(\.names)
+        take(\.withoutKeys)
         return all
     }
 
@@ -131,6 +137,7 @@ public struct AppSettings: Sendable, Equatable {
         defaults.set(typesRawLive, forKey: Self.liveKey)
         defaults.set(writesIn?.rawValue, forKey: Self.writesInKey)
         defaults.set(names, forKey: Self.namesKey)
+        defaults.set(withoutKeys, forKey: Self.withoutKeysKey)
     }
 }
 

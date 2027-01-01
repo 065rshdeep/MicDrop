@@ -91,6 +91,9 @@ final class PicturesTests: XCTestCase {
                 model.maskedKey = Self.madeUpKey
                 try save(names: scenes.content.settingsNames)
                 view = AnyView(SettingsView(showsNames: true))
+            case "settings-advanced":
+                model.maskedKey = Self.madeUpKey
+                view = AnyView(SettingsView(showsAdvanced: true))
             case "copies", "copies-asked", "copies-asked-empty", "copies-off", "copies-named":
                 model = AppModel(copies: try copies(name))
                 view = AnyView(ClipboardView())
@@ -100,7 +103,7 @@ final class PicturesTests: XCTestCase {
             }
             defer { try? FileManager.default.removeItem(at: Self.folder) }
             let controller = UIHostingController(rootView: view.tint(AppTheme.accent).environment(model))
-            show(controller, size: CGSize(width: 393, height: 852), dark: name.hasSuffix("-dark"))
+            show(controller, size: CGSize(width: 393, height: name == "settings-advanced" ? 1150 : 852), dark: name.hasSuffix("-dark")) // down to where it opens
             try await settle()
             try save(name)
             try save(names: [])

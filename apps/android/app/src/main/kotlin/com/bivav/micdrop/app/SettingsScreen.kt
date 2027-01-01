@@ -52,12 +52,13 @@ private enum class Kept(val title: String, val question: String) {
     WORDS(Strings.Settings.clearLearned, Strings.Settings.clearLearnedQuestion),
 }
 
-/** One page. Everything is changed right where it is. [showsNames] is for pictures. */
+/** One page. Everything is changed right where it is. [showsNames] and [showsAdvanced] are for pictures. */
 @Composable
 fun SettingsScreen(
     settings: AppSettings, change: ((AppSettings) -> AppSettings) -> Unit, setup: AppModel.Setup, version: String, acts: SettingsActs,
-    contacts: AppModel.Contacts = AppModel.Contacts(), showsNames: Boolean = false,
+    contacts: AppModel.Contacts = AppModel.Contacts(), showsNames: Boolean = false, showsAdvanced: Boolean = false,
 ) {
+    var hasAdvancedOpen by rememberSaveable { mutableStateOf(showsAdvanced) }
     var clearing by rememberSaveable { mutableStateOf<Kept?>(null) }
     CardScreen(Strings.Settings.title) {
         item { Key(setup, acts) }
@@ -98,6 +99,14 @@ fun SettingsScreen(
                 SwitchRow(Strings.Settings.contactsSwitch, contacts.isOn, turn = acts.suggestContacts)
                 Line()
                 SwitchRow(Strings.History.keep, settings.keepsHistory) { isOn -> change { it.copy(keepsHistory = isOn) } }
+            }
+        }
+        item {
+            Card(note = if (hasAdvancedOpen) Strings.Settings.withoutKeysHint else null) {
+                Opening(Strings.Settings.advanced, hasAdvancedOpen, { hasAdvancedOpen = it }) {
+                    Line()
+                    SwitchRow(Strings.Settings.withoutKeysSwitch, settings.withoutKeys) { isOn -> change { it.copy(withoutKeys = isOn) } }
+                }
             }
         }
         item {
@@ -167,18 +176,7 @@ private fun OwnWords(settings: AppSettings, change: ((AppSettings) -> AppSetting
 private fun Names(names: List<String>, isOpenAtFirst: Boolean, change: ((List<String>) -> List<String>) -> Unit) {
     var isOpen by rememberSaveable { mutableStateOf(isOpenAtFirst) }
     val swiped = remember { mutableStateOf<String?>(null) }
-    Column(Modifier.animateContentSize()) {
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button) { isOpen = !isOpen }
-                .semantics { if (isOpen) collapse { isOpen = false; true } else expand { isOpen = true; true } }
-                .heightIn(min = 50.dp).padding(start = 16.dp, end = 12.dp),
-            Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
-        ) {
-            Text(Strings.Settings.names, Modifier.weight(1f))
-            if (names.isNotEmpty()) Text("${names.size}", color = Design.Color.secondaryText.shown)
-            Symbol(LineIcon.CHEVRON_DOWN, Design.Color.secondaryText.shown, Design.Size.iconSmall.dp, turned = if (isOpen) 180f else 0f)
-        }
-        if (!isOpen) return@Column
+    Opening(Strings.Settings.names, isOpen, { isOpen = it }, count = names.size) {
         Line()
         NameField { typed ->
             change { SpokenNames.adding(typed, it) }
@@ -189,6 +187,22 @@ private fun Names(names: List<String>, isOpenAtFirst: Boolean, change: ((List<St
             Swiped(name, swiped, listOf(Act(Strings.Settings.deleteName, LineIcon.TRASH_2, isDestructive = true) { change { all -> all - name } }), tap = null) { Text(name) }
         }
     }
+}
+
+/** A row that opens others below it. [count]: of what is in there. */
+@Composable
+private fun Opening(title: String, isOpen: Boolean, open: (Boolean) -> Unit, count: Int = 0, rows: @Composable () -> Unit) = Column(Modifier.animateContentSize()) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { open(!isOpen) }
+            .semantics { if (isOpen) collapse { open(false); true } else expand { open(true); true } }
+            .heightIn(min = 50.dp).padding(start = 16.dp, end = 12.dp),
+        Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+    ) {
+        Text(title, Modifier.weight(1f))
+        if (count > 0) Text("$count", color = Design.Color.secondaryText.shown)
+        Symbol(LineIcon.CHEVRON_DOWN, Design.Color.secondaryText.shown, Design.Size.iconSmall.dp, turned = if (isOpen) 180f else 0f)
+    }
+    if (isOpen) rows()
 }
 
 /**

@@ -94,6 +94,7 @@ class KeyboardController(private val phone: Phone, private val scope: CoroutineS
         val now = settings.load()
         useSettings(now)
         typing.swiping.isOn = now.swipeTyping
+        state.withoutKeys.value = state.withoutKeys.value.copy(isOn = now.withoutKeys)
         emojiHistory = emojiStore.load()
         clips.opened(now.keepsClipboard)
         checkSetup()
@@ -109,6 +110,7 @@ class KeyboardController(private val phone: Phone, private val scope: CoroutineS
     fun closed() {
         clips.closed()
         state.screen.value = Screen.KEYS
+        state.withoutKeys.value = state.withoutKeys.value.copy(hasKeysOpen = false)
         dictation.closed()
         typing.onEdit()
         box.forgetEdits()
@@ -249,6 +251,18 @@ class KeyboardController(private val phone: Phone, private val scope: CoroutineS
     fun redo() {
         feedback.button()
         undoing.walk(isBack = false)
+    }
+
+    // Without keys
+
+    /** The first button of a keyboard without keys. With the emoji open it puts those away too. */
+    fun tapKeys() {
+        if (!state.offersKeys) return
+        feedback.button()
+        undoing.close()
+        val opens = state.isBare
+        state.withoutKeys.value = state.withoutKeys.value.copy(hasKeysOpen = opens)
+        if (state.screen.value == Screen.EMOJI) hideEmoji()
     }
 
     // Emoji

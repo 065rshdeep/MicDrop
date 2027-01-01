@@ -58,6 +58,7 @@ import com.bivav.micdrop.keyboard.Screen
 import com.bivav.micdrop.keyboard.Status
 import com.bivav.micdrop.keyboard.StyleRow
 import com.bivav.micdrop.keyboard.TextBox
+import com.bivav.micdrop.keyboard.WithoutKeys
 import java.io.File
 import java.util.Locale
 import java.util.TimeZone
@@ -94,7 +95,8 @@ class PicturesTest {
     @Test fun keyboard() {
         for (name in scenes.getJSONArray("keyboard").strings() + scenes.getJSONArray("android").strings()) {
             val rows = Design.Size.keyRows + if (name == "clipboard-edit" || name.startsWith("emoji-search")) 1 else 0
-            val height = (Design.Size.strip + rows * Design.Size.keyRow).toInt()
+            val isBare = name.startsWith("bare-") && !name.endsWith("-opened") && name != "bare-clipboard"
+            val height = if (isBare) 0 else (Design.Size.strip + rows * Design.Size.keyRow).toInt() // without keys it is as tall as it wants to be
             val hold = { view: View -> if (name == "clipboard-hold") (view as KeyboardView).holdClip(favourites.size) } // the first recent one
             draw(name, height, hold) { context ->
                 val controller = KeyboardController(
@@ -116,7 +118,9 @@ class PicturesTest {
     /** The app says when, too: an hour apart, as on the iPhone. */
     private val dated = ClipList(copied.clips.asReversed().mapIndexed { i, clip -> clip.copy(copiedAt = 1_797_940_800_000 + i * 3_600_000) }.asReversed())
 
-    private fun stage(name: String, state: KeyboardState) {
+    private fun stage(scene: String, state: KeyboardState) {
+        state.withoutKeys.value = WithoutKeys(isOn = scene.startsWith("bare-"), hasKeysOpen = scene.endsWith("-opened"))
+        val name = scene.removePrefix("bare-").removeSuffix("-opened")
         fun row(way: WritingStyle, versions: Int = 1) =
             Status(canRewrite = true, row = StyleRow("", "", way = way, versions = mapOf(way to List(versions) { "" }), place = TextBox.Place(0, "", "")))
         fun status(status: Status) = run { state.status.value = status }
@@ -177,6 +181,7 @@ class PicturesTest {
                     "history-empty", "history-off-empty" -> HistoryScreen(emptyList(), isKept = name == "history-empty", {}, history)
                     "settings" -> SettingsScreen(AppSettings(), {}, all, "1.0", settings)
                     "settings-names" -> SettingsScreen(AppSettings(names = content.getJSONArray("settingsNames").strings()), {}, all, "1.0", settings, showsNames = true)
+                    "settings-advanced" -> SettingsScreen(AppSettings(), {}, all, "1.0", settings, showsAdvanced = true)
                     "copies", "copies-off" -> ClipboardScreen(if (name == "copies") dated else ClipList(), isKept = name == "copies", canClear = true, copies)
                     "copies-named" -> ClipboardScreen(ClipList(dated.clips.map { if (it.text == favourites.first()) it.copy(name = "Home address") else it }), isKept = true, canClear = true, copies)
                     "copies-add" -> Box(contentAlignment = Alignment.Center) {
@@ -208,7 +213,8 @@ class PicturesTest {
 
     // Drawing
 
-    private fun compose(name: String, screen: @Composable () -> Unit) = draw(name, 852) { context ->
+    /** One is taller, down to where it opens. */
+    private fun compose(name: String, screen: @Composable () -> Unit) = draw(name, if (name == "settings-advanced") 1100 else 852) { context ->
         ComposeView(context).apply {
             setContent {
                 CompositionLocalProvider(LocalConfiguration provides context.resources.configuration, LocalDensity provides Density(SCALE.toFloat())) {
@@ -231,13 +237,13 @@ class PicturesTest {
             WindowCompat.setDecorFitsSystemWindows(it.window, false)
             frame = FrameLayout(it)
             ViewCompat.setOnApplyWindowInsetsListener(frame) { _, _ -> WindowInsetsCompat.CONSUMED }
-            frame.addView(make(context), FrameLayout.LayoutParams(WIDTH * SCALE, height * SCALE).apply { topMargin = 160 })
+            frame.addView(make(context), FrameLayout.LayoutParams(WIDTH * SCALE, if (height == 0) FrameLayout.LayoutParams.WRAP_CONTENT else height * SCALE).apply { topMargin = 160 })
             it.setContentView(frame)
         }
         SystemClock.sleep(300)
         activity.onActivity { act(frame.getChildAt(0)) }
         SystemClock.sleep(400)
-        val picture = Bitmap.createBitmap(WIDTH * SCALE, height * SCALE, Bitmap.Config.ARGB_8888)
+        val picture = Bitmap.createBitmap(WIDTH * SCALE, frame.getChildAt(0).height, Bitmap.Config.ARGB_8888)
         val done = CountDownLatch(1)
         var result = -1
         activity.onActivity {
