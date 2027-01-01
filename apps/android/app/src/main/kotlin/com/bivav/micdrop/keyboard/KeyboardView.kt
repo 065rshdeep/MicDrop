@@ -1,9 +1,14 @@
 package com.bivav.micdrop.keyboard
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -17,6 +22,9 @@ import kotlin.math.roundToInt
  * The whole keyboard: the strip above the keys, and what stands in for them (the emoji panel, emoji search, the
  * clipboard). Emoji search and a copied text that is edited stand in place of the strip and make the keyboard
  * one row taller, so that all the keys stay. Follows the state of [controller].
+ *
+ * Without keys it is only its bar, and grows for what needs room: the three dots open upwards, over a bar that stays where it is. The
+ * clipboard and all the keys come from below it, and the bar moves along.
  */
 @SuppressLint("ViewConstructor")
 class KeyboardView(
@@ -42,12 +50,33 @@ class KeyboardView(
     private var landing: Pair<String, Seen>? = null
     private var screen = Screen.KEYS
 
+    /** Only the bar is there. It grows before anything comes, and shrinks once that has gone. */
+    private var isLow = false
+
+    /** What [isLow] will be. */
+    private var goesLow = false
+    private var wasWithoutKeys = false
+
+    /** How far the bar, and what is below it, are from their places. */
+    private var away = 0f
+        set(value) {
+            field = value
+            for (view in listOfNotNull(strip, grid, panel, leaving)) view.translationY = value
+            stage.barMoved()
+            invalidate()
+        }
+    private var sliding: ValueAnimator? = null
+
+    /** What stood in for the keys and goes down with the bar. */
+    private var leaving: View? = null
+    private val ground = Paint().apply { color = look.color(Design.Color.panel) }
+
     /** Android's own bar below the keyboard. */
     var bottomInset = 0
         private set
 
     init {
-        setBackgroundColor(look.color(Design.Color.panel))
+        setWillNotDraw(false)
         clipChildren = false // the bubble over a key of the top row rises over the strip
         addView(strip)
         addView(grid)
@@ -68,11 +97,19 @@ class KeyboardView(
     /** A new view takes over from the old one when the phone turns or goes dark. */
     private fun follow() {
         val state = controller.state
-        state.keys.onChange = { grid.refresh() }
+        state.keys.onChange = {
+            grid.refresh()
+            if (state.isBare) strip.refresh() // what Return does here
+        }
+        state.withoutKeys.onChange = {
+            strip.refresh()
+            fit()
+        }
         state.status.onChange = {
             strip.refresh()
             stage.follow()
             showMenu()
+            fit()
             (panel as? EmojiPanelView)?.refresh()
         }
         state.suggestions.onChange = strip::showSuggestions
@@ -110,6 +147,7 @@ class KeyboardView(
         val isOpen = controller.state.status.value.menu != null
         val open = menu
         if (isOpen && open == null) {
+            children.filterIsInstance<MenuView>().toList().forEach(::removeView) // it was still closing
             menu = MenuView(look, controller, strip.dots).also {
                 addView(it)
                 if (isAttachedToWindow && Look.moves) it.grow()
@@ -161,24 +199,81 @@ class KeyboardView(
         strip.refresh()
         if (before != now || !moves) {
             grid.cancelTouches()
-            panel?.let(::removeView)
+            leaving?.let(::removeView)
+            leaving = panel.takeIf { moves && now == Screen.KEYS && controller.state.isBare }
+            if (leaving == null) panel?.let(::removeView)
             panel = when (now) {
                 Screen.EMOJI -> EmojiPanelView(look, controller, feedback, isKnownEmoji)
                 Screen.EMOJI_SEARCH -> EmojiSearchView(look, controller, feedback, isKnownEmoji)
                 Screen.CLIPBOARD -> ClipboardPanelView(look, controller, feedback, strip.bin)
                 Screen.KEYS, Screen.CLIPBOARD_EDIT -> null
             }?.also { addView(it, indexOfChild(grid)) } // below the keys, so that their bubbles rise over the results
-            if (moves) panel?.apply { alpha = 0f }?.animate()?.alpha(1f)?.setDuration(150)
+            if (moves && !isLow) panel?.apply { alpha = 0f }?.animate()?.alpha(1f)?.setDuration(150)
             val field = landing
             (panel as? ClipboardPanelView)?.let { panel ->
                 if (field != null) fly(field.second, { panel.seen(field.first) }, before = { panel.waitFor(field.first) }) { panel.show() }
             }
             landing = null
         }
-        grid.isShown(now != Screen.EMOJI && now != Screen.CLIPBOARD)
         strip.visibility = if (now == Screen.EMOJI_SEARCH || editor != null) INVISIBLE else VISIBLE
+        fit()
+        showGrid()
         grid.refresh()
     }
+
+    private fun showGrid() = grid.isShown(screen != Screen.EMOJI && screen != Screen.CLIPBOARD && !isLow && leaving == null)
+
+    // Without keys
+
+    /** As tall as what is there needs. */
+    private fun fit() {
+        val state = controller.state
+        val isLowNext = state.isBare && state.screen.value == Screen.KEYS
+        val isOn = state.withoutKeys.value.isOn
+        // The switch was turned, or the keyboard is closed: nobody sees it change
+        val moves = isAttachedToWindow && Look.moves && stage.isShown && isOn == wasWithoutKeys
+        wasWithoutKeys = isOn
+        if (isLowNext == goesLow) return
+        goesLow = isLowNext
+        grid.cancelTouches()
+        sliding?.cancel()
+        if (!moves) return rest()
+        if (isLow) {
+            isLow = false
+            requestLayout()
+            away = way
+        }
+        leaving?.takeIf { !goesLow }?.let(::removeView)
+        if (!goesLow) leaving = null
+        showGrid()
+        sliding = ValueAnimator.ofFloat(away, if (goesLow) way else 0f).apply {
+            duration = SLIDE.milliseconds
+            interpolator = SLIDE
+            addUpdateListener { away = it.animatedValue as Float }
+            doOnEnd { if (sliding === it) rest() }
+            start()
+        }
+    }
+
+    /** Everything is where it stays. */
+    private fun rest() {
+        sliding = null
+        isLow = goesLow
+        leaving?.let(::removeView)
+        leaving = null
+        away = 0f
+        showGrid()
+        requestLayout()
+    }
+
+    /** From the place of the bar above the keys to where it is without them. */
+    private val way get() = fullHeight - (look.round(Design.Size.strip) + look.round(Design.Size.bareKeyboard)) / 2f
+
+    /** What is on its way down takes no touches. */
+    override fun onInterceptTouchEvent(event: MotionEvent) = goesLow && !isLow && event.y > strip.y + strip.height
+
+    /** Nothing is there yet above the bar on its way up. */
+    override fun onDraw(canvas: Canvas) = canvas.drawRect(0f, away, width.toFloat(), height.toFloat(), ground)
 
     // Layout
 
@@ -187,33 +282,44 @@ class KeyboardView(
 
     private val designHeight = Design.Size.strip + Design.Size.keyRows * Design.Size.keyRow
 
+    /** With keys, and without the row more. On its side a phone is hardly taller than that: it leaves room for the app. */
+    private val fullHeight get() = minOf(look.px(designHeight), resources.displayMetrics.heightPixels * 0.52f).roundToInt()
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        // On its side a phone is hardly taller than the keyboard: leave room for the app, also with one row more.
-        val height = minOf(look.px(designHeight), resources.displayMetrics.heightPixels * 0.52f).roundToInt()
+        val height = fullHeight
         val strip = look.round(Design.Size.strip)
         fun measure(view: View, h: Int) = view.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
         val keys = height - strip
         val row = (keys / Design.Size.keyRows).roundToInt()
-        measure(this.strip, strip)
+        val bar = look.round(Design.Size.bareKeyboard)
+        measure(this.strip, if (isLow) bar else strip)
         measure(grid, keys)
         val tall = tallStrip
         panel?.let { if (it != tall) measure(it, keys) }
         tall?.let { measure(it, strip + row) }
-        for (view in children) if (view.isOverAll) measure(view, strip + keys + if (tall == null) 0 else row)
-        setMeasuredDimension(width, height + bottomInset + if (tall == null) 0 else row)
+        val menu = children.firstNotNullOfOrNull { it as? MenuView }
+        val all = if (isLow) maxOf(bar, minOf(menu?.bareHeight ?: 0, height)) else height + if (tall == null) 0 else row
+        for (view in children) if (view.isOverAll) measure(view, if (view is MochiView) maxOf(all, height) + bottomInset else all) // always as tall, or its picture is stretched
+        setMeasuredDimension(width, all + bottomInset)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val tall = tallStrip
         val top = (tall ?: strip).measuredHeight
         fun place(view: View, y: Int) = view.layout(0, y, view.measuredWidth, y + view.measuredHeight)
-        place(strip, 0)
+        place(strip, if (isLow) height - bottomInset - strip.measuredHeight else 0)
         place(grid, top)
         panel?.let { place(it, if (it == tall) 0 else top) }
         editor?.let { place(it, 0) }
         for (view in children) if (view.isOverAll) place(view, 0)
+        stage.barMoved()
     }
 
     private val View.isOverAll get() = this is MenuView || this is MochiView || this is Flight
+
+    private companion object {
+        /** How the iPhone's keys come and go. */
+        val SLIDE = Spring(0.42, 0.04)
+    }
 }

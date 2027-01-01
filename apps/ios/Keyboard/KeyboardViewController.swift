@@ -245,13 +245,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         (isAtBottom ? stripAtBottom : stripAtTop)?.isActive = true
     }
 
-    /// The clipboard of a keyboard without keys comes from below its bar and goes back there. The bar moves along.
+    /// The clipboard of a keyboard without keys comes from below its bar and goes back there, as the emoji do when everything is put
+    /// away. The bar moves along.
     private func moveBare(from old: UIView?) {
         let new = panel, isStill = UIAccessibility.isReduceMotionEnabled, down = down, bar = bar
         leaving?.removeFromSuperview()
         leaving = old
         areKeysAway = new != nil
         old?.isUserInteractionEnabled = false
+        grid?.isHidden = true // the emoji may have just come, and the letters be on their way out
+        grid?.transform = .identity
         if new != nil { fit() }
         view.layoutIfNeeded()
         view.setNeedsLayout() // for iOS, as in `fit`
@@ -260,7 +263,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         } else if let new {
             (bar + [new]).forEach { $0.transform = down }
         }
-        UIView.animate(springDuration: isStill ? 0.15 : 0.42, bounce: 0.04, options: [.allowUserInteraction, .beginFromCurrentState]) { // not in shared/design: a test on the iPhone first
+        UIView.animate(springDuration: isStill ? 0.15 : 0.42, bounce: 0.04, options: [.allowUserInteraction, .beginFromCurrentState]) { // not in shared/design: how it moves, as in Android's KeyboardView.kt
             if let new {
                 new.alpha = 1
                 (bar + [new]).forEach { $0.transform = .identity }
@@ -274,6 +277,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
             old?.removeFromSuperview()
             guard let self, panel == nil else { return } // opened again
             bar.forEach { $0.transform = .identity }
+            grid?.isHidden = false
             fit()
         }
     }
@@ -290,11 +294,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         grid.cancelAllTouches()
         keysMoves += 1
         if opens {
+            grid.isHidden = false
             fit()
             grid.refresh()
             if isStill { grid.alpha = 0 } else if !isThere { moving.forEach { $0.transform = down } }
         }
-        UIView.animate(springDuration: isStill ? 0.15 : 0.42, bounce: 0.04, options: [.allowUserInteraction, .beginFromCurrentState]) { [down] in // not in shared/design: a test on the iPhone first
+        UIView.animate(springDuration: isStill ? 0.15 : 0.42, bounce: 0.04, options: [.allowUserInteraction, .beginFromCurrentState]) { [down] in // not in shared/design: how it moves, as in Android's KeyboardView.kt
             if isStill { grid.alpha = opens ? 1 : 0 } else { moving.forEach { $0.transform = opens ? .identity : down } }
         } completion: { [weak self, mine = keysMoves] _ in
             guard let self, mine == keysMoves, !opens else { return } // tapped again

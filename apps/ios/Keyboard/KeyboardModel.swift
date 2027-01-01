@@ -678,15 +678,19 @@ final class KeyboardModel {
         insertEmoji(emojiHistory.preferred(base))
     }
 
-    // MARK: - Clipboard
+    // MARK: - Without keys
 
-    /// In the menu of the strip and in the bar of the emoji panel.
-    /// The first button of a keyboard without keys.
+    /// The bar has the button for them. The clipboard has its own way back in that place.
+    var offersKeys: Bool { isWithoutKeys && (mode == .letters || mode == .emoji) && draft == nil }
+
+    /// The first button of a keyboard without keys. With the emoji open it puts those away too.
     func tapKeys() {
-        guard isWithoutKeys, mode == .letters else { return }
+        guard offersKeys else { return }
         keyFeedback(click: true)
         closeMenu()
-        showKeys(!hasKeysOpen)
+        guard mode == .emoji else { return showKeys(!hasKeysOpen) }
+        hasKeysOpen = false // first, so that the emoji go down with the bar, and not back to the letters
+        showLetters()
     }
 
     private func showKeys(_ shows: Bool) {
@@ -694,6 +698,9 @@ final class KeyboardModel {
         onKeysOpen?()
     }
 
+    // MARK: - Clipboard
+
+    /// In the menu of the strip and in the bar of the emoji panel.
     func openClipboard() {
         guard hasClipboard, offersSearch else { return }
         closeMenu()

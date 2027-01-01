@@ -93,15 +93,15 @@ class Phone : ExternalResource() {
 
     // The app
 
-    /** Taps a box, and waits for the keyboard. */
-    fun open(box: Box) {
+    /** Taps a box, and waits for the keyboard. [key]: something that is on it. */
+    fun open(box: Box, key: String = "space") {
         ask(box)
         // Every run starts the app again, and Android makes a keyboard that stopped wait before it starts it again.
         if (!hasOpened) eventually({ "the keyboard doesn't start" }, within = 30_000) {
-            shows("space") || run { SystemClock.sleep(500); ask(box); false }
+            shows(key) || run { SystemClock.sleep(500); ask(box); false }
         }
         hasOpened = true
-        find("space")
+        find(key)
         waitForItsPlace()
     }
 
@@ -298,6 +298,12 @@ class Phone : ExternalResource() {
             if (shown.isNotEmpty() && layout.getLineTop(shown.first()) == top && layout.getLineBottom(shown.last()) == bottom) lines = shown.first()..shown.last()
         }
         return lines
+    }
+
+    /** On the screen, as tall as its glass. */
+    fun frameOf(name: String): Rect {
+        find(name)
+        return Rect().also(node(name)!!.apply { refresh() }::getBoundsInScreen)
     }
 
     /** Mochi is in the keyboard, seen or not. */

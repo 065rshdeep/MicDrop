@@ -152,6 +152,27 @@ final class WithoutKeysTests: XCTestCase {
         }
     }
 
+    /// It was still in the bar over the emoji, but did nothing.
+    func testTheSameButtonPutsTheEmojiAway() async throws {
+        let controller = KeyboardViewController()
+        try await show(controller, width: 393, height: KeyboardTheme.totalHeight)
+        controller.stage("bare-emoji-panel-opened", .init(suggestions: [], error: "", emojiSearch: "", emojiSearchEmpty: "", voiceSeconds: 1,
+                                                          clipboardFavourites: [], clipboardRecent: [], clipboardEdit: ""))
+        try await Task.sleep(for: .seconds(0.8))
+        XCTAssertNotNil(button(Strings.Key.letters), "no emoji")
+        XCTAssertEqual(button(Strings.Key.allKeys)?.accessibilityActivate(), true)
+        try await Task.sleep(for: .seconds(0.8))
+        XCTAssertEqual(controller.stagedHeight, KeyboardTheme.bareHeight)
+        XCTAssertNil(button(Strings.Key.letters), "the emoji stay")
+        // The letters come back, not the emoji
+        XCTAssertEqual(button(Strings.Key.allKeys)?.accessibilityActivate(), true)
+        window.frame.size.height = controller.stagedHeight
+        try await Task.sleep(for: .seconds(0.8))
+        XCTAssertNil(button(Strings.Key.letters))
+        let q = try XCTUnwrap(button("q") ?? button("Q"), "no letters").accessibilityFrame // Shift may be on, as at the start of a sentence
+        XCTAssertTrue(controller.view.hitTest(CGPoint(x: q.midX, y: q.midY), with: nil) is KeyboardGridView, "the letters can't be seen")
+    }
+
     func testReturnAndDelete() async throws {
         box.before = "Hello"
         model.textDidChange()

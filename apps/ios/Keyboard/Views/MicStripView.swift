@@ -174,7 +174,7 @@ struct MicStripView: View {
     private var isShort: Bool { model.isBare && !fits(6, beside: StyleSwitch.width(of: .balanced, isShort: false)) }
 
     /// The row and the clipboard begin in its place.
-    private var showsKeysButton: Bool { model.isWithoutKeys && !isOpen && !isInClipboard }
+    private var showsKeysButton: Bool { model.offersKeys && !isOpen && !isInClipboard }
 
     private var keysButton: some View {
         Button { model.tapKeys() } label: { Image(line: .keyboard, isChosen: model.hasKeysOpen).glassCircle() }

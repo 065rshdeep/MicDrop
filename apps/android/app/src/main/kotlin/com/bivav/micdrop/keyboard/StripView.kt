@@ -47,6 +47,9 @@ private const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
 /**
  * Above the keys: the pill, or suggestions while typing, or the row for what was said or typed. Then the star that opens the
  * row, the three dots and the mic. While it listens and writes: the pill, ✕ and the mic. Over the clipboard panel: the way back, its name, the bin ([askToClear]) and the mic.
+ *
+ * Without keys it is the whole keyboard: Return and Delete are in it too, beside the mic, while nothing is said. Its first button
+ * brings all the keys, and stays there to put them away again.
  */
 @SuppressLint("ViewConstructor")
 class StripView(
@@ -55,20 +58,54 @@ class StripView(
     private val suggestions = SuggestionBar(look, controller.typing::pickSuggestion)
     private val drop = StyleDrop(look, ::invalidate)
     private val styles = StyleRowView(look, controller, feedback, drop)
-    private val cancel = circle(LineIcon.X, Strings.Voice.cancel, feedback, controller.dictation::cancel)
-    private val back = circle(LineIcon.CHEVRON_LEFT, Strings.Clipboard.close, feedback, controller.clips::hide, Design.Size.iconKey)
+    private val keys = circle(LineIcon.KEYBOARD, Strings.Key.allKeys, feedback = null, tap = controller::tapKeys)
+    private val returns = circle(LineIcon.CORNER_DOWN_LEFT, Strings.Key.returnKey, feedback = null) {
+        feedback.key()
+        controller.returnKey()
+    }
+
+    /** Deletes as the key does: at once, and on and on while it is held. */
+    private val deletes = PressButton(
+        context,
+        press = {
+            feedback.key()
+            controller.typing.startDeleting()
+        },
+        release = controller.typing::stopDeleting,
+    ).apply { dress(LineIcon.DELETE, Strings.Key.delete) }
+    private val cancel = circle(LineIcon.X, Strings.Voice.cancel, feedback, tap = controller.dictation::cancel)
+    private val back = circle(LineIcon.CHEVRON_LEFT, Strings.Clipboard.close, feedback, Design.Size.iconKey, controller.clips::hide)
     private val title = look.stripTitle(Strings.Clipboard.title)
+    private val sparkle = SparkDrawable(look)
     private val pill = TextButton(context, controller::nextStyle).apply {
         setTextDp(Design.Size.stripButtonText)
         typeface = Look.semibold
         setTextColor(look.color(Design.Color.text))
         background = Glass(look)
         isGlass = true
-        setCompoundDrawables(SparkDrawable(look), null, null, null)
-        compoundDrawablePadding = look.round(4f)
-        setPadding(look.round(10f), 0, look.round(13f), 0)
+        setCompoundDrawables(sparkle, null, null, null)
+        compoundDrawablePadding = look.round(SPARK_GAP)
+        setPadding(look.round(BEFORE_SPARK), 0, look.round(BESIDE_WORD), 0)
         setSpokenHint(Strings.Level.switchHint)
     }
+
+    /** The pill has only its word: without keys the bar has more buttons. */
+    private var isShort = false
+        set(value) {
+            if (value == field) return
+            field = value
+            pill.setCompoundDrawables(if (value) null else sparkle, null, null, null)
+            pill.setPadding(look.round(if (value) BESIDE_WORD else BEFORE_SPARK), 0, look.round(BESIDE_WORD), 0)
+        }
+
+    /** Without keys the menu lies over these two, and they would look out behind it. */
+    private var isCovered = false
+        set(value) {
+            if (value == field) return
+            field = value
+            for (view in listOf(pill, star)) if (moves) view.animate().alpha(if (value) 0f else 1f).setStartDelay(0).setDuration(150) else view.stays(isSeen = !value)
+        }
+
     /** Whether the row is there, or on its way. */
     private var isOpen = false
 
@@ -83,8 +120,8 @@ class StripView(
     }
 
     /** The menu of the clipboard grows out of it, and the cards fly into it. */
-    val bin = circle(LineIcon.TRASH_2, Strings.Clipboard.clear, feedback, askToClear)
-    private val star = circle(LineIcon.SPARKLES, Strings.Strip.rewrite, feedback = null, controller::openStyles).apply {
+    val bin = circle(LineIcon.TRASH_2, Strings.Clipboard.clear, feedback, tap = askToClear)
+    private val star = circle(LineIcon.SPARKLES, Strings.Strip.rewrite, feedback = null, tap = controller::openStyles).apply {
         setSpokenHint(Strings.Strip.rewriteHint)
     }
 
@@ -99,24 +136,27 @@ class StripView(
         setPadding(look.round(Design.Size.stripPadding), 0, look.round(Design.Size.stripPadding), 0)
         val gap = look.round(Design.Size.stripButtonGap)
         val button = look.round(Design.Size.stripMic)
+        addView(keys, LayoutParams(button, MATCH).apply { marginEnd = gap })
         addView(back, LayoutParams(button, MATCH).apply { marginEnd = gap })
         addView(title, LayoutParams(0, MATCH, 1f))
         addView(pill, LayoutParams(WRAP, MATCH).apply { marginEnd = gap })
         addView(suggestions, LayoutParams(0, MATCH, 1f))
         addView(styles, LayoutParams(0, MATCH, 1f))
         addView(message, LayoutParams(0, MATCH, 1f))
-        for (view in listOf(bin, star, dots, cancel)) addView(view, LayoutParams(button, MATCH).apply { marginStart = gap })
+        for (view in listOf(bin, star, dots, cancel, returns, deletes)) addView(view, LayoutParams(button, MATCH).apply { marginStart = gap })
         addView(mic, LayoutParams(WRAP, MATCH).apply { marginStart = gap })
         refresh()
     }
 
-    private fun circle(icon: LineIcon, name: String, feedback: Feedback?, tap: () -> Unit, size: Float = Design.Size.icon) =
-        PressButton(context, press = { feedback?.button() }, tap = { tap() }).apply {
-            setImageDrawable(look.icon(icon, look.color(Design.Color.text), size))
-            background = Glass(look)
-            isGlass = true
-            contentDescription = name
-        }
+    private fun circle(icon: LineIcon, name: String, feedback: Feedback?, size: Float = Design.Size.icon, tap: () -> Unit) =
+        PressButton(context, press = { feedback?.button() }, tap = { tap() }).apply { dress(icon, name, size) }
+
+    private fun PressButton.dress(icon: LineIcon, name: String, size: Float = Design.Size.icon) {
+        setImageDrawable(look.icon(icon, look.color(Design.Color.text), size))
+        background = Glass(look)
+        isGlass = true
+        contentDescription = name
+    }
 
     private fun PressButton.isOn(isOn: Boolean) {
         isEnabled = isOn
@@ -130,15 +170,22 @@ class StripView(
         val mic = status.mic
         val isIdle = mic == Mic.Idle && !status.isBusy
         val row = status.row.takeIf { isIdle && !hasPanel }
+        val isBare = controller.state.isBare
         val was = if (pill.isVisible) StyleDrop.Closed.PILL else if (star.isVisible) StyleDrop.Closed.STAR else null
         val hadRow = isOpen
         isOpen = row != null
         suggestions.isShown(suggests)
         styles.isShown(row != null)
+        drop.isTight = isBare && !fits(2, beside = drop.roomyWidth)
         if (row != null) styles.show(row, status.shownStyle, moves = hadRow && moves)
         cancel.comes(status.isBusy)
         back.comes(hasPanel && !status.isBusy)
-        pill.comes(status.isBusy || isIdle && !suggests && !hasPanel && row == null)
+        showKeys(controller.state.offersKeys && row == null)
+        isShort = isBare && !fits(6, beside = pillWidth(isShort = false))
+        // All of them fit, or it isn't there: it stays when a tap changes the word. The level is also in the row.
+        val hasPill = !isBare || fits(6, beside = pillWidth(isShort = true))
+        pill.comes(hasPill && (status.isBusy || isIdle && !suggests && !hasPanel && row == null))
+        pill.hasRoomAfter(!isBare)
         pill.text = status.shownStyle.title
         pill.contentDescription = Strings.Level.spoken(status.shownStyle.title)
         pill.isEnabled = !status.isStarting && mic != Mic.Processing && (mic as? Mic.Recording)?.isRaw != true
@@ -156,11 +203,17 @@ class StripView(
         bin.isOn(controller.state.copied.value.list?.recent?.isNotEmpty() == true)
 
         // Also while a message shows, so that nothing moves.
-        val hasRoom = !hasPanel && !status.isBusy
+        val hasRoom = !hasPanel && !status.isBusy && !(isBare && mic is Mic.Message) // without keys the words need it
         star.comes(hasRoom && row == null && (mic !is Mic.NeedsSetup || suggests))
         star.isOn(isIdle && status.canRewrite && !status.isFixing || suggests && status.canRewrite)
-        dots.comes(hasRoom && !status.isPassword && (controller.state.offersMenu || mic is Mic.Message) && (row == null || fits()))
+        dots.comes(hasRoom && !status.isPassword && (controller.state.offersMenu || mic is Mic.Message) && (row == null || fits(if (isBare) 4 else 2, beside = drop.width)))
         dots.show(isOn = controller.state.offersMenu && !status.isWriting, isFixing = status.isFixing)
+        val deletes = isBare && !hasPanel && !status.isBusy
+        if (!deletes) this.deletes.end() // it goes away under the finger
+        this.deletes.comes(deletes)
+        returns.comes(deletes && (row == null || fits(3, beside = drop.width)))
+        returns.contentDescription = controller.state.keys.value.returnLabel
+        isCovered = isBare && status.menu != null
         this.mic.refresh()
         if (row != null && !hadRow) opens(was) else if (row == null) closes(hadRow)
     }
@@ -204,18 +257,49 @@ class StripView(
         super.dispatchDraw(canvas)
         if (!drop.isThere) return
         val left = paddingStart.toFloat()
-        val places = StyleDrop.Places(pill.width.toFloat(), pill.compoundPaddingLeft.toFloat(), star.left - left)
+        val places = StyleDrop.Places(pill.width.toFloat(), pill.compoundPaddingLeft.toFloat(), star.left - left, pill.left - left, isShort)
         canvas.withTranslation(left, (height - look.round(Design.Size.stripMic)) / 2f) { drop.draw(this, AnimationUtils.currentAnimationTimeMillis(), places) }
     }
 
-    /** On a small phone there is no room for the dots beside the row. */
-    private fun fits(): Boolean {
+    /** Room for so many round buttons beside something this wide. On a small phone there is none for the dots beside the row. */
+    private fun fits(buttons: Int, beside: Float): Boolean {
         val width = if (width > 0) width else resources.displayMetrics.widthPixels
-        val buttons = 2 * (Design.Size.stripMic + Design.Size.stripButtonGap)
-        return drop.width <= width - paddingStart - paddingEnd - look.round(buttons)
+        return beside <= width - paddingStart - paddingEnd - buttons * (look.round(Design.Size.stripMic) + look.round(Design.Size.stripButtonGap))
+    }
+
+    /** With the longest word. */
+    private fun pillWidth(isShort: Boolean) = pill.paint.measureText(WritingStyle.BALANCED.title) + look.round(BESIDE_WORD) +
+        if (isShort) look.round(BESIDE_WORD) else look.round(BEFORE_SPARK) + sparkle.intrinsicWidth + look.round(SPARK_GAP)
+
+    /** Filled while the keys are there. */
+    private fun showKeys(shows: Boolean) {
+        keys.comes(shows)
+        val isOpen = controller.state.withoutKeys.value.hasKeysOpen
+        if (isOpen == keys.isSelected) return
+        keys.isSelected = isOpen
+        keys.setImageDrawable(look.icon(LineIcon.KEYBOARD, look.color(Design.Color.text), isChosen = isOpen))
+    }
+
+    private fun View.hasRoomAfter(hasRoom: Boolean) {
+        val room = if (hasRoom) look.round(Design.Size.stripButtonGap) else 0
+        val params = layoutParams as LayoutParams
+        if (params.marginEnd != room) layoutParams = params.apply { marginEnd = room }
+    }
+
+    /** What fits depends on it. */
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (w != oldw && controller.state.isBare) post(::refresh)
     }
 
     fun showSuggestions(words: List<String>) = suggestions.show(words)
+
+    private companion object {
+        // Of the pill
+        const val BEFORE_SPARK = 10f
+        const val SPARK_GAP = 4f
+        const val BESIDE_WORD = 13f
+    }
 }
 
 /** The star on the pill. */
@@ -456,10 +540,12 @@ class StyleRowView(private val look: Look, controller: KeyboardController, feedb
 /**
  * The three dots, opened: Fix, Clipboard, Undo and Redo in a small container that grows out of them, over the keys, and below
  * a line the language dictations are written in. That one puts the languages in the place of the rest. Undo and Redo leave it
- * open for the next tap. A touch anywhere else only closes it.
+ * open for the next tap. A touch anywhere else only closes it. Without keys it opens upwards, over the room the keyboard makes for it.
  */
 @SuppressLint("ViewConstructor")
 class MenuView(private val look: Look, private val controller: KeyboardController, private val dots: View) : FrameLayout(look.context) {
+    /** Only the bar is there, and it is below. */
+    private val isBare = controller.state.isBare
     private class Option(val button: TextButton, val isOn: (Status) -> Boolean)
 
     private val options = listOf(
@@ -514,7 +600,10 @@ class MenuView(private val look: Look, private val controller: KeyboardControlle
         clipChildren = false
         ViewCompat.setAccessibilityPaneTitle(container, Strings.Strip.more)
         second.isVisible = false
-        addView(container, LayoutParams(WRAP, WRAP).apply { bottomMargin = look.round(6f) })
+        addView(container, LayoutParams(WRAP, WRAP).apply {
+            bottomMargin = look.round(if (isBare) BARE_MARGIN else 6f)
+            topMargin = if (isBare) bottomMargin else 0
+        })
         refresh()
     }
 
@@ -582,14 +671,22 @@ class MenuView(private val look: Look, private val controller: KeyboardControlle
         }
     }
 
+    /** How tall a keyboard without keys is for it. The languages have as much room as the rest. */
+    val bareHeight: Int
+        get() {
+            first.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+            return first.measuredHeight + 2 * look.round(4f) + 2 * look.round(BARE_MARGIN)
+        }
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         place.set(0, 0, dots.width, dots.height)
         (parent as ViewGroup).offsetDescendantRectToMyCoords(dots, place)
+        place.offset(0, (dots.parent as View).translationY.toInt())
         val x = maxOf(look.round(4f), place.right - container.measuredWidth)
-        val y = look.round(2f)
+        val y = if (isBare) place.centerY() + look.round(Design.Size.stripMic / 2) - container.measuredHeight else look.round(2f)
         container.layout(x, y, x + container.measuredWidth, y + container.measuredHeight)
         container.pivotX = container.measuredWidth - place.width() / 2f
-        container.pivotY = place.exactCenterY()
+        container.pivotY = place.exactCenterY() - if (isBare) y else 0
     }
 
     fun grow() {
@@ -667,5 +764,10 @@ class MenuView(private val look: Look, private val controller: KeyboardControlle
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         becoming?.cancel()
+    }
+
+    private companion object {
+        /** As much as the bar has around its buttons. */
+        const val BARE_MARGIN = (Design.Size.bareKeyboard - Design.Size.stripMic) / 2
     }
 }

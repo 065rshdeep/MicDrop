@@ -135,6 +135,12 @@ class AppTest {
         scrollTo(Strings.History.keep)
         screen.onNodeWithText(Strings.History.keep).performClick()
         waitWhile { app.settings.load().keepsHistory }
+        scrollTo(Strings.Settings.advanced)
+        assertTrue(screen.onAllNodesWithText(Strings.Settings.withoutKeysSwitch).fetchSemanticsNodes().isEmpty(), "it is closed at first")
+        screen.onNodeWithText(Strings.Settings.advanced).performClick()
+        scrollTo(Strings.Settings.withoutKeysHint)
+        screen.onNodeWithText(Strings.Settings.withoutKeysSwitch).performClick()
+        waitWhile { !app.settings.load().withoutKeys }
         screen.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription(Strings.Settings.ownWords))
         screen.onNodeWithContentDescription(Strings.Settings.ownWords).performTextInput("Write like a pirate")
         waitWhile { app.settings.load().customPrompt != "Write like a pirate" }

@@ -41,11 +41,8 @@ final class PicturesTests: XCTestCase {
         window.rootViewController = nil
     }
 
-    /// Among those that only the iPhone has.
-    private static func isOfKeyboard(_ scene: String) -> Bool { scene.hasPrefix("bare-") }
-
     func testKeyboard() async throws {
-        for name in scenes.keyboard + scenes.ios.filter(Self.isOfKeyboard) {
+        for name in scenes.keyboard {
             let controller = KeyboardViewController()
             let panel = UIViewController()
             // Stands in for the panel iOS draws behind the keys.
@@ -71,7 +68,7 @@ final class PicturesTests: XCTestCase {
     func testApp() async throws {
         let store = try XCTUnwrap(HistoryStore.shared(), "sign the app to run locally, so it has its App Group")
         AppSettings.save(.balanced)
-        for name in scenes.app + scenes.ios where !Self.isOfKeyboard(name) {
+        for name in scenes.app + scenes.ios {
             var model = AppModel()
             model.keyboardEnabled = true
             try store.clear()
