@@ -153,7 +153,7 @@ typed once, when the talking ends or at the pause. **Fix it when I pause** is on
 - MicDrop never listens unseen. macOS can stop showing the windows of an app that thinks they are there, so while it listens
   MicDrop looks whether Mochi really is on the screen. When it isn't, Mochi gets a new window within a second. When that isn't
   shown either, MicDrop stops listening and writes what was said, as after another tap. Then it starts itself again once nothing
-  is being written, at most once an hour. The card gets a new window in the same way.
+  is being written, at most once an hour, and until then it doesn't listen by itself. The card gets a new window in the same way.
 
 ## Card
 

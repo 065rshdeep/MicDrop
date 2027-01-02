@@ -89,7 +89,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         pointer.lands = { [weak self] again in if self?.test == nil { Thud.play(again: again) } }
         pointer.onRenew = { [weak self] in self?.note.renew(); self?.card.renew() }
         card.onRenew = { [weak self] in self?.note.renew(); self?.pointer.renew() }
-        pointer.onUnseen = { [weak self] in self?.isUnseen = true; self?.watcher.timeUp() } // nobody would know that it still listens
+        pointer.onUnseen = { [weak self] in self?.isUnseen = true; self?.watcher.timeUp(); self?.ear.stop() } // nobody would know that it still listens
         card.onUnseen = { [weak self] in self?.isUnseen = true }
     }
 
@@ -168,10 +168,12 @@ final class AppController: NSObject, NSApplicationDelegate {
         !isBusy && last.map { now.timeIntervalSince($0) > 3600 } ?? true
     }
 
+    /// Somebody talks or writes, or something is still being written.
+    var isBusy: Bool { watcher.machine.isListening || recording != nil || ear.isOn || jobs > 0 || card.hasKeyboard }
+
     /// It never listens unseen for long: it starts itself again, which is over in a second.
     private func restartUnseen() {
         guard isUnseen, test == nil else { return }
-        let isBusy = watcher.machine.isListening || recording != nil || jobs > 0 || card.hasKeyboard
         guard Self.mayRestart(isBusy: isBusy, last: UserDefaults.standard.object(forKey: "restartedUnseen") as? Date) else { return }
         // The shell waits until this one has quit, as there can't be two of it
         let again = Process()
@@ -531,8 +533,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     private func keepUp() {
         let now = ProcessInfo.processInfo.systemUptime
         let isLeft = recording == nil && CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!) > Self.patience && now - ear.heardAt > Self.patience
-        // Not in our own card, not in a password box, and nowhere once it was dropped
-        let box = card.model.isOpen || IsSecureEventInputEnabled() || isLeft || choices.isDropped ? nil : boxes.box
+        // Not in our own card, not in a password box, and nowhere once it was dropped or while Mochi can't be shown
+        let box = card.model.isOpen || IsSecureEventInputEnabled() || isLeft || choices.isDropped || isUnseen ? nil : boxes.box
         // While the shortcut is in use, that one listens: for as long as you like
         let words = choices.listensInBoxes && (setup.isReady || test != nil) && recording == nil && now > trouble.until
         let whistles = choices.whistleSends && (test != nil || AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)

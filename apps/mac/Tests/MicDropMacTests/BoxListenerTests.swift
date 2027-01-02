@@ -399,6 +399,26 @@ struct BoxListenerTests {
         #expect(await wait { left.isEmpty })
         #expect(history.all().isEmpty && heard.said.isEmpty)
     }
+
+    /// As after a tap: nobody would know that it still listens.
+    @Test func itStopsWhenMochiCannotBeShown() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("micdrop-unseen-\(UUID().uuidString)"), room = Room()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = AppController(test: TestSetup(folder: folder, audio: folder, server: nil, fakeKey: SelfTest.FakeKey(), ear: Recorder { Mic($0, room) }, sound: Silence(),
+                                                run: { _ in }))
+        app.ear.onChange = { _ in } // no Mochi on the screen of whoever runs this
+        #expect(!app.isBusy)
+        app.ear.listen(in: Place(app: 1))
+        for _ in 0..<100 where app.ear.state != .quiet { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(app.ear.state == .quiet && app.isBusy) // it doesn't start again now
+        app.pointer.onUnseen()
+        #expect(!app.ear.isOn && !app.isBusy && app.isUnseen)
+    }
+
+    private final class Silence: SoundSource, @unchecked Sendable {
+        func start(_ onSound: @escaping @Sendable (Data) -> Void) {}
+        func stop(_ done: (@Sendable () -> Void)?) { done?() }
+    }
 }
 
 @MainActor
